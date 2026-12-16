@@ -14,6 +14,7 @@
     "preview:courses": "node scripts/preview-courses.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.3",
     "dompurify": "^3.4.17",
     "lucide-react": "^1.8.0",
     "react": "^19.2.5",
