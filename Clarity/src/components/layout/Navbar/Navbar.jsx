@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, PanelLeftClose, PanelLeftOpen, X, LogOut } from "lucide-react";
 import { Button } from "../../ui";
+import { LANDING_ONLY } from "../../../lib/landingOnly";
 import "./Navbar.css";
 
 /**
@@ -91,7 +92,7 @@ const Navbar = ({ variant = "default", collapsed, onToggleCollapse, onLogout, da
             </button></>
           ) : (
             <>
-              <Button as={Link} to="/login" variant="ghost" size="sm">Entrar</Button>
+              {!LANDING_ONLY && <Button as={Link} to="/login" variant="ghost" size="sm">Entrar</Button>}
               <Button as="a" href="/#acceso" variant="primary" size="sm">Solicitar acceso</Button>
               <button
                 type="button"
@@ -109,7 +110,7 @@ const Navbar = ({ variant = "default", collapsed, onToggleCollapse, onLogout, da
 
       {!isDashboard && isMobileMenuOpen && (
         <div className="navbar__mobile--open">
-          <Link onClick={() => setIsMobileMenuOpen(false)} to="/login">Entrar</Link>
+          {!LANDING_ONLY && <Link onClick={() => setIsMobileMenuOpen(false)} to="/login">Entrar</Link>}
           <Button as="a" href="/#acceso" variant="primary" fullWidth onClick={() => setIsMobileMenuOpen(false)}>
             Solicitar acceso
           </Button>
