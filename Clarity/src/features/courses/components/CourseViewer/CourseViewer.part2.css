@@ -1,0 +1,300 @@
+.wysiwyg-rendered-content code {
+  font-family: 'Fira Code', Consolas, Monaco, monospace;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.wysiwyg-rendered-content hr {
+  border: none;
+  border-top: 2px solid var(--ink-200);
+  margin: 2.2rem 0;
+}
+
+.wysiwyg-rendered-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.8rem 0;
+  font-size: var(--text-md);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.wysiwyg-rendered-content th,
+.wysiwyg-rendered-content td {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--ink-200);
+  text-align: left;
+}
+
+.wysiwyg-rendered-content th {
+  background: var(--surface-sunken);
+  font-weight: var(--weight-bold);
+  color: var(--ink-950);
+}
+
+/* Manejo de figuras e imágenes acomodadas exactamente como se crearon */
+.wysiwyg-rendered-content .editor-image-figure {
+  margin: 1.8rem 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+}
+
+.wysiwyg-rendered-content .editor-image-figure.align-left {
+  align-items: flex-start;
+}
+
+.wysiwyg-rendered-content .editor-image-figure.align-center {
+  align-items: center;
+}
+
+.wysiwyg-rendered-content .editor-image-figure.align-right {
+  align-items: flex-end;
+}
+
+.wysiwyg-rendered-content {
+  color: var(--ink-950);
+  font-family: var(--font-main, 'Inter', system-ui, -apple-system, sans-serif);
+  user-select: text;
+}
+
+.wysiwyg-rendered-content [contenteditable] {
+  outline: none;
+  user-select: text;
+}
+
+.wysiwyg-rendered-content .editor-img-item {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: block;
+  pointer-events: none; /* Evitar activación de clics o pinzamientos en la vista */
+}
+
+.wysiwyg-rendered-content .editor-img-caption {
+  font-size: var(--text-sm);
+  color: var(--ink-500);
+  margin-top: var(--space-2);
+  text-align: center;
+}
+.lesson-image-gallery { margin-top: var(--space-5); }
+.lesson-image-gallery__toggle { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); color: var(--accent-strong); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
+.lesson-image-gallery__viewer { display: grid; gap: var(--space-3); margin-top: var(--space-3); padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-sunken); }
+.lesson-image-gallery__viewer > img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--radius-md); }
+.lesson-image-gallery__controls { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); }
+.lesson-image-gallery__controls > div { display: flex; gap: var(--space-2); }
+.lesson-image-gallery__controls button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); cursor: pointer; }
+.lesson-image-gallery__controls button:focus-visible, .lesson-image-gallery__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── Links ── */
+.wysiwyg-rendered-content a {
+  color: var(--accent, var(--blue-700));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-fast, 0.2s ease);
+}
+
+.wysiwyg-rendered-content a:hover {
+  color: var(--accent-hover, var(--blue-600));
+}
+
+/* ── Listas anidadas ── */
+.wysiwyg-rendered-content ul ul,
+.wysiwyg-rendered-content ul ol,
+.wysiwyg-rendered-content ol ul,
+.wysiwyg-rendered-content ol ol {
+  padding-left: var(--space-5);
+  margin: 0.35rem 0;
+}
+
+.lesson-player__footer {
+  padding: var(--space-5) var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-sunken);
+  border-top: 1px solid var(--border-default);
+}
+
+.lesson-player__progress-text {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+}
+
+/* ── Sidebar (Índice) ── */
+.course-viewer-view__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  position: sticky;
+  top: 24px;
+}
+
+.card.course-index {
+  padding: 0;
+  overflow: hidden;
+}
+
+.course-index__header {
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-sunken);
+}
+
+.course-index__header h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  margin: 0 0 var(--space-3) 0;
+  color: var(--text-primary);
+}
+
+.course-index__progress-bar {
+  height: 6px;
+  background: var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.course-index__progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.course-index__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.course-index__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-default);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.course-index__item:last-child {
+  border-bottom: none;
+}
+
+.course-index__item:hover {
+  background: var(--surface-sunken);
+}
+
+.course-index__item--locked,
+.course-index__item--locked:hover {
+  color: var(--text-muted);
+  background: var(--surface-sunken);
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.item-locked { margin-left: auto; flex: none; }
+
+.course-index__item--active {
+  background: rgba(var(--clr-brand-primary-rgb), 0.1);
+}
+
+.item-completed { margin-left: auto; color: var(--success-fg); flex: none; }
+
+.item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--ink-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+}
+
+.course-index__item--active .item-icon {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.item-label {
+  display: block;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.item-name {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.course-index__item--active .item-name {
+  color: var(--text-primary);
+}
+
+.item-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+/* ── Competencies Sidebar ── */
+.course-viewer-competencies h4 {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.competencies-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.comp-tag {
+  background: var(--ink-100);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+/* ── Video Player Limpio Estético con Bloqueador Transparente de Tiempo ── */
+.course-video-wrapper-clean {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background: var(--ink-950);
+}
+
+.custom-yt-container {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  background: var(--ink-950);
+}
+
+.yt-iframe-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}

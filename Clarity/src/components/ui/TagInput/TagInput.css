@@ -1,0 +1,119 @@
+/* ─── Tag Chips (Modo Claro Nítido y Vibrante) ─────────────────── */
+.tag-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: relative;
+}
+
+.tag-input-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-950);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tag-input-counter {
+  font-size: 0.75rem;
+  color: var(--ink-500);
+  font-weight: 600;
+}
+
+.tag-input-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  min-height: 48px;
+  background: var(--white);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-md);
+  cursor: text;
+  transition: all var(--transition-fast);
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(7, 17, 32, 0.04);
+}
+
+.tag-input-field:focus-within {
+  border-color: var(--blue-700);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  background: var(--white);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--clr-surface-2-light);
+  border: 1px solid #C7D2FE;
+  border-radius: var(--radius-lg);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--blue-700);
+  animation: chip-in 0.18s ease;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.05);
+}
+
+@keyframes chip-in {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.tag-chip__remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink-100);
+  border: none;
+  color: var(--blue-700);
+  cursor: pointer;
+  padding: 0;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.tag-chip__remove:hover {
+  background: var(--blue-700);
+  color: var(--white);
+}
+
+.tag-input-text {
+  flex: 1;
+  min-width: 140px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-950);
+  font-family: var(--font-main);
+  padding: var(--space-1) 0;
+}
+
+.tag-input-text::placeholder {
+  color: var(--ink-500);
+  opacity: 1;
+}
+
+/* Sugerencias: el menú estándar de Select (Select.css), anclado bajo el campo. */
+.select-dropdown.tag-suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.tag-input-hint {
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  margin: 0;
+}

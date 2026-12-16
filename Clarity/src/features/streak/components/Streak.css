@@ -1,0 +1,355 @@
+/*
+ * Racha de práctica: la llamita del menú, su panel con la semana y la celebración al encenderla.
+ * Colores solo de los tokens --flame-* / --streak-* y, para el día dorado, --gold-*.
+ */
+
+/* ─── Llamita ──────────────────────────────────────────── */
+.flame-icon { display: block; flex-shrink: 0; overflow: visible; }
+
+.flame-icon--alive .flame-icon__outer,
+.flame-icon--alive .flame-icon__inner {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.flame-icon--alive .flame-icon__outer { animation: flame-flicker 2.4s var(--ease-in-out) infinite; }
+.flame-icon--alive .flame-icon__inner { animation: flame-flicker 1.6s var(--ease-in-out) infinite reverse; }
+
+/* Día dorado: un brillo cálido alrededor de la llama. */
+.flame-icon--gold { filter: drop-shadow(0 0 6px rgba(250, 204, 21, .55)); }
+
+@keyframes flame-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  30% { transform: scale(0.97, 1.04) rotate(-1.5deg); }
+  60% { transform: scale(1.02, 0.97) rotate(1deg); }
+}
+
+/* ─── Insignia del menú ────────────────────────────────── */
+.streak-badge { position: relative; }
+
+.streak-badge__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.streak-badge__button:hover { border-color: var(--flame-300); background: var(--streak-bg); }
+.streak-badge__button:active { transform: scale(0.97); }
+.streak-badge__button:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+
+.streak-badge__button--lit {
+  border-color: var(--flame-300);
+  background: var(--streak-bg);
+  color: var(--streak-fg);
+}
+
+/* Racha en riesgo (practicó ayer, hoy todavía no): un anillo naranja suave que invita a practicar. */
+.streak-badge__button--risk { border-color: var(--flame-400); border-style: dashed; }
+
+.streak-badge__count { display: inline-block; min-width: 1ch; }
+
+.streak-badge__popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 50;
+  width: min(340px, calc(100vw - 32px));
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ─── Panel ────────────────────────────────────────────── */
+.streak-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.streak-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.streak-panel__count {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.streak-panel__count span { font-weight: var(--weight-semibold); color: var(--text-secondary); }
+
+.streak-panel__message {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.streak-panel__foot {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.streak-panel__foot strong { color: var(--text-primary); }
+
+.streak-panel__flame { display: inline-flex; }
+.streak-panel__foot .btn { align-self: flex-start; margin-top: var(--space-2); }
+
+/* Grande: a todo el ancho arriba de una página. Llama y número | semana | mejor racha y calendario. */
+.streak-panel--hero {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.1fr) minmax(280px, 1.2fr) minmax(200px, .9fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+}
+.streak-panel--hero .streak-panel__head { gap: var(--space-4); }
+.streak-panel--hero .streak-panel__flame {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 60%, var(--flame-100), transparent 70%);
+}
+.streak-panel--hero .streak-panel__count { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); font-size: var(--text-xl); }
+.streak-panel--hero .streak-panel__count strong { color: var(--streak-fg); font-size: var(--text-4xl); font-weight: var(--weight-extrabold); line-height: 1; font-variant-numeric: tabular-nums; }
+.streak-panel--hero .streak-week__dot { width: 36px; height: 36px; }
+.streak-panel--hero .streak-week__label { font-size: var(--text-xs); }
+.streak-panel--hero .streak-panel__foot { gap: var(--space-1); padding: 0 0 0 var(--space-5); border-top: 0; border-left: 1px solid var(--border-subtle); font-size: var(--text-sm); }
+
+/* El día dorado se nota en todo el panel. */
+.streak-panel--gold .streak-panel__count strong { color: var(--gold-600); }
+.streak-panel--hero.streak-panel--gold .streak-panel__flame { background: radial-gradient(circle at 50% 60%, var(--gold-100), transparent 70%); }
+
+@media (max-width: 1100px) {
+  .streak-panel--hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .streak-panel--hero .streak-panel__foot { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: var(--space-3) 0 0; border-left: 0; border-top: 1px solid var(--border-subtle); }
+  .streak-panel--hero .streak-panel__foot .btn { margin-top: 0; }
+}
+@media (max-width: 720px) {
+  .streak-panel--hero { grid-template-columns: 1fr; }
+  .streak-panel--hero .streak-panel__flame { width: 64px; height: 64px; }
+  .streak-panel--hero .streak-panel__count strong { font-size: var(--text-3xl); }
+  .streak-panel--hero .streak-week__dot { width: 32px; height: 32px; }
+}
+
+/* ─── Semana ───────────────────────────────────────────── */
+.streak-week {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.streak-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.streak-week__label {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  color: var(--text-muted);
+}
+
+.streak-week__dot {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-card);
+  border: 2px solid var(--border-default);
+  color: var(--white);
+  box-sizing: border-box;
+}
+
+/* El degradado se dibuja desde el borde (border-box): si no, se repetía bajo el borde transparente y dejaba una
+   franja recta arriba y abajo del círculo. */
+.streak-week__day--done .streak-week__dot {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--flame-400), var(--flame-600)) border-box;
+}
+
+.streak-week__day--done .streak-week__label,
+.streak-week__day--today .streak-week__label { color: var(--streak-fg); }
+
+.streak-week__day--today .streak-week__dot { border: 2px dashed var(--flame-400); }
+/* Hoy ya practicado: el círculo lleno, sin el anillo punteado de "aún falta". */
+.streak-week__day--today.streak-week__day--done .streak-week__dot { border: 2px solid transparent; }
+.streak-week__day--gold .streak-week__dot {
+  background: linear-gradient(180deg, var(--gold-400), var(--gold-600)) border-box;
+  box-shadow: 0 0 0 2px var(--gold-100), 0 0 10px rgba(250, 204, 21, .6);
+}
+.streak-week__day--gold .streak-week__label { color: var(--gold-600); }
+.streak-week__day--future .streak-week__dot { opacity: 0.55; }
+.streak-week__day--missed .streak-week__dot { background: var(--surface-sunken); }
+
+/* En la celebración, hoy se enciende con un salto. */
+.streak-week__day--celebrate .streak-week__dot { animation: streak-day-on 650ms var(--ease-spring) 450ms both; }
+
+@keyframes streak-day-on {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ─── Celebración ──────────────────────────────────────── */
+.streak-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* como los modales: encima del menú superior y del lateral */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: var(--overlay-scrim);
+  animation: streak-fade var(--duration-slow) var(--ease-out) both;
+}
+
+.streak-celebration__card {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  animation: streak-card-in 520ms var(--ease-spring) both;
+}
+
+.streak-celebration__flame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+}
+
+.streak-celebration__flame .flame-icon { position: relative; animation: streak-flame-in 700ms var(--ease-spring) 120ms both; }
+
+.streak-celebration__glow {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--flame-100) 0%, transparent 70%);
+  animation: streak-glow 2.4s var(--ease-in-out) infinite;
+}
+
+/* Chispas que salen de la llamita al encenderse. */
+.streak-celebration__spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--flame-300);
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+  animation: streak-spark 900ms var(--ease-out) 300ms both;
+}
+
+.streak-celebration__spark:nth-child(odd) { background: var(--flame-500); }
+
+.streak-celebration__count {
+  margin: -8px 0 0;
+  font-size: 56px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--streak-fg);
+}
+
+.streak-celebration__count span { display: inline-block; }
+
+.streak-celebration__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.streak-celebration__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.streak-celebration .streak-week { width: 100%; box-sizing: border-box; }
+
+@keyframes streak-fade { from { opacity: 0; } }
+
+@keyframes streak-card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.94); }
+}
+
+@keyframes streak-flame-in {
+  0% { opacity: 0; transform: scale(0.3) translateY(20px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes streak-glow {
+  0%, 100% { transform: scale(0.92); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes streak-spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-68px) scale(1); }
+}
+
+@media (max-width: 480px) {
+  .streak-badge__button { height: 34px; padding: 0 10px 0 8px; font-size: var(--text-sm); }
+  .streak-week__dot { width: 26px; height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame-icon--alive .flame-icon__outer,
+  .flame-icon--alive .flame-icon__inner,
+  .streak-week__day--celebrate .streak-week__dot,
+  .streak-celebration,
+  .streak-celebration__card,
+  .streak-celebration__flame .flame-icon,
+  .streak-celebration__glow { animation: none; }
+  .flame-icon--gold { filter: none; }
+  .streak-celebration__spark { display: none; }
+}

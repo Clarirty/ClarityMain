@@ -1,0 +1,99 @@
+/* ─── Alert Base ────────────────────────────────────────────── */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  animation: alert-in 0.25s ease;
+}
+
+@keyframes alert-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Variants ─────────────────────────────────────────────── */
+/* Colores de texto saturados (no pasteles): con la app en modo claro, un
+   pastel como #93bcff sobre un fondo casi blanco no tiene contraste
+   suficiente para leerse como texto. Mismos tonos que ya usa Button.css
+   para sus variantes success/danger. */
+.alert--info {
+  background: var(--clr-primary-soft);
+  border-color: rgba(29, 78, 216, 0.22);
+  color: var(--clr-brand-primary);
+}
+
+.alert--success {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.24);
+  color: #16a34a;
+}
+
+.alert--warning {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.24);
+  color: var(--amber-600);
+}
+
+.alert--danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.24);
+  color: #dc2626;
+}
+
+/* ─── Icon ──────────────────────────────────────────────────── */
+.alert__icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-style: normal;
+}
+
+/* ─── Content ───────────────────────────────────────────────── */
+.alert__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.alert__title {
+  margin: 0;
+  font-weight: 700;
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.alert__body {
+  color: inherit;
+  opacity: 0.88;
+  line-height: 1.5;
+}
+
+/* ─── Close Button ──────────────────────────────────────────── */
+.alert__close {
+  background: none;
+  border: none;
+  color: currentColor;
+  cursor: pointer;
+  font-size: 0.85rem;
+  opacity: 0.6;
+  padding: 2px var(--space-1);
+  border-radius: var(--radius-sm);
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.alert__close:hover {
+  opacity: 1;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.theme-light .alert--success { color: var(--green-600); }
+.theme-light .alert--danger { color: var(--red-600); }
+.theme-light .alert__body { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) { .alert { animation: none; } }

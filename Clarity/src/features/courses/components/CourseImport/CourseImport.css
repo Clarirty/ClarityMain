@@ -1,0 +1,37 @@
+/* ─── Diálogo ─────────────────────────────────────────────── */
+.course-import code { padding: 0 4px; border-radius: var(--radius-xs); background: var(--surface-card); color: var(--text-primary); font-size: .9em; }
+.course-import__drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
+.course-import { display: grid; gap: var(--space-4); }
+.course-import__drop { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-5); border: 2px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface-sunken); color: var(--text-secondary); text-align: center; transition: border-color .15s ease, background .15s ease; }
+.course-import__drop > svg { color: var(--accent); }
+.course-import__drop p { margin: 0; font-size: .9rem; }
+.course-import__drop strong { color: var(--text-primary); }
+.course-import__drop small { color: var(--text-muted); font-size: .78rem; }
+.course-import__drop.is-dragging { border-color: var(--accent); background: var(--surface-card); }
+
+.course-import__files { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.course-import__files li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--text-primary); font-size: .86rem; }
+.course-import__files li > svg { flex: none; color: var(--accent); }
+.course-import__files li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.course-import__files small { flex: none; color: var(--text-muted); font-size: .76rem; }
+.course-import__files button { display: grid; place-items: center; flex: none; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.course-import__files button:hover { background: var(--surface-sunken); color: var(--text-primary); }
+
+.course-import__problem { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--danger-bg); color: var(--danger-fg); font-size: .84rem; line-height: 1.45; }
+.course-import__problem > svg { flex: none; margin-top: 2px; }
+.course-import__hint { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-muted); font-size: .8rem; line-height: 1.45; }
+
+.course-import__totals { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.course-import__totals span { padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--text-secondary); font-size: .8rem; }
+.course-import__totals b { color: var(--text-primary); }
+
+.course-import__courses { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.course-import__course { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
+.course-import__course-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.course-import__course-head > span { display: grid; gap: 2px; min-width: 0; }
+.course-import__course-head strong { color: var(--text-primary); font-size: .88rem; }
+.course-import__course-head small { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; color: var(--text-muted); font-size: .76rem; line-height: 1.4; }
+.course-import__errors { display: grid; gap: var(--space-1); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--danger-bg); list-style: none; color: var(--danger-fg); font-size: .8rem; line-height: 1.45; }
+.course-import__errors b { margin-right: var(--space-1); font-weight: 700; }
+

@@ -1,0 +1,11 @@
+/* Enlace dentro de un aviso: parece texto subrayado pero es un botón. */
+.course-catalog__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.catalog-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}

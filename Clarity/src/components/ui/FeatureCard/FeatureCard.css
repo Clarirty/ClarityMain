@@ -1,0 +1,61 @@
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-xs);
+  color: var(--text-primary);
+}
+
+.feature-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-accent-soft);
+  color: var(--accent);
+}
+
+.feature-card__meta {
+  margin: 0 0 var(--space-1);
+  font: var(--type-data);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.feature-card__title {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-display);
+}
+
+.feature-card__body {
+  margin-top: var(--space-2);
+  font: var(--type-body-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}
+
+/* Tono acento: datos destacados sobre fondo cian pálido */
+.feature-card--accent {
+  background: var(--surface-accent-soft);
+  border-color: var(--border-accent);
+  box-shadow: none;
+}
+
+/* Tono oscuro: para secciones `.page-section--inverse`. Usa la escala ink fija (no
+   los tokens semánticos) para verse igual con el tema claro o el oscuro. */
+.feature-card--inverse {
+  background: var(--ink-900);
+  border-color: var(--ink-800);
+  box-shadow: none;
+  color: var(--white);
+}
+.feature-card--inverse .feature-card__title { color: var(--white); }
+.feature-card--inverse .feature-card__icon { background: rgba(126, 231, 255, 0.14); color: var(--clr-brand-soft); }
+.feature-card--inverse .feature-card__body { color: var(--ink-400); }

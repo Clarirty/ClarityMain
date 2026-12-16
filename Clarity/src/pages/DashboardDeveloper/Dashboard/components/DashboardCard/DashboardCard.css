@@ -1,0 +1,56 @@
+/* Tarjeta del dashboard: superficie, borde y sombra del design system (antes copiados en 3 CSS). */
+.dashboard-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.dashboard-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-sunken);
+}
+
+.dashboard-card__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.dashboard-card__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+}
+
+.dashboard-card__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* Icono con tinte: el fondo sale del color del icono (currentColor). */
+.dashboard-icon-tile {
+  width: var(--control-md);
+  height: var(--control-md);
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.dashboard-icon-tile--primary { color: var(--blue-700); }
+.dashboard-icon-tile--violet  { color: var(--cyan-700); }
+.dashboard-icon-tile--success { color: var(--success-fg); }

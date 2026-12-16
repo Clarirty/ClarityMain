@@ -1,0 +1,53 @@
+/* ─── Antes y después de una persona ───────────────────────────────── */
+.person-journey { display: grid; gap: var(--space-4); }
+.person-journey__loading, .person-journey__foot { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.45; }
+.person-journey__error { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: var(--space-3); color: var(--danger-fg); background: var(--danger-bg); border-radius: var(--radius-md); font-size: var(--text-sm); }
+
+/* 1. Actividad y 2. diagnósticos, en tres columnas que se leen de izquierda a derecha. */
+.person-journey__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.person-journey__step { display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding: var(--space-4); background: var(--surface-page); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.person-journey__step h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-bold); letter-spacing: .04em; text-transform: uppercase; }
+.person-journey__step h3 svg { color: var(--accent); }
+.person-journey__big { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-1); margin: 0; color: var(--text-primary); font-size: 1.5rem; font-weight: var(--weight-bold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.person-journey__big svg { align-self: center; color: var(--text-muted); }
+.person-journey__big small { color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.person-journey__note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.4; }
+.person-journey__scores { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); margin: 0; color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
+.person-journey__items { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.person-journey__items li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; color: var(--text-primary); font-size: var(--text-xs); }
+.person-journey__items li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person-journey__items b { flex: none; font-weight: var(--weight-semibold); }
+
+/* Colores de lectura: verde es bueno, rojo es malo y gris es neutro. */
+.person-journey .is-good { color: var(--success-fg); }
+.person-journey .is-bad { color: var(--danger-fg); }
+.person-journey .is-neutral { color: var(--text-muted); }
+.person-journey__change { justify-self: start; display: inline-block; margin-left: var(--space-1); padding: 1px var(--space-2); border-radius: var(--radius-pill); font-size: var(--text-2xs); font-weight: var(--weight-semibold); white-space: nowrap; }
+.person-journey__change.is-good { background: var(--success-bg); }
+.person-journey__change.is-bad { background: var(--danger-bg); }
+.person-journey__change.is-neutral { background: var(--surface-sunken); }
+
+.person-journey__summary { margin: 0; padding: var(--space-3) var(--space-4); color: var(--text-primary); background: var(--surface-accent-soft); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: var(--weight-semibold); line-height: 1.45; }
+
+/* 3. Por competencia: una fila por competencia; en móvil cada fila se apila. */
+.person-journey__table { display: grid; min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; }
+.person-journey__row { display: grid; grid-template-columns: minmax(140px, 1.3fr) 70px 120px minmax(160px, 1.6fr) minmax(140px, 1.1fr); align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); color: var(--text-primary); font-size: var(--text-xs); }
+.person-journey__row:first-child { border-top: 0; }
+.person-journey__row--head { color: var(--text-muted); background: var(--surface-sunken); font-size: var(--text-2xs); font-weight: var(--weight-bold); letter-spacing: .04em; text-transform: uppercase; }
+.person-journey__row > span { min-width: 0; font-variant-numeric: tabular-nums; }
+.person-journey__row > span.is-gap { color: var(--warning-fg); font-weight: var(--weight-semibold); }
+.person-journey__skill { display: grid; gap: 2px; }
+.person-journey__skill strong { overflow-wrap: anywhere; font-size: var(--text-sm); }
+.person-journey__skill small, .person-journey__practice small { color: var(--text-muted); font-size: var(--text-2xs); }
+.person-journey__practice { display: grid; gap: var(--space-1); }
+.person-journey__practice > span { display: flex; align-items: baseline; gap: var(--space-1); min-width: 0; overflow-wrap: anywhere; }
+.person-journey__practice > span small { flex: none; }
+.person-journey__reading { font-weight: var(--weight-semibold); }
+
+@media (max-width: 900px) {
+  .person-journey__steps { grid-template-columns: 1fr; }
+  .person-journey__row--head { display: none; }
+  .person-journey__row { grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-3); }
+  .person-journey__skill, .person-journey__practice, .person-journey__row > span:last-child { grid-column: 1 / -1; }
+  .person-journey__row > span[data-label]::before { content: attr(data-label); display: block; color: var(--text-muted); font-size: var(--text-2xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: .04em; }
+}

@@ -1,0 +1,123 @@
+/* ─── Wrapper ───────────────────────────────────────────────── */
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.input-wrapper--full-width {
+  width: 100%;
+}
+
+/* ─── Label (Formato Claro Estandarizado) ───────────────────── */
+.input-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-950);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ─── Field Container ──────────────────────────────────────── */
+.input-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-field input {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-md);
+  color: var(--ink-950);
+  font-family: var(--font-main);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color var(--transition-fast),
+              box-shadow var(--transition-fast),
+              background var(--transition-fast);
+  box-shadow: 0 1px 3px rgba(7, 17, 32, 0.04);
+}
+
+.input-field input::placeholder {
+  color: var(--ink-500);
+  opacity: 1;
+}
+
+.input-field input:hover:not(:disabled) {
+  border-color: var(--blue-700);
+  background: #F8FAFF;
+}
+
+.input-field input:focus {
+  border-color: var(--blue-700);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  background: var(--white);
+}
+
+.input-field input:disabled {
+  opacity: 0.5;
+  background: #F1F5F9;
+  cursor: not-allowed;
+}
+
+/* ─── Sizes ─────────────────────────────────────────────────── */
+/* Alto explícito (no solo padding vertical): así coincide siempre con
+   Select y Button del mismo tamaño, sin depender de cómo cada tipo de
+   elemento rinda su line-height. */
+.input-field--sm input {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  font-size: 0.8125rem;
+  border-radius: var(--radius-sm);
+}
+
+.input-field--md input {
+  height: var(--control-height-md);
+  padding: 0 var(--space-4);
+}
+
+.input-field--lg input {
+  height: var(--control-height-lg);
+  padding: 0 var(--space-5);
+  font-size: 1.0625rem;
+  border-radius: var(--radius-lg);
+}
+
+/* ─── Icon Padding ──────────────────────────────────────────── */
+.input-field--icon-left  input { padding-left:  var(--space-10); }
+.input-field--icon-right input { padding-right: var(--space-10); }
+
+/* ─── Icons ─────────────────────────────────────────────────── */
+.input-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-500);
+  pointer-events: none;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon--left  { left:  12px; }
+.input-icon--right { right: 12px; }
+
+/* ─── Error State ───────────────────────────────────────────── */
+.input-field--error input {
+  border-color: var(--red-500);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+
+/* ─── Helper & Error Text ───────────────────────────────────── */
+.input-helper,
+.input-error {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.input-helper { color: var(--ink-500); }
+.input-error  { color: var(--red-500); }

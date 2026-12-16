@@ -1,0 +1,58 @@
+.mis-cursos-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* MisCursos Header usa el componente global SectionHeader */
+
+/* Summary pills */
+.mis-cursos-summary {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.summary-pill {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+}
+
+.summary-pill--blue {
+  background-color: #dbeafe;
+  color: var(--blue-700);
+}
+
+.summary-pill--gray {
+  background-color: #f1f5f9;
+  color: var(--ink-600);
+}
+
+/* Sections */
+.mis-cursos-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Separator between sections */
+.cursos-divider {
+  height: 1px;
+  background: var(--ink-200);
+}
+
+/* Loading */
+.cursos-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 300px;
+  color: var(--ink-500);
+  font-size: 0.9375rem;
+}
+
+/* Loading Spinner (movido a global.css / Spinner.jsx) */

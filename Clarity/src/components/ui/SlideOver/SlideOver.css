@@ -1,0 +1,112 @@
+.slide-over-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  z-index: 2000;
+  display: flex;
+  justify-content: flex-end;
+  animation: slide-over-overlay-in 0.2s ease;
+}
+
+@keyframes slide-over-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.slide-over-panel {
+  width: 100%;
+  max-width: var(--panel-width-md);
+  height: 100%;
+  background: var(--white);
+  box-shadow: var(--shadow-light-lg);
+  display: flex;
+  flex-direction: column;
+  animation: slide-over-panel-in 0.25s ease;
+}
+
+.slide-over-panel--lg {
+  max-width: var(--panel-width-lg);
+}
+
+.slide-over-panel--xl {
+  max-width: var(--panel-width-xl);
+}
+
+.slide-over-panel--xl {
+  max-width: min(980px, 88vw);
+}
+
+@keyframes slide-over-panel-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.slide-over-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--clr-border-light);
+  flex-shrink: 0;
+}
+
+.slide-over-header-text {
+  min-width: 0;
+}
+
+.slide-over-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--clr-text-main-light);
+}
+
+.slide-over-description {
+  margin: var(--space-1) 0 0;
+  font-size: 0.85rem;
+  color: var(--clr-text-muted-light);
+}
+
+.slide-over-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--ink-50);
+  color: var(--clr-text-muted-light);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.slide-over-close:hover {
+  background: var(--clr-surface-2-light);
+  color: var(--clr-text-main-light);
+}
+
+/* Franja fija bajo el encabezado (pestañas del panel): no se va con el scroll del contenido. */
+.slide-over-toolbar {
+  flex-shrink: 0;
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.slide-over-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+
+@media (max-width: 560px) {
+  .slide-over-panel {
+    max-width: 100%;
+  }
+}

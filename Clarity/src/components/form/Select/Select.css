@@ -1,0 +1,168 @@
+/* ─── Select Styles (Estilo Claro Estandarizado) ────────────────────────── */
+.select-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  position: relative;
+  min-width: 180px;
+}
+
+.select-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-950);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.select-control {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  text-align: left;
+  /* Mismo alto explícito que Input/Button en "md" (ver tokens.css) —
+     antes solo tenía padding vertical y quedaba unos px más bajo que un
+     <input> o un <button> con el mismo padding. */
+  height: var(--control-height-md);
+  box-sizing: border-box;
+  background: var(--white);
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+  box-shadow: 0 1px 3px rgba(7, 17, 32, 0.04);
+}
+
+.select-control:hover {
+  border-color: var(--clr-brand-primary);
+  background: #F8FAFF;
+}
+
+.select-control--open {
+  border-color: var(--clr-brand-primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  background: var(--white);
+}
+
+.select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-950);
+}
+
+.select-value--placeholder {
+  color: var(--ink-500);
+}
+
+.select-arrow {
+  flex-shrink: 0;
+  color: var(--ink-500);
+  transition: transform var(--transition-fast);
+  display: flex;
+  align-items: center;
+}
+
+.select-control--open .select-arrow {
+  transform: rotate(180deg);
+  color: var(--clr-brand-primary);
+}
+
+/* ─── Dropdown List Menu (Formato Claro) ────────────────────────────── */
+.select-dropdown {
+  position: fixed;
+  background: var(--white) !important;
+  border: 1px solid var(--ink-200) !important;
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 35px rgba(7, 17, 32, 0.12) !important;
+  z-index: 9999;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  animation: select-in 0.2s ease;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.select-option {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-950);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all var(--transition-fast);
+}
+
+.select-option:hover {
+  background: var(--ink-50);
+  color: var(--clr-brand-primary);
+}
+
+.select-option--active { background: var(--ink-50); color: var(--clr-brand-primary); }
+.select-control:focus-visible { outline: 2px solid var(--clr-primary); outline-offset: 3px; }
+.select-control:disabled { cursor: not-allowed; opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { .select-dropdown { animation: none; } }
+
+.select-option--selected {
+  background: var(--clr-surface-2-light) !important;
+  color: var(--clr-brand-primary) !important;
+  font-weight: 700;
+}
+
+/* Opción resaltada con el teclado (SearchSelect) y mensaje de "sin resultados". */
+.select-option--active {
+  background: var(--ink-50);
+  color: var(--clr-brand-primary);
+}
+
+.select-option--empty {
+  cursor: default;
+  color: var(--ink-500);
+  font-weight: 400;
+}
+
+.select-option--empty:hover {
+  background: transparent;
+  color: var(--ink-500);
+}
+
+/* El control es un <button>: hereda tipografía y ocupa todo el ancho como antes el <div>. */
+.select-control {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+}
+
+.select-control {
+  gap: var(--space-2);
+}
+
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-control:focus-visible {
+  outline: 2px solid var(--clr-brand-primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,9 @@
+.exam-sidebar { width: 100%; min-width: 0; }
+.exam-sidebar .exam-dossier__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.exam-sidebar .exam-dossier__company-grid,
+.exam-sidebar .exam-dossier__skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .exam-sidebar .exam-dossier__kpis,
+  .exam-sidebar .exam-dossier__company-grid,
+  .exam-sidebar .exam-dossier__skills-grid { grid-template-columns: 1fr; }
+}

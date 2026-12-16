@@ -1,0 +1,167 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Button } from '@/components/ui';
+import { Alert, ConfirmActionModal } from '@/components/feedback';
+import { ArrowLeft, ImagePlus, Info, Archive } from 'lucide-react';
+import { SectionHeader } from '@/components/layout';
+import { useAuth } from '@/auth/useAuth';
+import WizardStepper from '@/components/ui/WizardStepper/WizardStepper';
+import StepBasicInfo from './steps/StepBasicInfo/StepBasicInfo';
+import StepContent from './steps/StepContent/StepContent';
+import { WIZARD_STEPS, WIZARD_DRAFT_KEY } from '../../constants/courseConfig';
+import { sanitizeCourse } from '../../services/courseService';
+import { estimateCourseHours } from '../../utils/estimateCourseDuration';
+import { hasRecipients, isValidDueDays } from '../coursePublication';
+import './CourseWizard.css';
+
+const INITIAL_FORM_DATA = {
+  title: '', description: '', competencies: [], status: 'draft', visibility: 'public',
+  audience_company_ids: [], thumbnail_url: '', duration_hours: 0, content_blocks: [],
+  due_days: null, mandatory: false, unlisted: false, recipient_user_ids: [], recipient_group_ids: [],
+};
+
+function initialForm(initialData, storageKey, context) {
+  if (initialData) return { data: { ...INITIAL_FORM_DATA, ...sanitizeCourse(initialData) }, warning: '' };
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    const draft = raw ? JSON.parse(raw) : null;
+    if (draft && (typeof draft.title !== 'string' || !Array.isArray(draft.content_blocks))) throw new Error('INVALID_DRAFT');
+    return { data: { ...INITIAL_FORM_DATA, creation_key: crypto.randomUUID(), audience_company_ids: context?.role === 'Admin' ? context.companies.map(company => company.id) : [], ...(draft ? sanitizeCourse(draft) : {}) }, warning: '' };
+  } catch {
+    return { data: { ...INITIAL_FORM_DATA, creation_key: crypto.randomUUID() }, warning: 'No pudimos recuperar el borrador de esta pestaña. Puedes empezar un curso nuevo.' };
+  }
+}
+
+// `hideStatus` (panel de proveedor): oculta la publicación; el curso se guarda como borrador y Clarity lo aprueba.
+export default function CourseWizard({ onCancel, onSave, initialData, context, taxonomy, hideStatus = false }) {
+  const { user } = useAuth();
+  const storageKey = `${WIZARD_DRAFT_KEY}:${user?.id ?? user?.workosUserId ?? 'anon'}:${user?.company_id || 'clarity'}`;
+  const [restored] = useState(() => initialForm(initialData, storageKey, context));
+  const [formData, setFormData] = useState(restored.data);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const [isEditingPiece, setIsEditingPiece] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [storageWarning, setStorageWarning] = useState(restored.warning);
+  const latestForm = useRef(formData);
+  const didSave = useRef(false);
+  const saving = useRef(false);
+  const errorRef = useRef(null);
+  const isEditing = Boolean(initialData?.id);
+  useEffect(() => {
+    if (error) { errorRef.current?.focus(); errorRef.current?.scrollIntoView({ block: 'center' }); }
+  }, [error]);
+
+  const persistDraft = useCallback(data => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(data));
+      return true;
+    } catch {
+      return false;
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    latestForm.current = formData;
+    if (isEditing || !isDirty) return;
+    const timeout = setTimeout(() => {
+      const saved = persistDraft(formData);
+      setStorageWarning(saved ? '' : 'No hay espacio para el borrador temporal. Guarda el curso antes de salir.');
+    }, 800);
+    return () => clearTimeout(timeout);
+  }, [formData, isEditing, isDirty, persistDraft]);
+
+  useEffect(() => () => {
+    if (!isEditing && !didSave.current) persistDraft(latestForm.current);
+  }, [isEditing, persistDraft]);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const warn = event => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
+
+  const handleFieldChange = useCallback((field, value) => {
+    if (saving.current) return;
+    setFormData(previous => ({ ...previous, ...(field === 'competencies' ? { skill_ids: undefined } : {}), [field]: value }));
+    setIsDirty(true);
+  }, []);
+  const handleBlocksChange = useCallback(blocks => handleFieldChange('content_blocks', blocks), [handleFieldChange]);
+  const stepValid = Boolean(formData.title.trim() && formData.description.trim() && formData.competencies.length >= 1 && formData.competencies.length <= 3);
+  const audienceValid = (formData.status !== 'published' || formData.visibility === 'global' || formData.audience_company_ids.length > 0) && isValidDueDays(formData.due_days, { required: formData.status === 'published' }) && (context?.role === 'Developer' || hasRecipients(formData));
+
+  async function handleSubmit() {
+    if (!stepValid || !audienceValid || saving.current) return;
+    saving.current = true;
+    setIsSubmitting(true);
+    setError('');
+    try {
+      await onSave({ ...formData, duration_hours: estimateCourseHours(formData.content_blocks) }, initialData?.id);
+      didSave.current = true;
+      try { sessionStorage.removeItem(storageKey); } catch { /* El guardado confirmado en servidor no depende del almacenamiento local. */ }
+      onCancel();
+    } catch (cause) {
+      setError(cause.message || 'No pudimos guardar el curso. Tu contenido sigue aquí para intentarlo de nuevo.');
+    } finally {
+      saving.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  function selectCover(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError('Elige una imagen PNG, JPG o WebP de hasta 5 MB.');
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => { handleFieldChange('thumbnail_url', reader.result); setError(''); };
+    reader.onerror = () => setError('No pudimos leer la imagen. Selecciónala nuevamente.');
+    reader.readAsDataURL(file);
+  }
+
+  return (
+    <div className="course-wizard-view fade-in">
+      <SectionHeader title={isEditing ? 'Editar curso' : 'Crear curso'} subtitle="Prepara el contenido y elige con quién compartirlo." actions={
+        <Button variant="ghost" iconLeft={<ArrowLeft size={16} />} disabled={isSubmitting} onClick={() => isDirty ? setCancelOpen(true) : onCancel()}>Volver al catálogo</Button>
+      } />
+      {storageWarning && <Alert variant="warning" icon={<Info size={18} />}>{storageWarning}</Alert>}
+      {error && <div ref={errorRef} tabIndex={-1}><Alert variant="danger" icon={<Info size={18} />}>{error}</Alert></div>}
+      <div className="course-wizard-view__content">
+        <aside className="course-wizard-view__sidebar">
+          <div className="course-wizard-view__stepper-container"><WizardStepper steps={WIZARD_STEPS} currentStep={currentStep} orientation="vertical" /></div>
+          {!isEditingPiece && <div className="wizard-sidebar__thumbnail-section">
+            <p className="form-label">Portada del curso</p>
+            {formData.thumbnail_url ? <div className="thumbnail-preview-container">
+              <img src={formData.thumbnail_url} alt="Portada del curso" className="thumbnail-preview-img" />
+              <Button variant="ghost" size="sm" onClick={() => handleFieldChange('thumbnail_url', '')}>Quitar portada</Button>
+            </div> : <label className="thumbnail-dropzone">
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={selectCover} className="course-cover-input" />
+              <span className="thumbnail-dropzone__icon"><ImagePlus size={23} aria-hidden="true" /></span>
+              <span className="thumbnail-dropzone__title">Elegir imagen</span><small>PNG, JPG o WebP · Hasta 5 MB</small>
+            </label>}
+          </div>}
+          {!isEditing && isDirty && !storageWarning && <p className="form-hint">Recuperación temporal en esta pestaña. Guarda el curso para conservarlo en tu cuenta.</p>}
+        </aside>
+        <main className="course-wizard-view__body-wrapper" aria-busy={isSubmitting}>
+          <fieldset className="course-wizard-view__body course-editor-fieldset" disabled={isSubmitting}>
+            <legend className="course-sr-only">Contenido del curso</legend>
+            {currentStep === 0 ? <StepBasicInfo data={formData} onChange={handleFieldChange} context={context} taxonomy={taxonomy} hidePublication={hideStatus} /> : <StepContent blocks={formData.content_blocks} onChange={handleBlocksChange} onEditingPieceChange={setIsEditingPiece} hasUnsavedChanges={isDirty} />}
+          </fieldset>
+          {!isEditingPiece && <div className="course-wizard-view__footer">
+            <Button variant="ghost" onClick={() => setCurrentStep(0)} disabled={isSubmitting || currentStep === 0}>Paso anterior</Button>
+            <div className="wizard-footer__nav">
+              {isEditing && !hideStatus && formData.status !== 'archived' && <Button variant="ghost" iconLeft={<Archive size={16} />} disabled={isSubmitting} onClick={() => handleFieldChange('status', 'archived')}>Archivar al guardar</Button>}
+              {currentStep === 0 ? <Button onClick={() => setCurrentStep(1)} disabled={!stepValid || !audienceValid}>Configurar contenido</Button> : <Button onClick={handleSubmit} loading={isSubmitting} disabled={!stepValid || !audienceValid}>{formData.status === 'draft' ? 'Guardar borrador' : formData.status === 'archived' ? 'Guardar archivado' : 'Guardar y publicar'}</Button>}
+            </div>
+          </div>}
+        </main>
+      </div>
+      <ConfirmActionModal isOpen={cancelOpen} onClose={() => setCancelOpen(false)} onConfirm={onCancel} title="¿Volver al catálogo?" description={isEditing ? 'Los cambios de esta edición aún no están guardados en el curso.' : 'El borrador temporal quedará en esta pestaña. Para conservarlo en tu cuenta, guarda el curso antes de salir.'} confirmLabel="Volver al catálogo" />
+    </div>
+  );
+}

@@ -1,0 +1,143 @@
+/*
+ * Puntaje (columna izquierda) y resultado final: iguales en todos los motores de desafío.
+ */
+
+/* ─── Puntaje ──────────────────────────────────────────── */
+.challenge-score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.challenge-score__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.challenge-score__label {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.challenge-score__value {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.challenge-score__value > span:first-child { display: inline-block; }
+
+.challenge-score__of {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.challenge-score__note {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.challenge-score__history {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-default);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.challenge-score__history div { display: flex; flex-direction: column; gap: 2px; }
+.challenge-score__history dt { font-size: var(--text-2xs); color: var(--text-muted); }
+.challenge-score__history dd { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+
+/* ─── Resultado ────────────────────────────────────────── */
+.challenge-result {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.challenge-result:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+
+.challenge-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.challenge-result__verdict {
+  margin: 2px 0 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.1;
+}
+
+.challenge-result__score {
+  display: inline-block;
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-result__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.challenge-result__bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.challenge-result__bar-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.challenge-result__bar-count {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  color: var(--text-secondary);
+}
+
+.challenge-result__track {
+  height: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.challenge-result__fill { height: 100%; border-radius: var(--radius-sm); }
+/* Tonos suaves del design system: lo que se busca en el color de marca, lo demás sin gritar. */
+.challenge-result__fill--ok { background: var(--accent); }
+.challenge-result__fill--warn { background: var(--warning); opacity: 0.75; }
+.challenge-result__fill--err { background: var(--danger); opacity: 0.6; }
+
+.challenge-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

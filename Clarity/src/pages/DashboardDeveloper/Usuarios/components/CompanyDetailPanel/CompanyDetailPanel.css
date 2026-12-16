@@ -1,0 +1,165 @@
+.company-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.company-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.company-info-label {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted-light);
+}
+
+.company-info-value {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--clr-text-main-light);
+}
+
+.company-info-value--mono {
+  font-family: monospace;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted-light);
+}
+
+.company-section-loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+}
+
+.company-panel-settings-action {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--border-default);
+}
+
+.company-panel-settings-action .btn {
+  color: var(--text-secondary);
+  background: var(--surface-page);
+  border: 1px solid var(--border-default);
+  box-shadow: none;
+}
+
+.company-panel-settings-action .btn:hover {
+  color: var(--accent);
+  background: var(--surface-accent-soft);
+  border-color: var(--border-accent);
+}
+
+/* Lista compacta (avatar + nombre/correo + meta a la derecha) en vez de una
+   tabla de columnas: con muchas filas solo crece verticalmente, nunca
+   necesita scroll horizontal dentro del panel. */
+.company-member-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.company-member-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--clr-border-light);
+}
+
+.company-member-row:last-child {
+  border-bottom: none;
+}
+
+.company-member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.company-member-name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--clr-text-main-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.company-member-email {
+  margin: 1px 0 0;
+  font-size: var(--text-xs);
+  color: var(--clr-text-soft-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.company-member-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted-light);
+}
+
+.company-member-sub-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.company-member-cargo-edit-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 2px;
+  color: var(--clr-text-muted-light);
+  cursor: pointer;
+}
+
+.company-member-cargo-edit-btn:hover {
+  color: var(--clr-brand-primary);
+}
+
+.company-member-cargo-badge {
+  flex-shrink: 0;
+}
+
+.company-member-cargo-edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  max-width: 320px;
+}
+
+.company-member-cargo-edit .select-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.company-member-cargo-edit-actions {
+  display: flex;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
+.company-member-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}

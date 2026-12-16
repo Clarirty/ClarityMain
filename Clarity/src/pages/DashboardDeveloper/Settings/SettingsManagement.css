@@ -1,0 +1,19 @@
+.settings-management {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+.settings-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.settings-card-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}

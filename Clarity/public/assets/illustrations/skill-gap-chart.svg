@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" font-family="Inter, 'Segoe UI', Roboto, sans-serif">
+  <!-- Colores del design system: ink-950 #071120, ink-600 #475569, ink-500 #64748B, ink-200 #E2E8F0,
+       accent #1D4ED8, warning #F59E0B, warning-fg #B45309. Niveles: y = 300 - nivel × 60 -->
+  <g font-size="16" fill="#64748B">
+    <rect x="64" y="12" width="16" height="16" rx="4" fill="none" stroke="#071120" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="88" y="26">Esperado para el cargo</text>
+    <rect x="304" y="12" width="16" height="16" rx="4" fill="#1D4ED8"/>
+    <text x="328" y="26">Nivel actual</text>
+    <text x="0" y="64">Nivel 4</text>
+    <text x="0" y="124">Nivel 3</text>
+    <text x="0" y="184">Nivel 2</text>
+    <text x="0" y="244">Nivel 1</text>
+  </g>
+  <path d="M64 60H520M64 120H520M64 180H520M64 240H520" stroke="#E2E8F0"/>
+  <path d="M64 300H520" stroke="#071120" stroke-width="2"/>
+
+  <g fill="none" stroke="#071120" stroke-width="2" stroke-dasharray="5 4">
+    <rect x="100" y="120" width="44" height="180" rx="6"/>
+    <rect x="252" y="60" width="44" height="240" rx="6"/>
+    <rect x="420" y="180" width="44" height="120" rx="6"/>
+  </g>
+  <g fill="#1D4ED8">
+    <rect x="152" y="120" width="44" height="180" rx="6"/>
+    <rect x="304" y="180" width="44" height="120" rx="6"/>
+    <rect x="472" y="180" width="44" height="120" rx="6"/>
+  </g>
+  <g font-size="16" font-weight="500" fill="#071120">
+    <text x="100" y="326">Cobro</text>
+    <text x="252" y="326">Negociación</text>
+    <text x="420" y="326">Servicio</text>
+  </g>
+
+  <path d="M356 62H372V178H356" fill="none" stroke="#F59E0B" stroke-width="3"/>
+  <text x="380" y="114" font-size="18" font-weight="600" fill="#B45309">Brecha</text>
+  <text x="380" y="138" font-size="15" font-family="'Fira Code', ui-monospace, Menlo, monospace" fill="#475569">2 niveles</text>
+</svg>

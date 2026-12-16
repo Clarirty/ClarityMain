@@ -1,0 +1,78 @@
+.user-summary-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.user-summary-name {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--clr-text-main-light);
+}
+
+.user-summary-email {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted-light);
+}
+
+.user-memberships-loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+}
+
+.user-memberships-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 0;
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted-light);
+}
+
+/* Lista compacta en vez de tabla de columnas: ver la nota en
+   CompanyDetailPanel.css — escala mejor con muchas filas dentro de un panel. */
+.user-membership-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.user-membership-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--clr-border-light);
+}
+
+.user-membership-row:last-child {
+  border-bottom: none;
+}
+
+.user-membership-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-membership-name {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--clr-text-main-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-membership-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}

@@ -1,0 +1,37 @@
+/* 4 principios: 4 en fila, 2 + 2, luego uno por fila (nunca 3 + 1) */
+.home-grid.principles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+
+@media (max-width: 1100px) {
+  .home-grid.principles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .home-grid.principles { grid-template-columns: 1fr; }
+}
+
+/* Con varias columnas, el texto de todos empieza a la misma altura aunque un título ocupe 1 línea */
+@media (min-width: 641px) {
+  .principles__title { min-height: calc(2 * var(--leading-snug) * 1em); }
+}
+
+.principles__item {
+  padding-top: var(--space-6);
+  border-top: 2px solid var(--text-primary);
+}
+
+.principles__icon { color: var(--accent); }
+
+.principles__title {
+  margin: var(--space-4) 0 0;
+  font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-display);
+}
+
+.principles__text {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-md);
+  line-height: var(--leading-relaxed);
+  color: var(--text-secondary);
+}

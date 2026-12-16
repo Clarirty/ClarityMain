@@ -1,0 +1,110 @@
+/* El chat ocupa todo el panel: el cuerpo no tiene scroll propio; lo tiene la conversación. */
+.slide-over-body.ticket-detail-panel__body { padding: 0; gap: 0; overflow: hidden; }
+
+.ticket-detail-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+}
+
+/* Arriba: el estado, a quién le llega y cerrar la solicitud. */
+.ticket-detail-panel__bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+.ticket-detail-panel__hint { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.ticket-detail-panel__hint svg { flex: none; }
+
+/* La conversación: azul claro, con su propio scroll, y crece con el panel. */
+.ticket-detail-panel__thread {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 220px;
+  background: var(--surface-page);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.ticket-detail-panel__thread .ticket-thread {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
+}
+
+/* El equipo la marcó como completada. */
+.ticket-detail-panel__resolved {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--success-fg);
+  background: var(--success-bg);
+  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+  border-radius: var(--radius-md);
+}
+.ticket-detail-panel__resolved > svg { flex: none; }
+.ticket-detail-panel__resolved > div { flex: 1; min-width: 200px; }
+.ticket-detail-panel__resolved strong { display: block; font-size: var(--text-sm); }
+.ticket-detail-panel__resolved p { margin: 2px 0 0; font-size: var(--text-xs); line-height: 1.45; }
+
+/* Abajo, siempre a la vista: la caja de mensaje con el botón dentro, como en un chat. */
+.ticket-detail-panel__composer { display: flex; flex-direction: column; gap: 6px; }
+.ticket-detail-panel__box {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.ticket-detail-panel__box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--surface-accent-soft); }
+.ticket-detail-panel__box textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 160px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  resize: none;
+  field-sizing: content;
+  overflow-y: auto;
+}
+.ticket-detail-panel__box textarea:focus { outline: none; }
+.ticket-detail-panel__box textarea::placeholder { color: var(--text-muted); }
+.ticket-detail-panel__box .btn { flex: none; }
+
+.ticket-detail-panel__tip { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; padding: 0 var(--space-2); color: var(--text-muted); font-size: var(--text-2xs); }
+
+.ticket-detail-panel__closed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 560px) {
+  .ticket-detail-panel { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .ticket-detail-panel__thread .ticket-thread { padding: var(--space-4); }
+  .ticket-detail-panel__hint { flex-basis: 100%; order: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) { .ticket-detail-panel__box { transition: none; } }

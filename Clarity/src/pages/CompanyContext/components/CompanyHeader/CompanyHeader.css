@@ -1,0 +1,147 @@
+/* Encabezado sin tarjeta: se apoya directamente en el fondo de la página y se
+   separa del contenido con una línea fina. */
+.company-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+/* Columna izquierda: identidad y descripción. Los datos de la empresa quedan a la derecha, centrados en la altura de todo el encabezado. */
+.company-header__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.company-header__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.company-header__identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.company-header__kicker {
+  display: block;
+  margin-bottom: var(--space-1);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--clr-brand-primary);
+}
+
+.company-header__name {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--clr-text-main);
+  overflow-wrap: anywhere;
+}
+
+.company-header__responsible {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9rem;
+  color: var(--clr-text-muted);
+}
+
+.company-header__responsible strong {
+  font-weight: 600;
+  color: var(--clr-text-main);
+}
+
+.company-header__actions {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0 -12px;
+}
+
+.company-header__description {
+  margin: 0;
+  max-width: 78ch;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--clr-text-main);
+  overflow-wrap: anywhere;
+}
+
+/* Mientras carga la descripción: dos líneas de relleno con el mismo ancho que el texto. */
+.company-header__description-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 78ch;
+}
+
+/* Datos de la empresa a la derecha del encabezado: uno bajo otro, con la etiqueta arriba y el valor debajo. */
+.fact-strip {
+  margin: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.fact-strip__item dt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--clr-text-muted);
+}
+
+.fact-strip__item dd {
+  margin: var(--space-2) 0 0;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fact-strip__value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--clr-text-main);
+  overflow-wrap: anywhere;
+}
+
+.fact-strip__pending {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--clr-text-muted);
+}
+
+.fact-strip__edit {
+  display: inline-flex;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--clr-text-muted);
+  cursor: pointer;
+}
+
+.fact-strip__edit:hover {
+  background: var(--clr-surface-2);
+  color: var(--clr-primary);
+}
+
+@media (max-width: 800px) {
+  .company-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 600px) {
+  .company-header__top {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,98 @@
+.timeline-container {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-left: var(--space-2);
+}
+
+.timeline-container::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 16px;
+  bottom: 20px;
+  width: 2px;
+  background: var(--clr-border);
+}
+
+.timeline-item {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  position: relative;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-icon-wrapper {
+  z-index: 1;
+  background: var(--clr-bg-surface);
+  border: 4px solid var(--clr-bg-surface);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.timeline-content {
+  flex: 1;
+  padding-bottom: var(--space-1);
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-1);
+}
+
+.timeline-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--clr-text-main);
+}
+
+.timeline-time {
+  font-size: 0.75rem;
+  color: var(--clr-text-muted);
+}
+
+.timeline-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.timeline-text {
+  font-size: 0.85rem;
+  margin: 0;
+  color: var(--clr-text-soft);
+  line-height: 1.5;
+}
+
+.timeline-right {
+  flex-shrink: 0;
+}
+
+/* Modo claro (Light Theme) */
+.theme-light .timeline-container::before {
+  background: var(--clr-border-light);
+}
+
+.theme-light .timeline-icon-wrapper {
+  background: white;
+  border-color: white;
+}
+
+.theme-light .timeline-title {
+  color: var(--clr-text-main-light);
+}
+
+.theme-light .timeline-text {
+  color: var(--clr-text-muted-light);
+}

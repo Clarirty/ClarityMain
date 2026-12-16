@@ -1,0 +1,488 @@
+/* Pestaña "Por cargo" del Laboratorio: planta por cargo, cola y detalle de cada banco. Solo tokens (ver styles/tokens.css). */
+.banks-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+  min-width: 0;
+}
+
+/* Sin esto, una tabla ancha estira toda la columna en vez de desplazarse dentro de su contenedor. */
+.banks-tab > * {
+  min-width: 0;
+}
+
+.banks-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.banks-toolbar > :first-child {
+  flex: 0 1 calc(var(--space-20) * 4);
+  min-width: 0;
+}
+
+.banks-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--success-fg);
+}
+
+.banks-status--working {
+  color: var(--accent);
+}
+
+.banks-status__spin {
+  animation: banks-spin 1s linear infinite;
+}
+
+@keyframes banks-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banks-status__spin { animation: none; }
+}
+
+.banks-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* ─── Tabla de cargos ───────────────────────────────────────── */
+.banks-cell-title {
+  display: block;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.banks-cell-subtitle {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.banks-cell-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: calc(var(--space-20) * 2);
+  margin-top: var(--space-2);
+}
+
+.banks-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.banks-queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.banks-queue h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.banks-queue__error {
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* ─── Diálogos ──────────────────────────────────────────────── */
+.reason-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reason-dialog__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+}
+
+.position-skills {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.position-skills__note,
+.position-skills__empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.position-skills__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.position-skills__count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.position-skills__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.position-skills__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.position-skills__category {
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.position-skills__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.position-skills__remove:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+.position-skills__add {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.position-skills__add > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── Detalle del banco (panel lateral) ─────────────────────── */
+.bank-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.bank-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.bank-bullets {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+}
+
+/* Preguntas: variante, filtros y competencias desplegables */
+.bank-questions-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.bank-questions-tab__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.bank-questions-tab__filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.bank-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.bank-filter:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+.bank-filter.is-active {
+  border-color: var(--border-accent);
+  background: var(--surface-accent-soft);
+  color: var(--accent);
+}
+
+.bank-filter:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bank-questions-tab__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bank-question-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Una pregunta */
+.question-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-page);
+}
+
+.question-card--flagged {
+  border-color: var(--warning);
+  background: var(--warning-bg);
+}
+
+.question-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.question-card__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-6);
+  height: var(--space-6);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--surface-inverse);
+  color: var(--text-on-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.question-card__facet {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.question-card__text {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-primary);
+}
+
+.question-card__options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.question-card__options li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.question-card__options li.is-correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--text-primary);
+}
+
+.question-card__letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+}
+
+.is-correct .question-card__letter {
+  background: var(--success);
+  color: var(--surface-card);
+}
+
+.question-card__option-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.question-card__flag-reason {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--warning-fg);
+}
+
+.question-card__footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.question-card__footer .disclosure {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Historial */
+.bank-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bank-history__item {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+/* La línea que une un evento con el siguiente. */
+.bank-history__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: var(--space-6);
+  bottom: 0;
+  left: calc(var(--space-6) / 2 - 1px);
+  width: 2px;
+  background: var(--border-subtle);
+}
+
+.bank-history__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.bank-history__item--success .bank-history__icon { background: var(--success-bg); color: var(--success-fg); }
+.bank-history__item--danger .bank-history__icon { background: var(--danger-bg); color: var(--danger-fg); }
+.bank-history__item--warning .bank-history__icon { background: var(--warning-bg); color: var(--warning-fg); }
+.bank-history__item--neutral .bank-history__icon { background: var(--surface-sunken); color: var(--text-secondary); }
+
+.bank-history__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.bank-history__text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+}
+
+.bank-history__meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .banks-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* En pantallas angostas la tabla prioriza el cargo, su estado y las acciones. */
+@media (max-width: 640px) {
+  .banks-hide-sm {
+    display: none;
+  }
+}

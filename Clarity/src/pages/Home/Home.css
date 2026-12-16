@@ -1,0 +1,78 @@
+/* ─── Landing (Home) ─────────────────────────────────────────────
+   Tema claro del design system. Cada sección usa PageSection y
+   SectionIntro; aquí solo viven los patrones de maquetación que
+   comparten varias secciones: columnas (.home-split), rejillas de
+   tarjetas (.home-grid) e ilustraciones. */
+.home {
+  background: var(--surface-page);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Dos columnas que pasan a una en pantallas chicas */
+.home-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.home-split > * {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+/* Para columnas que cambian de alto (p. ej. un formulario por pasos): no recentrar */
+.home-split--top { align-items: flex-start; }
+
+/* La primera columna (la imagen) queda debajo del texto al pasar a una columna */
+.home-split--reverse { flex-wrap: wrap-reverse; }
+
+/* Ilustraciones (archivos en public/assets/illustrations) */
+.home-illustration {
+  display: block;
+  width: 100%;
+  max-width: 560px; /* al pasar a una columna no debe ocupar todo el ancho */
+  height: auto;
+  margin-inline: auto;
+}
+
+/* Rejilla de tarjetas que se acomoda al ancho */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Si las tarjetas van dentro de <li>, que igual ocupen todo el alto de la fila */
+.home-grid > li > .feature-card { height: 100%; }
+
+/* Tarjetas chicas pegadas al texto (p. ej. dentro de una columna) */
+.home-grid--compact {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-top: var(--space-8);
+}
+
+/* Tarjetas con más texto (preguntas frecuentes) */
+.home-grid--wide { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+/* Pasos del método: 5 en fila, luego 3 + 2, luego uno por fila (nunca 4 + 1) */
+.home-grid--steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (max-width: 1100px) {
+  .home-grid--steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .home-grid--steps { grid-template-columns: 1fr; }
+}
+
+/* Tres tarjetas: 3 en fila o una por fila (nunca 2 + 1) */
+.home-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 720px) {
+  .home-grid--three { grid-template-columns: 1fr; }
+}

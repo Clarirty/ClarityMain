@@ -1,0 +1,46 @@
+/* ─── Spinner Base ──────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  border-radius: 50%;
+  border-style: solid;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Sizes ─────────────────────────────────────────────────── */
+.spinner--sm { width: 16px; height: 16px; border-width: 2px; }
+.spinner--md { width: 24px; height: 24px; border-width: 2.5px; }
+.spinner--lg { width: 36px; height: 36px; border-width: 3px; }
+
+/* ─── Colors ────────────────────────────────────────────────── */
+.spinner--primary {
+  border-color: var(--clr-primary-soft);
+  border-top-color: var(--clr-primary);
+}
+
+.spinner--white {
+  border-color: rgba(255,255,255,0.2);
+  border-top-color: var(--clr-white);
+}
+
+.spinner--muted {
+  border-color: rgba(255,255,255,0.08);
+  border-top-color: var(--clr-text-muted);
+}
+
+/* ─── Accessibility ─────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border-width: 0;
+}

@@ -1,0 +1,336 @@
+/* Portado de ClarityAuth (components/layout/sidebar.tsx): blanco
+   predominante, azul solo como acento (ítem activo, avatar, hover). */
+.sidebar {
+  width: 250px;
+  background-color: var(--white);
+  border-right: 1px solid var(--clr-border-light);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 80px;
+  bottom: 0;
+  z-index: 1000;
+  transition: width 0.25s ease;
+  overflow: visible;
+}
+
+.sidebar--collapsed {
+  width: 80px;
+}
+
+/* Fondo semi-transparente detrás del cajón — cierra el sidebar al hacer
+   clic afuera. Solo existe visualmente en la franja mobile (ver el media
+   query al final del archivo): en desktop el sidebar nunca flota sobre el
+   contenido, así que nunca hace falta. */
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar__inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* El scroll lo maneja .sidebar__scroll-content */
+}
+
+/* ─── Navigation ───────────────────────────────────────────── */
+.sidebar__scroll-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none; /* Firefox */
+}
+
+.sidebar__scroll-content::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  padding: var(--space-3);
+}
+
+.sidebar--collapsed .sidebar__nav {
+  padding: var(--space-3) var(--space-2);
+}
+
+.sidebar__section { margin: var(--space-4) var(--space-2) var(--space-1); padding: 0 var(--space-1); color: var(--ink-400); font-size: .66rem; font-weight: 800; letter-spacing: .09em; line-height: 1.2; }
+.sidebar__section:first-child { margin-top: var(--space-1); }
+.sidebar--collapsed .sidebar__section { display: grid; place-items: center; margin: var(--space-3) 0 3px; padding: 0; font-size: .8rem; }
+
+.sidebar__nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--clr-text-soft-light);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  text-align: left;
+  width: 100%;
+  justify-content: flex-start;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.sidebar--collapsed .sidebar__nav-item {
+  justify-content: center;
+  padding: var(--space-2) 0;
+}
+
+.sidebar__nav-item:hover {
+  background: var(--ink-50);
+  color: var(--clr-text-main-light);
+}
+
+.sidebar__nav-item--active {
+  background: rgba(29, 78, 216, 0.08);
+  color: var(--clr-brand-primary);
+  font-weight: 600;
+}
+
+/* Grupo aparte dentro del menú: una línea y un título pequeño. Colapsado queda solo la línea. */
+.sidebar__section {
+  margin: var(--space-3) var(--space-1) var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--clr-border);
+}
+
+.sidebar__section-title {
+  display: block;
+  padding: 0 var(--space-2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--clr-text-soft-light);
+}
+
+.sidebar--collapsed .sidebar__section-title {
+  display: none;
+}
+
+/* Ítem destacado, discreto: solo el ícono lleva el color de la marca. */
+.sidebar__nav-item--featured .sidebar__nav-icon {
+  color: var(--clr-brand-primary);
+}
+
+.sidebar__nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.sidebar__nav-label {
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar--collapsed .sidebar__nav-label {
+  display: none;
+}
+
+/* ─── Menú de cuenta (anclado abajo, se abre hacia arriba) ──── */
+.sidebar__user-menu {
+  position: relative;
+  flex-shrink: 0;
+  margin: var(--space-2);
+  border-top: 1px solid var(--clr-border-light);
+  padding-top: var(--space-2);
+}
+
+.sidebar__user-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar--collapsed .sidebar__user-trigger {
+  justify-content: center;
+}
+
+.sidebar__user-trigger:hover,
+.sidebar__user-trigger--open {
+  background: var(--ink-50);
+  border-color: var(--clr-border-light);
+}
+
+.sidebar__user-trigger-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar__user-trigger-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--clr-text-main-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__user-trigger-email {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__user-trigger-chevron {
+  flex-shrink: 0;
+  color: var(--clr-text-muted-light);
+  transition: transform 0.15s ease;
+}
+
+.sidebar__user-trigger-chevron--open {
+  transform: rotate(180deg);
+}
+
+.sidebar__user-dropdown {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: 240px;
+  background: var(--white);
+  border: 1px solid var(--clr-border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-light-lg);
+  padding: var(--space-2);
+  z-index: 30;
+}
+
+.sidebar__user-dropdown-info {
+  padding: var(--space-2) var(--space-3);
+}
+
+.sidebar__user-dropdown-name {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--clr-text-main-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__user-dropdown-email {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--clr-text-muted-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__user-dropdown-divider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--clr-border-light);
+}
+
+.sidebar__user-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--clr-text-soft-light);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar__user-dropdown-item:hover {
+  background: var(--ink-50);
+  color: var(--clr-text-main-light);
+}
+
+.sidebar__user-dropdown-item--danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--red-500);
+}
+
+/* ─── Franja mobile: el sidebar pasa a ser un cajón ─────────────────── */
+/* Por debajo de este ancho, el sidebar fijo de 250px no tiene con qué
+   convivir: DashboardLayout.css ya le saca el padding reservado al
+   contenido acá mismo (`padding-left: 0`), pero el <aside> seguía ahí,
+   pisando todo. Pasa a ser un cajón oculto fuera de pantalla por defecto,
+   que se abre con el mismo botón que en desktop alterna el modo riel — acá
+   "colapsado" pasa a significar "abierto", no "angosto": un riel de 80px no
+   tiene sentido para tocar con el dedo.
+   Este bloque va al final del archivo a propósito: las reglas de abajo
+   pisan `.sidebar--collapsed .sidebar__nav-label` (y las otras del modo
+   riel) de más arriba porque tienen la misma especificidad — con la misma
+   especificidad gana la que está más abajo en el archivo, no la que está
+   dentro de un media query más específico. Puesto antes, como estaba,
+   perdía silenciosamente contra esas reglas y el cajón abría en modo riel
+   (sin texto) en vez de expandido. */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 250px;
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-light-lg);
+    z-index: 1600;
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar--collapsed {
+    width: 250px;
+    transform: translateX(0);
+  }
+
+  /* Deshace el modo riel (ícono solo) para esta franja — acá "colapsado"
+     abre el cajón completo, no lo angosta. */
+  .sidebar--collapsed .sidebar__nav {
+    padding: var(--space-3);
+  }
+
+  .sidebar--collapsed .sidebar__nav-item {
+    justify-content: flex-start;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .sidebar--collapsed .sidebar__nav-label {
+    display: block;
+  }
+
+  .sidebar--collapsed .sidebar__section { display: block; margin: var(--space-4) var(--space-2) var(--space-1); padding: 0 var(--space-1); font-size: .66rem; }
+
+  .sidebar--collapsed .sidebar__user-trigger {
+    justify-content: flex-start;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 80px 0 0 0;
+    background: rgba(15, 23, 42, 0.4);
+    z-index: 1550;
+  }
+}

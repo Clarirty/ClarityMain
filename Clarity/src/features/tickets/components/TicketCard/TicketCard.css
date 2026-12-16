@@ -1,0 +1,97 @@
+.sidebar-ticket-item {
+  position: relative;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-default);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background-color var(--transition-fast);
+}
+
+.sidebar-ticket-item:hover {
+  background: var(--surface-page);
+}
+
+.sidebar-ticket-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+.sidebar-ticket-item.active {
+  background: var(--surface-card);
+}
+
+/* Barra lateral que marca el ticket abierto */
+.active-blue-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--space-1);
+  background: var(--accent-hover);
+}
+
+.ticket-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ticket-item-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  color: var(--text-primary);
+}
+
+.ticket-item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.ticket-item-category {
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.ticket-item-time {
+  color: var(--text-muted);
+}
+
+.ticket-delete-btn {
+  opacity: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+/* Visible al pasar el cursor, al enfocar con teclado y siempre en pantallas táctiles. */
+.sidebar-ticket-item:hover .ticket-delete-btn,
+.ticket-delete-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .ticket-delete-btn {
+    opacity: 1;
+  }
+}
+
+.ticket-delete-btn:hover {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}

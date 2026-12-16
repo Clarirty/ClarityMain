@@ -1,0 +1,285 @@
+.rich-editor-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.rich-editor-container {
+  background: var(--clr-surface-light, var(--white));
+  border: 1px solid var(--clr-border-light, var(--ink-200));
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(7, 17, 32, 0.04);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.rich-editor-container:focus-within {
+  border-color: var(--clr-brand-hover, var(--blue-600));
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+/* ── Barra de herramientas estilo Notion / Word ── */
+.rich-editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--clr-border-light, var(--ink-200));
+  background: var(--clr-bg-light, var(--ink-50));
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 15;
+}
+
+/* Dropdown de tipo de bloque (Párrafo ∨) */
+.rich-dropdown-wrapper {
+  position: relative;
+}
+
+.rich-dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--clr-surface-light, var(--white));
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-md);
+  color: #334155;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: var(--font-main, 'Inter', sans-serif);
+}
+
+.rich-dropdown-btn:hover {
+  background: #F1F5F9;
+  border-color: var(--clr-border-strong-light, var(--ink-300));
+  color: var(--ink-950);
+}
+
+.dropdown-chevron {
+  color: var(--clr-text-muted-light, var(--ink-500));
+  transition: transform 0.2s ease;
+}
+
+.dropdown-chevron.open {
+  transform: rotate(180deg);
+}
+
+.rich-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 200px;
+  background: var(--clr-surface-light, var(--white));
+  border: 1px solid var(--ink-200);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 50;
+  animation: dropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rich-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s ease;
+  font-family: var(--font-main, 'Inter', sans-serif);
+}
+
+.rich-dropdown-item:hover {
+  background: #F1F5F9;
+  color: var(--ink-950);
+}
+
+.rich-dropdown-item.active {
+  background: var(--clr-surface-2-light);
+  color: #4F46E5;
+  font-weight: 600;
+}
+
+.dropdown-item-icon {
+  display: flex;
+  align-items: center;
+  color: var(--clr-text-muted-light, var(--ink-500));
+}
+
+.rich-dropdown-item.active .dropdown-item-icon {
+  color: #4F46E5;
+}
+
+.dropdown-item-label {
+  flex: 1;
+}
+
+.dropdown-item-check {
+  color: #4F46E5;
+}
+
+/* Grupos y botones de la barra de herramientas */
+.rich-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rich-toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--ink-200);
+  margin: 0 var(--space-1);
+}
+
+.rich-editor-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-600);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.rich-editor-btn:hover {
+  background: var(--ink-200);
+  color: var(--ink-950);
+}
+
+/* Estado activo estilo píldora lavanda / azul como en la captura */
+.rich-editor-btn.active {
+  background: var(--clr-surface-2-light);
+  color: var(--blue-600);
+  border-color: #DBEAFE;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
+}
+
+.rich-editor-btn.highlight {
+  background: #F0FDF4;
+  color: #16A34A;
+  border: 1px solid var(--green-100);
+}
+
+.rich-editor-btn.highlight:hover {
+  background: #16A34A;
+  color: var(--clr-white, var(--white));
+}
+
+.rich-editor-btn.highlight.active {
+  background: var(--green-100);
+  color: var(--green-600);
+  border-color: #86EFAC;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(22, 163, 74, 0.15);
+}
+
+/* ── Área editable visual (WYSIWYG Estilo Notion / Medium) ── */
+.rich-editor-content-relative {
+  position: relative;
+  width: 100%;
+}
+
+.rich-editor-content {
+  width: 100%;
+  padding: var(--space-10) var(--space-12);
+  background: var(--clr-surface-light, var(--white));
+  border: none;
+  outline: none;
+  font-size: 1.08rem;
+  line-height: 1.85;
+  color: #1E293B;
+  font-family: 'Lora', 'Merriweather', 'Georgia', 'Times New Roman', serif;
+  box-sizing: border-box;
+  font-weight: 400;
+  position: relative;
+}
+
+.rich-editor-content[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-400);
+  pointer-events: none;
+  display: block;
+}
+
+/* ── Headings en el editor (tamaños idénticos al viewer para consistencia WYSIWYG) ── */
+.rich-editor-content h1 {
+  font-family: 'Lora', 'Merriweather', Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  margin: 2rem 0 1rem 0;
+  color: var(--ink-950);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.rich-editor-content h2 {
+  font-family: 'Lora', 'Merriweather', Georgia, serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin: 1.75rem 0 0.85rem 0;
+  color: #1E293B;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.rich-editor-content h3 {
+  font-family: 'Lora', 'Merriweather', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin: 1.4rem 0 0.7rem 0;
+  color: #334155;
+  line-height: 1.35;
+}
+
+/* ── Listas con indentación correcta ── */
+.rich-editor-content ul,
+.rich-editor-content ol {
+  padding-left: var(--space-8);
+  margin: 1.25rem 0;
+  color: #1E293B;
+}
+
+.rich-editor-content li {
+  margin-bottom: 0.6rem;
+  line-height: 1.7;
+  font-family: 'Lora', 'Merriweather', Georgia, serif;
+}
+
+.rich-editor-content ul ul,
+.rich-editor-content ul ol,
+.rich-editor-content ol ul,
+.rich-editor-content ol ol {
+  padding-left: var(--space-5);
+  margin: 0.35rem 0;
+}

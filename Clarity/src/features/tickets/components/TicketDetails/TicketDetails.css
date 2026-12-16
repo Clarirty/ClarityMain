@@ -1,0 +1,187 @@
+.ticket-detail-redesign {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  /* Blanco alrededor; el hilo del chat va en azul claro para que se distinga. */
+  background: var(--surface-card);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: var(--space-2);
+}
+
+.ticket-view-empty-journal {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* 1. Cabecera */
+.ticket-redesign-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.header-tags-col {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.category-label {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-card);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+/* El color de la prioridad llega de PRIORITY_MAP (inline). */
+.priority-tag {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.header-status-select-container {
+  display: flex;
+  align-items: center;
+}
+
+/* 2. Título */
+.ticket-title-main {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+}
+
+.ticket-reference {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  color: var(--accent-strong);
+  background: var(--surface-accent-soft);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* 3. Chat: el hilo llena el alto disponible y la respuesta queda fija abajo. */
+.ticket-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 280px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.ticket-chat .ticket-thread {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-5);
+  background: var(--surface-page);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.ticket-chat__closed {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ticket-chat__closed .alert {
+  margin: 0;
+}
+
+.ticket-detail-redesign::-webkit-scrollbar,
+.ticket-chat .ticket-thread::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ticket-detail-redesign::-webkit-scrollbar-track,
+.ticket-chat .ticket-thread::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ticket-detail-redesign::-webkit-scrollbar-thumb,
+.ticket-chat .ticket-thread::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: var(--radius-pill);
+}
+
+.ticket-detail-redesign::-webkit-scrollbar-thumb:hover,
+.ticket-chat .ticket-thread::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+/* 4. Respuesta, al pie del chat */
+.resolution-form-section {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-card);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.resolution-form-section .input-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+.resolution-form-section .textarea-field {
+  min-height: 72px;
+  max-height: 160px;
+  resize: none;
+}
+
+.resolution-actions-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .ticket-detail-redesign {
+    padding: var(--space-4);
+  }
+
+  .ticket-redesign-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ticket-chat .ticket-thread {
+    padding: var(--space-4);
+  }
+
+  .resolution-form-section {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

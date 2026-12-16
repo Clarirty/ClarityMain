@@ -1,0 +1,22 @@
+.company-profile { display: grid; gap: var(--space-6); }
+.company-profile__loading, .company-profile__empty.empty-state-container { display: grid; place-items: center; min-height: 220px; color: var(--clr-text-muted); }
+.company-profile__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.company-profile__metrics .card { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: var(--space-1) var(--space-3); }
+.company-profile__metrics svg { grid-row: span 2; color: var(--blue-600); }
+.company-profile__metrics span { color: var(--clr-text-soft); font-size: .8rem; }
+.company-profile__metrics strong { color: var(--clr-text); font-size: 1.2rem; }
+.company-profile__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.company-profile__card h2 { margin: 0 0 var(--space-4); color: var(--clr-text); font-size: 1rem; }
+.company-profile__card > p { margin: 0; color: var(--clr-text-soft); font-size: .9rem; line-height: 1.55; }
+.company-profile__card dl { display: grid; gap: var(--space-3); margin: 0; }
+.company-profile__card dl div { display: flex; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--clr-border); }
+.company-profile__card dl div:last-child { padding-bottom: 0; border-bottom: 0; }
+.company-profile__card dt { color: var(--clr-text-soft); font-size: .84rem; }
+.company-profile__card dd { margin: 0; color: var(--clr-text); font-size: .84rem; font-weight: 700; text-align: right; }
+.company-profile__card--wide { grid-column: 1 / -1; }
+.company-profile__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.company-profile__notice { display: flex; gap: var(--space-3); align-items: flex-start; margin-top: var(--space-4); padding: var(--space-3); color: var(--ink-600); background: var(--ink-50); border: 1px solid var(--ink-200); border-radius: var(--radius-lg); font-size: .85rem; line-height: 1.45; }
+.company-profile__notice svg { flex: none; color: var(--blue-600); }
+.company-profile__learning-settings { display: grid; gap: var(--space-4); margin-top: var(--space-4); }
+.company-profile__learning-settings .course-quota { box-shadow: none; }
+@media (max-width: 760px) { .company-profile__metrics, .company-profile__grid { grid-template-columns: 1fr; } .company-profile__card--wide { grid-column: auto; } }

@@ -1,0 +1,6 @@
+# Los archivos de texto se guardan con saltos de línea LF en el repositorio, y cada equipo los ve con los suyos
+# (CRLF en Windows). Así nadie recibe archivos "modificados" sin cambios reales por la configuración de su git.
+* text=auto
+
+# Los scripts de shell siempre con LF: con CRLF no se ejecutan en Linux ni en Git Bash.
+*.sh text eol=lf

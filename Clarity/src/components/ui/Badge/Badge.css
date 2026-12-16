@@ -1,0 +1,29 @@
+/* ─── Badge: punto + texto plano ──────────────────────────────
+   Sin cápsula rellena: nada de fondo ni borde de color. El color va solo
+   en el punto; el texto es siempre gris oscuro neutro, sin importar la
+   variante — así una tabla de estados se lee como datos, no como una fila
+   de etiquetas de colores. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--clr-text-soft-light);
+  white-space: nowrap;
+}
+
+.badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.badge--primary  .badge__dot { background: var(--accent); }
+.badge--success  .badge__dot { background: var(--success); }
+.badge--warning  .badge__dot { background: var(--warning); }
+.badge--danger   .badge__dot { background: var(--danger); }
+.badge--info     .badge__dot { background: var(--info); }
+.badge--purple   .badge__dot { background: var(--chart-5); }
+.badge--neutral  .badge__dot { background: var(--text-muted); }

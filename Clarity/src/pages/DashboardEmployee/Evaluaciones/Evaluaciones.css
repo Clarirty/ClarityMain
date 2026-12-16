@@ -1,0 +1,118 @@
+.evaluaciones-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Page Header usa el componente global SectionHeader */
+
+/* ─── Sections ────────────────────────────────────────────── */
+.evaluaciones-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.eval-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.section-header__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.section-header__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-header__icon--purple {
+  background-color: #fdf4ff;
+  color: #9333ea;
+}
+
+.section-header__icon--teal {
+  background-color: #f0fdfa;
+  color: var(--accent);
+}
+
+.section-header__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink-950);
+  margin: 0 0 2px;
+}
+
+.section-header__subtitle {
+  font-size: 0.8125rem;
+  color: var(--ink-400);
+  margin: 0;
+}
+
+.section-count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background-color: #f0fdfa;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+}
+
+/* ─── Exams Grid ──────────────────────────────────────────── */
+.exams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-6);
+}
+
+/* ─── History ─────────────────────────────────────────────── */
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Empty state CSS movido al componente global EmptyState */
+
+/* ─── Divider ─────────────────────────────────────────────── */
+.evaluaciones-divider {
+  height: 1px;
+  background: var(--ink-200);
+}
+
+/* ─── Loading ─────────────────────────────────────────────── */
+.evaluaciones-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  height: 300px;
+  color: var(--ink-500);
+  font-size: 0.9375rem;
+}
+
+/* Loading Spinner (movido a global.css / Spinner.jsx) */
+
+/* ─── Responsive ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .exams-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .eval-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

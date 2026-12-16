@@ -1,0 +1,20 @@
+.team-groups { display: grid; gap: var(--space-5); }
+.team-groups__toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.team-groups__toolbar h2 { margin: 0; color: var(--text-primary); font-size: var(--text-md); }
+.team-groups__toolbar p { margin: var(--space-1) 0 0; color: var(--text-muted); font-size: var(--text-sm); }
+.team-groups__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--space-3); }
+.team-group { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.team-group__head { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.team-group__head > div { display: grid; gap: 2px; min-width: 0; }
+.team-group__icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--accent); background: var(--clr-primary-soft); border-radius: var(--radius-md); }
+.team-group h3 { margin: 0; overflow: hidden; color: var(--text-primary); font-size: var(--text-sm); font-weight: var(--weight-bold); white-space: nowrap; text-overflow: ellipsis; }
+.team-group__head span:not(.team-group__icon) { color: var(--text-muted); font-size: var(--text-xs); }
+.team-group__people { display: flex; align-items: center; min-height: 30px; padding-left: 6px; }
+.team-group__people > span { display: grid; place-items: center; width: 30px; height: 30px; margin-left: -6px; color: var(--accent); background: var(--clr-primary-soft); border: 2px solid var(--surface-card); border-radius: 50%; font-size: var(--text-2xs); font-weight: var(--weight-bold); }
+.team-group__people > .team-group__more { color: var(--text-secondary); background: var(--surface-page); }
+.team-group__people small { margin-left: -6px; color: var(--text-muted); font-size: var(--text-xs); }
+.team-group__actions { display: flex; justify-content: flex-end; gap: var(--space-1); padding-top: var(--space-2); border-top: 1px solid var(--border-default); }
+.team-groups__form { display: grid; gap: var(--space-4); }
+.team-groups__form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.team-groups__error { margin: 0; color: var(--danger); font-size: var(--text-xs); }
+@media (max-width: 640px) { .team-groups__toolbar { align-items: stretch; flex-direction: column; } }
