@@ -1,0 +1,82 @@
+import { supabase } from '../config/supabase.js';
+import { getWorkosClient } from '../config/workos.js';
+import { MAX_POSITION_NAME_LENGTH, cleanPositionName, findPosition } from '../utils/positionKey.js';
+import { listCompanyPositions } from './positionService.js';
+import { assignInBackground } from './diagnostic/assignment/index.js';
+
+/**
+ * Pasos posteriores a la invitación (/onboarding): confirmar el nombre y el cargo. La identidad ya viene
+ * resuelta por la ruta (`identity`); aquí solo se validan los datos y se guardan.
+ */
+const fail = (status, message) => Object.assign(new Error(message), { status });
+
+/**
+ * Guarda el nombre que la persona confirma (ver linkLmsUser: una cuenta nueva arranca con
+ * `onboarding_completed: false` y el nombre que puso quien la invitó, o el correo si no había nada).
+ * Nombre y apellido llegan por separado para no tener que adivinar dónde cortar un apellido de dos palabras.
+ */
+export async function saveOnboardingName(identity, auth, input, { db = supabase, workos = getWorkosClient } = {}) {
+  const firstName = typeof input?.firstName === 'string' ? input.firstName.trim() : '';
+  const lastName = typeof input?.lastName === 'string' ? input.lastName.trim() : '';
+  if (!firstName) throw fail(400, 'El nombre es requerido.');
+  if (!identity?.id) throw fail(400, 'Esta cuenta no tiene un perfil que completar.');
+  const fullName = [firstName, lastName].filter(Boolean).join(' ');
+
+  const { error } = await db.from('users').update({ full_name: fullName, onboarding_completed: true }).eq('id', identity.id);
+  if (error) {
+    console.error('[auth] No se pudo guardar el nombre del onboarding:', error);
+    throw fail(500, 'No pudimos guardar tu nombre. Inténtalo nuevamente.');
+  }
+
+  // Best-effort: si falla, la persona ya quedó con el nombre correcto en el LMS (lo que importa); WorkOS
+  // puede quedar con el nombre viejo sin que eso le impida nada.
+  if (auth?.kind === 'workos' && auth.userId) {
+    try {
+      await workos().userManagement.updateUser({ userId: auth.userId, firstName, lastName: lastName || undefined });
+    } catch (error) {
+      console.error('[auth] No se pudo actualizar el nombre en WorkOS:', error);
+    }
+  }
+}
+
+/**
+ * Guarda el cargo que la persona confirma y lo compara con el que registró la empresa al invitarla
+ * (`company_roster.position_id`). Si coincide queda `confirmed` y entra normal; si no, `mismatch` y la app la manda
+ * a /cargo-conflict hasta que alguien lo resuelva. Sin cargo registrado se confía en lo que dice la persona.
+ *
+ * El cargo elegido debe estar en el catálogo de su empresa (lo que la pantalla ya ofrece); se busca sin importar
+ * mayúsculas, tildes ni espacios de más.
+ */
+// Al confirmar el cargo se le entrega su examen diagnóstico (si ya hay banco; si no, lo recibe cuando esté listo). No frena la respuesta.
+const assignAfterCargo = (userId) => assignInBackground('cargo_confirmed', (assignment) => assignment.handleCargoChange(userId));
+
+export async function confirmOnboardingCargo(identity, input, { db = supabase, positions = listCompanyPositions, onCargoConfirmed = assignAfterCargo } = {}) {
+  const typedCargo = typeof input?.cargo === 'string' ? cleanPositionName(input.cargo) : '';
+  if (!typedCargo) throw fail(400, 'El cargo es requerido.');
+  if (typedCargo.length > MAX_POSITION_NAME_LENGTH) throw fail(400, `El cargo admite hasta ${MAX_POSITION_NAME_LENGTH} caracteres.`);
+  if (!identity?.id || !identity.email || !identity.company_id) throw fail(400, 'Esta cuenta no tiene un perfil que completar.');
+
+  const selected = findPosition(await positions(identity.companyOrganizationId), typedCargo);
+  if (!selected) throw fail(400, 'Elige un cargo de la lista de tu empresa.');
+
+  const { data: registered } = await db
+    .from('company_roster')
+    .select('position_id, position:company_positions!company_roster_position_fkey(name)')
+    .eq('company_id', identity.company_id)
+    .eq('email', identity.email.toLowerCase())
+    .maybeSingle();
+  const registeredId = registered?.position_id ?? null;
+
+  const cargoStatus = !registeredId || registeredId === selected.id ? 'confirmed' : 'mismatch';
+  const { error } = await db.from('users').update({
+    position_id: cargoStatus === 'confirmed' ? selected.id : registeredId,
+    selected_position_id: selected.id,
+    position_status: cargoStatus,
+  }).eq('id', identity.id);
+  if (error) {
+    console.error('[auth] No se pudo guardar el cargo del onboarding:', error);
+    throw fail(500, 'No pudimos guardar tu cargo. Inténtalo nuevamente.');
+  }
+  if (cargoStatus === 'confirmed') onCargoConfirmed(identity.id);
+  return { success: true, cargoStatus, registeredCargo: registered?.position?.name ?? null };
+}

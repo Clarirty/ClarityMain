@@ -1,0 +1,21 @@
+/* Versión compacta de .select-wrapper para usar dentro de una fila de
+   lista (junto a un badge de estado y un menú de acciones), no como un
+   campo de formulario de ancho completo. */
+.role-select.select-wrapper {
+  min-width: 128px;
+}
+
+.role-select .select-control {
+  height: 30px;
+  padding: 0 var(--space-3);
+  box-shadow: none;
+}
+
+.role-select .select-value {
+  font-size: var(--text-xs);
+}
+
+.role-select .select-arrow svg {
+  width: 10px;
+  height: 10px;
+}

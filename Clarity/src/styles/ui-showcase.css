@@ -1,0 +1,113 @@
+.showcase {
+  padding-top: var(--space-10); /* Ya compensado por .main-layout */
+  padding-bottom: var(--space-4xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xl);
+}
+
+/* ─── Hero Header ───────────────────────────────────────────── */
+.showcase__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-md);
+  padding-bottom: var(--space-xl);
+}
+
+.showcase__hero-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--clr-white) 0%, rgba(232,238,252,0.6) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.02em;
+}
+
+.showcase__hero-sub {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--clr-text-muted);
+  max-width: 480px;
+}
+
+/* ─── Section ───────────────────────────────────────────────── */
+.showcase__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.showcase__section-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--clr-text-muted);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.showcase__section-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* ─── Row / Col helpers ─────────────────────────────────────── */
+.showcase__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.showcase__row--center {
+  align-items: center;
+}
+
+.showcase__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* ─── Grids ─────────────────────────────────────────────────── */
+.showcase__grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-lg);
+}
+
+.showcase__grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-lg);
+}
+
+/* ─── Card typography helpers ───────────────────────────────── */
+.card-label {
+  font-weight: 700;
+  color: var(--clr-text);
+  font-size: 0.9375rem;
+}
+
+.card-text {
+  margin: 0;
+  color: var(--clr-text-soft);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Componentes pensados para los paneles claros del dashboard: se muestran sobre esa superficie, no sobre el fondo oscuro del catálogo. */
+.showcase__surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface-page);
+}

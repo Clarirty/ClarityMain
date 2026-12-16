@@ -1,0 +1,33 @@
+.panel-section {
+  width: 100%;
+}
+
+/* El espacio ENTRE secciones lo da el `gap` del contenedor (ver
+   .slide-over-body) — acá solo se dibuja la línea, sin sumar más margen,
+   para no terminar con más aire del que ya hay. */
+.panel-section:not(:first-child) {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--clr-border-light);
+}
+
+.panel-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.panel-section__title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--clr-text-main-light);
+}
+
+.panel-section__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}

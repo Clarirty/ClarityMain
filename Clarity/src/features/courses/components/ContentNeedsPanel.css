@@ -1,0 +1,19 @@
+/* Compacta: una línea de encabezado y tarjetas pequeñas en carrusel, para que no le quite espacio al catálogo. */
+.content-needs {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card, var(--white));
+}
+.content-needs__heading { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.content-needs__icon { display: grid; place-items: center; width: 28px; height: 28px; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: var(--radius-md); flex: none; }
+.content-needs__heading h2 { margin: 0; color: var(--text-primary); font-size: var(--text-sm); font-weight: var(--weight-bold); }
+.content-needs__heading strong { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; color: var(--accent); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-pill); font-size: var(--text-2xs); }
+.content-needs__heading p { flex: 1 1 320px; margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.4; }
+.content-needs__carousel { margin-top: var(--space-3); }
+.content-needs__item { display: flex; flex-direction: column; gap: 2px; height: 100%; box-sizing: border-box; padding: var(--space-2) var(--space-3); background: var(--surface-card, var(--white)); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.content-needs__item b { overflow: hidden; color: var(--text-primary); font-size: var(--text-xs); line-height: 1.35; white-space: nowrap; text-overflow: ellipsis; }
+.content-needs__item > span { color: var(--text-secondary); font-size: var(--text-2xs); line-height: 1.4; }
+.content-needs__sources { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.content-needs__sources em { white-space: nowrap; padding: 1px 6px; color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: var(--radius-pill); font-size: var(--text-2xs); font-style: normal; font-weight: var(--weight-semibold); }

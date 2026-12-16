@@ -1,0 +1,92 @@
+.empty-state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-2xl) var(--space-xl);
+  background: var(--clr-bg-surface);
+  border: 2px dashed var(--clr-border);
+  border-radius: var(--radius-lg);
+  color: var(--clr-text-soft);
+  height: 100%;
+  min-height: 200px;
+}
+
+.empty-state__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--clr-surface-2);
+  color: var(--clr-text-muted);
+  margin-bottom: var(--space-md);
+}
+
+.empty-state__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--clr-text-main);
+  margin-bottom: var(--space-xs);
+}
+
+.empty-state__desc {
+  font-size: 0.9rem;
+  color: var(--clr-text-muted);
+  max-width: 400px;
+  margin-bottom: var(--space-lg);
+  line-height: 1.5;
+}
+
+.empty-state__action {
+  margin-top: auto;
+}
+
+/* Modo claro (Light Theme) */
+.theme-light .empty-state-container {
+  background: var(--ink-50);
+  border-color: var(--clr-border-strong-light);
+  color: var(--clr-text-muted-light);
+}
+
+.theme-light .empty-state__icon {
+  background: var(--ink-200);
+  color: var(--clr-text-muted-light);
+}
+
+.theme-light .empty-state__title {
+  color: var(--clr-text-main-light);
+}
+
+.theme-light .empty-state__desc {
+  color: var(--clr-text-muted-light);
+}
+
+/* Variante suave: la que usa Evaluaciones; unifica los "no hay nada" de cursos y exámenes. */
+.empty-state-container--soft {
+  min-height: 178px;
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  background: var(--clr-bg-surface, var(--white));
+}
+
+.empty-state-container--soft .empty-state__icon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-3);
+  background: rgba(29, 78, 216, 0.09);
+  color: var(--clr-primary);
+}
+
+.empty-state-container--soft.empty-state-container--teal .empty-state__icon {
+  background: rgba(13, 148, 136, 0.1);
+  color: #0f766e;
+}
+
+.empty-state-container--soft .empty-state__title { font-size: 1rem; }
+.empty-state-container--soft .empty-state__desc { max-width: 440px; margin-bottom: 0; }
+.empty-state-container--soft .empty-state__action { margin-top: var(--space-4); }

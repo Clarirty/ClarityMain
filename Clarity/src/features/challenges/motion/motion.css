@@ -1,0 +1,69 @@
+/*
+ * Transiciones compartidas por todos los motores de desafío. Respetan "reducir movimiento" del sistema.
+ */
+
+/* Aparecer desde abajo (mensajes, tarjetas, opciones). */
+.motion-rise {
+  animation: motion-rise var(--duration-slow) var(--ease-out) both;
+}
+
+/* Las opciones entran escalonadas: cada una usa --i (0, 1, 2…) como su turno. */
+.motion-stagger > * {
+  animation: motion-rise var(--duration-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Un elemento que "salta" al aparecer (puntajes, insignias). */
+.motion-pop {
+  animation: motion-pop 420ms var(--ease-spring) both;
+}
+
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes motion-pop {
+  0% { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ─── Escribiendo… ─────────────────────────────────────── */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+}
+
+.typing-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  animation: typing-dot 1s var(--ease-in-out) infinite;
+}
+
+.typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes typing-dot {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-rise,
+  .motion-stagger > *,
+  .motion-pop,
+  .typing-dots i { animation: none; }
+}
+
+/* ─── Barras que crecen ────────────────────────────────── */
+.grow-bar {
+  transition: width 700ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grow-bar { transition: none; }
+}

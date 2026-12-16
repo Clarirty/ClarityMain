@@ -1,0 +1,116 @@
+.piece-card__icon-badge--video {
+  background: var(--danger-bg);
+  color: var(--red-500);
+}
+
+.piece-card__icon-badge--quiz {
+  background: var(--warning-bg);
+  color: var(--amber-500);
+}
+
+.piece-card__icon-badge--rich_text {
+  background: var(--surface-accent-soft);
+  color: var(--blue-600);
+}
+
+.piece-card__title-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.piece-card__type-title {
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  font-size: var(--text-md);
+}
+
+.piece-card__separator {
+  color: var(--border-strong, var(--ink-300));
+}
+
+.piece-card__custom-title {
+  color: var(--text-muted, var(--ink-500));
+  font-size: var(--text-sm);
+}
+
+.piece-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.piece-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ink-200);
+  background: var(--surface-card, var(--white));
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-600);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.piece-btn:hover {
+  background: var(--surface-sunken);
+  color: var(--ink-950);
+}
+
+.piece-btn--edit {
+  color: var(--blue-600);
+  border-color: var(--border-accent);
+}
+
+.piece-btn--edit:hover {
+  background: var(--surface-accent-soft);
+}
+
+.piece-btn--delete {
+  color: var(--red-500);
+  border-color: var(--red-100);
+}
+
+.piece-btn--delete:hover {
+  background: var(--danger-bg);
+}
+
+.piece-card__body {
+  padding: 0 var(--space-5) var(--space-5);
+  border-top: 1px solid var(--border-default);
+  padding-top: var(--space-4);
+}
+
+.step-content__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16) var(--space-6);
+  border: 2px dashed var(--ink-200);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  text-align: center;
+}
+
+.step-content__empty-icon {
+  color: var(--ink-400);
+  margin-bottom: var(--space-3);
+}
+
+.step-content__empty-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-2);
+}
+
+.step-content__empty-subtitle {
+  font-size: var(--text-sm);
+  color: var(--text-muted, var(--ink-500));
+  margin: 0;
+}

@@ -1,0 +1,118 @@
+.module-tabs-wrapper {
+  display: flex;
+  justify-content: flex-start;
+  max-width: 100%;
+  overflow-x: auto; /* con 4 pestañas el móvil las desplaza en vez de ensanchar la página */
+  scrollbar-width: none;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.module-tabs {
+  display: flex;
+  background: var(--surface-sunken);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  gap: var(--space-2);
+  border: 1px solid var(--border-default);
+}
+
+.tab-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: transparent;
+  border: none;
+  padding: var(--space-3) var(--space-8);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Sin esto, el contorno de foco que el navegador dibuja solo (grueso, cuadrado, negro) se veía
+   sobre la pestaña que había recibido el foco al entrar al módulo. */
+.tab-button:focus {
+  outline: none;
+}
+
+.tab-button:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.tab-button:hover:not(.active) {
+  color: var(--text-primary);
+  background: var(--surface-card);
+}
+
+.tab-button.active {
+  background: var(--surface-card);
+  color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── Contador de una pestaña ──────────────────────────────── */
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-5);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--space-5);
+}
+
+.tab-button.active .tab-count {
+  background: var(--surface-accent-soft);
+  color: var(--accent);
+}
+
+/* ─── Tamaño compacto: filtros y selectores de variante ────── */
+.module-tabs--sm {
+  padding: var(--space-1);
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.module-tabs--sm .tab-button {
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-xs);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Variante "line": pestañas de un panel, con subrayado ─── */
+.module-tabs-wrapper--line {
+  margin-top: 0;
+}
+
+.module-tabs--line {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  gap: var(--space-6);
+}
+
+.module-tabs--line .tab-button {
+  padding: var(--space-4) var(--space-1);
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.module-tabs--line .tab-button:hover:not(.active) {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.module-tabs--line .tab-button.active {
+  background: transparent;
+  box-shadow: none;
+  border-bottom-color: var(--accent);
+}

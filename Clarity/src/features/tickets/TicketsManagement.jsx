@@ -1,0 +1,222 @@
+import React, { useState, useEffect, useRef } from "react";
+import { Card, EmptyState } from "@/components/ui";
+import { FilterBar } from "@/components/form";
+import { TicketFormModal, LoadingState, useConfirm, useToast } from "@/components/feedback";
+import { FileQuestion } from "lucide-react";
+import { useInFlight } from "@/hooks/useInFlight";
+import TicketCard from "./components/TicketCard/TicketCard";
+import TicketDetails from "./components/TicketDetails/TicketDetails";
+import { getTickets, getTicketById, deleteTicket } from "./services/ticketService";
+import { mapTicketData, STATUS_OPTIONS } from "./utils/ticketMapper";
+import "./TicketsManagement.css";
+
+/**
+ * TicketsManagement — Módulo de gestión de tickets de soporte técnico.
+ * Lista los tickets, permite filtrarlos por estado, ver sus detalles
+ * en una interfaz de email y responder/cerrar tickets en un diario de actividad.
+ */
+const TicketsManagement = () => {
+  const [activeStatus, setActiveStatus] = useState("pending");
+  const [tickets, setTickets] = useState([]);
+  const [selectedTicketId, setSelectedTicketId] = useState(null);
+  const [selectedTicketDetails, setSelectedTicketDetails] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isDetailsLoading, setIsDetailsLoading] = useState(false);
+  const toast = useToast();
+  // Última petición lanzada de cada tipo: si llega una respuesta vieja (cambiaste de filtro o de ticket
+  // mientras cargaba) se descarta, en vez de pisar lo que se está viendo.
+  const listRequest = useRef(0);
+  const detailsRequest = useRef(0);
+
+  // Cadenas de promesas (y no async/await): así los cambios de estado quedan claramente
+  // fuera de los efectos que las llaman.
+  const loadTickets = () => {
+    const request = ++listRequest.current;
+    return getTickets(activeStatus)
+      .then((data) => {
+        if (request !== listRequest.current) return;
+        const mappedData = data.map(mapTicketData);
+        setTickets(mappedData);
+
+        // Auto-seleccionar el primero si no hay uno seleccionado (el valor actual se lee en la actualización,
+        // no del cierre, que puede estar desactualizado).
+        setSelectedTicketId((current) => current ?? mappedData[0]?.id ?? null);
+      })
+      .catch((error) => {
+        if (request !== listRequest.current) return;
+        console.error("Error cargando tickets:", error);
+        toast.error("No pudimos cargar los tickets. Inténtalo de nuevo.");
+      })
+      .finally(() => {
+        if (request === listRequest.current) setIsLoading(false);
+      });
+  };
+
+  const loadTicketDetails = (id) => {
+    if (!id) return Promise.resolve();
+    const request = ++detailsRequest.current;
+    return getTicketById(id)
+      .then((data) => {
+        if (request === detailsRequest.current) setSelectedTicketDetails(mapTicketData(data));
+      })
+      .catch((error) => {
+        if (request !== detailsRequest.current) return;
+        console.error("Error cargando detalles del ticket:", error);
+        toast.error("No pudimos cargar el detalle del ticket.");
+      })
+      .finally(() => {
+        if (request === detailsRequest.current) setIsDetailsLoading(false);
+      });
+  };
+
+  // Cargas iniciadas por una acción (actualizar, borrar, crear): muestran el indicador.
+  const fetchTickets = () => {
+    setIsLoading(true);
+    return loadTickets();
+  };
+
+  const fetchTicketDetails = (id) => {
+    if (!id) return undefined;
+    setIsDetailsLoading(true);
+    return loadTicketDetails(id);
+  };
+
+  // Cargas iniciadas por un cambio de filtro o de selección: el indicador se marca durante el
+  // propio render (el patrón de React para reaccionar a un cambio de valor), no desde el efecto.
+  const [loadedStatus, setLoadedStatus] = useState(activeStatus);
+  if (loadedStatus !== activeStatus) {
+    setLoadedStatus(activeStatus);
+    setIsLoading(true);
+  }
+
+  const [detailsFor, setDetailsFor] = useState(null);
+  if (detailsFor !== selectedTicketId) {
+    setDetailsFor(selectedTicketId);
+    if (selectedTicketId) setIsDetailsLoading(true);
+  }
+
+  // Se recarga solo cuando cambia el filtro de estado. `loadTickets` se vuelve a crear en cada render: como dependencia
+  // recargaría la lista sin parar.
+  useEffect(() => {
+    loadTickets();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeStatus]);
+
+  useEffect(() => {
+    if (selectedTicketId) {
+      loadTicketDetails(selectedTicketId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTicketId]);
+
+  const handleRefresh = () => {
+    fetchTickets();
+    if (selectedTicketId) fetchTicketDetails(selectedTicketId);
+  };
+
+  // La búsqueda mira título, empresa y referencia (#TCK-0001), como dice el placeholder.
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredTickets = tickets.filter((t) =>
+    [t.title, t.company, t.reference].some((field) => (field || "").toLowerCase().includes(normalizedQuery))
+  );
+
+  const { confirm, confirmDialog } = useConfirm();
+  const { run } = useInFlight();
+
+  const handleDeleteTicket = (ticketToDelete) => run(() => removeTicket(ticketToDelete), `delete-${ticketToDelete.id}`);
+
+  const removeTicket = async (ticketToDelete) => {
+    const confirmed = await confirm({
+      title: "Eliminar ticket",
+      description: `¿Estás seguro de que deseas eliminar el ticket "${ticketToDelete.title}"? Esta acción no se puede deshacer.`,
+      confirmLabel: "Eliminar",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+
+    try {
+      await deleteTicket(ticketToDelete.id);
+      if (selectedTicketId === ticketToDelete.id) {
+        setSelectedTicketId(null);
+        setSelectedTicketDetails(null);
+      }
+      fetchTickets();
+    } catch (err) {
+      console.error("Error eliminando ticket:", err);
+      toast.error(err.message || "No pudimos eliminar el ticket.");
+    }
+  };
+
+  return (
+    <div className="tickets-management-page">
+      <FilterBar 
+        search={{
+          placeholder: "Buscar por empresa, título o ID…",
+          value: searchQuery,
+          onChange: setSearchQuery
+        }}
+        pills={{
+          options: STATUS_OPTIONS,
+          value: activeStatus,
+          onChange: setActiveStatus
+        }}
+      />
+
+      <TicketFormModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSuccess={fetchTickets}
+      />
+
+      <Card variant="elevated" padding="none" className="tickets-main-card">
+        <div className="tickets-email-layout">
+          {/* Inbox Pane */}
+          <aside className="tickets-inbox-pane">
+            <div className="inbox-pane-header">
+              <span className="inbox-count">
+                {isLoading ? "Cargando…" : `${filteredTickets.length} ${filteredTickets.length === 1 ? "ticket" : "tickets"}`}
+              </span>
+            </div>
+            
+            <div className="tickets-list-scroll">
+              {!isLoading && filteredTickets.map((ticket) => (
+                <TicketCard
+                  key={ticket.id}
+                  ticket={ticket}
+                  isActive={selectedTicketId === ticket.id}
+                  onClick={() => setSelectedTicketId(ticket.id)}
+                  onDelete={handleDeleteTicket}
+                />
+              ))}
+              {!isLoading && filteredTickets.length === 0 && (
+                <EmptyState
+                  icon={<FileQuestion size={24} />}
+                  title="No hay tickets"
+                  description="No hay tickets en este estado."
+                  className="mt-24"
+                />
+              )}
+            </div>
+          </aside>
+
+          {/* Details Pane */}
+          <main className="tickets-detail-pane">
+            {isDetailsLoading && !selectedTicketDetails ? (
+              <LoadingState label="Cargando detalles…" />
+            ) : (
+              <TicketDetails 
+                ticket={selectedTicketDetails} 
+                onUpdate={handleRefresh}
+              />
+            )}
+          </main>
+        </div>
+      </Card>
+      {confirmDialog}
+    </div>
+  );
+};
+
+export default TicketsManagement;

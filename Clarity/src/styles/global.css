@@ -1,0 +1,147 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Los enlaces a anclas (#acceso, #metodo…) se desplazan en vez de saltar. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-main);
+  color: var(--clr-text);
+  line-height: 1.5;
+  background: 
+    radial-gradient(circle at 0% 0%, rgba(29, 78, 216, 0.15) 0%, transparent 35%),
+    radial-gradient(circle at 100% 0%, rgba(0, 184, 255, 0.1) 0%, transparent 30%),
+    radial-gradient(circle at 50% 50%, rgba(11, 23, 41, 1) 0%, var(--clr-bg-deep) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: color var(--transition-fast);
+}
+
+/* Los botones renderizados como <a> (`.btn`) manejan su propio color al pasar el mouse. */
+a:not(.btn):hover {
+  color: var(--clr-brand-accent);
+}
+
+.container {
+  width: min(100% - 32px, var(--container-width));
+  margin-inline: auto;
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--clr-text-main);
+  margin-bottom: var(--space-5);
+}
+
+.main-layout {
+  padding-top: var(--space-20); /* Altura del Navbar fijo */
+}
+
+/* ─── Light Theme Overrides ────────────────────────────────── */
+.theme-light {
+  --clr-bg-deep: var(--clr-bg-light);
+  --clr-bg-surface: var(--clr-surface-light);
+  --clr-bg-1: var(--ink-50);
+  --clr-bg-2: var(--clr-surface-light);
+  --clr-text: var(--clr-text-main-light);
+  --clr-text-soft: var(--clr-text-soft-light);
+  --clr-text-muted: var(--clr-text-muted-light);
+  --clr-border: var(--clr-border-light);
+  --clr-border-strong: var(--clr-border-strong-light);
+  --clr-surface: var(--clr-surface-light);
+  --clr-surface-2: var(--clr-surface-2-light); /* Azul muy pálido */
+  --clr-surface-3: var(--ink-100); /* Azul suave */
+  --clr-text-main: var(--clr-text-main-light);
+  
+  background-color: var(--clr-bg-light) !important;
+  background-image: none !important;
+  color: var(--clr-text-main-light) !important;
+}
+
+.theme-light .card,
+.theme-light .panel-card,
+.theme-light .activity-card,
+.theme-light .metric-card-premium,
+.theme-light .aside-card-v2,
+.theme-light .user-table-wrapper,
+.theme-light .user-filters-container {
+  background: var(--clr-surface-light) !important;
+  border-color: var(--clr-border-light) !important;
+  box-shadow: var(--shadow-light-md) !important;
+}
+
+.theme-light .user-table th {
+  background: #F8FAFF;
+  color: var(--clr-text-muted-light);
+  border-bottom: 1px solid var(--clr-border-light);
+}
+
+.theme-light .user-table td {
+  border-bottom: 1px solid var(--clr-border-light);
+  color: var(--clr-text-main-light);
+}
+
+.theme-light .btn--ghost {
+  background: #F0F4FF;
+  border-color: #Dbeafe;
+  color: var(--clr-brand-primary);
+}
+
+.theme-light .role-tab {
+  background: #F8FAFF;
+  border-color: var(--ink-200);
+  color: var(--clr-brand-primary);
+}
+
+.theme-light .btn--ghost:hover,
+.theme-light .role-tab:hover {
+  background: var(--clr-brand-primary) !important;
+  color: var(--clr-white) !important;
+  border-color: var(--clr-brand-primary) !important;
+}
+
+.theme-light .btn--primary:hover {
+  filter: brightness(0.9);
+}
+
+/* Nota: no hay overrides de .theme-light para .navbar/.sidebar a propósito.
+   Sidebar y el header del dashboard (.navbar--dashboard) se mantienen azul
+   oscuro siempre, como acento de marca (CLARITY_AUTH_DESIGN_SYSTEM.md §6.2):
+   nunca son descendientes de un elemento con .theme-light, así que sus
+   propios colores (fijos, en Sidebar.css/Navbar.css) no se ven afectados por
+   el tema del contenido. Un bloque de overrides para volverlos claros vivía
+   acá antes; se quitó por quedar en conflicto con esa decisión.  */
+
+/* ─── Global Utility Classes ───────────────────────────────── */
+.flex-align-center { display: flex; align-items: center; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.gap-8 { gap: var(--space-2); }
+.gap-16 { gap: var(--space-4); }
+.mb-4 { margin-bottom: var(--space-1); }
+.mb-8 { margin-bottom: var(--space-2); }
+.mb-16 { margin-bottom: var(--space-4); }
+.mt-24 { margin-top: var(--space-6); }
+.my-12 { margin: var(--space-3) 0; }
+.w-full { width: 100%; }
+.justify-start { justify-content: flex-start; }
+.justify-between { justify-content: space-between; }
+.grid-gap-12 { display: grid; gap: var(--space-3); }
+.badge-xs { font-size: 0.625rem; padding: 2px var(--space-2); }

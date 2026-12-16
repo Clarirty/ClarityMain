@@ -1,0 +1,26 @@
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-md);
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-default);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: var(--weight-medium) var(--text-sm)/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.toggle-chip:hover { background: var(--surface-sunken); }
+.toggle-chip:active { transform: scale(0.98); }
+.toggle-chip:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+
+.toggle-chip--selected,
+.toggle-chip--selected:hover {
+  background: var(--ink-700);
+  border-color: var(--ink-700);
+  color: var(--ivory);
+}

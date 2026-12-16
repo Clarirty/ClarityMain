@@ -1,0 +1,73 @@
+/* ─── Switch Styles ────────────────────────────────────────── */
+.switch-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--clr-text-soft);
+}
+
+.switch-toggle {
+  position: relative;
+  display: inline-block;
+}
+
+.switch-input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.switch-slider {
+  display: block;
+  background-color: var(--clr-surface-3);
+  border: 1px solid var(--clr-border-strong);
+  transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 34px;
+}
+
+.switch-slider:before {
+  position: absolute;
+  content: "";
+  background-color: var(--clr-white);
+  transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ─── Sizes ───────────────────────────────────────────────── */
+.switch-wrapper--md .switch-toggle { width: 44px; height: 24px; }
+.switch-wrapper--md .switch-slider { width: 44px; height: 24px; }
+.switch-wrapper--md .switch-slider:before { height: 18px; width: 18px; left: 3px; bottom: 2px; }
+
+.switch-wrapper--sm .switch-toggle { width: 34px; height: 18px; }
+.switch-wrapper--sm .switch-slider { width: 34px; height: 18px; }
+.switch-wrapper--sm .switch-slider:before { height: 12px; width: 12px; left: 3px; bottom: 2px; }
+
+/* ─── Checked State ────────────────────────────────────────── */
+.switch-input:checked + .switch-slider {
+  background-color: var(--clr-primary);
+  border-color: var(--clr-primary);
+}
+
+.switch-wrapper--md .switch-input:checked + .switch-slider:before { transform: translateX(20px); }
+.switch-wrapper--sm .switch-input:checked + .switch-slider:before { transform: translateX(16px); }
+
+/* ─── Focused ─────────────────────────────────────────────── */
+.switch-input:focus-visible + .switch-slider {
+  outline: 2px solid var(--clr-primary);
+  outline-offset: 3px;
+}
+
+/* ─── Disabled ────────────────────────────────────────────── */
+.switch--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

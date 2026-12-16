@@ -1,0 +1,11 @@
+.eyebrow {
+  margin: 0;
+  font: var(--weight-semibold) var(--text-xs)/1.2 var(--font-display);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.page-section--inverse .eyebrow {
+  color: var(--clr-brand-soft);
+}

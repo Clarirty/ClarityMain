@@ -1,0 +1,81 @@
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  transition: all var(--transition-fast, 0.2s) ease;
+  border: 1px solid var(--clr-border);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--clr-primary-soft);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Variantes de color: todas usan el tinte de marca para que una fila de
+   cifras no se vuelva un arcoíris. Solo `danger` conserva su color de estado,
+   en la versión suave del design system. */
+.stat-card .stat-card-icon { background: var(--surface-sunken); color: var(--accent); }
+.stat-card--danger .stat-card-icon { background: var(--danger-bg); color: var(--danger-fg); }
+
+.stat-card-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* La etiqueta reserva dos líneas y se apoya abajo: así el valor queda a la
+   misma altura en todas las tarjetas de una fila, aunque una etiqueta sea
+   más larga y ocupe dos líneas. */
+.stat-card-label {
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(2 * 1.35em);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--clr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+
+.stat-card-value-group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.stat-card-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--clr-text-main);
+  line-height: 1.2;
+}
+
+.stat-card-trend {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+}
+
+.stat-card-trend--up {
+  color: var(--success-fg);
+  background: var(--success-bg);
+}
+
+.stat-card-trend--down {
+  color: var(--danger-fg);
+  background: var(--danger-bg);
+}

@@ -1,0 +1,289 @@
+/* ── Links con color del Design System ── */
+.rich-editor-content a {
+  color: var(--clr-brand-primary, var(--blue-700));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-fast, 0.2s ease);
+}
+
+.rich-editor-content a:hover {
+  color: var(--clr-brand-hover, var(--blue-600));
+}
+
+/* ── Tarjeta / Bloque de IDEA CLAVE (Estilo Captura) ── */
+.rich-editor-content .callout-idea-clave {
+  margin: 1.6rem 0;
+  padding: var(--space-4) var(--space-6);
+  background: #F0FDF4;
+  border-left: 4px solid #16A34A;
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: all 0.2s ease;
+}
+
+.rich-editor-content .callout-idea-clave:focus-within {
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+
+.rich-editor-content .callout-idea-clave__tag {
+  font-family: var(--font-main, 'Inter', -apple-system, sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--green-600);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-2);
+  user-select: none;
+}
+
+.rich-editor-content .callout-idea-clave__text {
+  margin: 0;
+  color: #166534;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  font-family: 'Lora', 'Merriweather', 'Georgia', serif;
+  min-height: 1.5em;
+  outline: none;
+}
+
+.rich-editor-content .callout-idea-clave__text:empty::before,
+.rich-editor-content .callout-idea-clave__text[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: #86EFAC;
+  pointer-events: none;
+  font-style: italic;
+}
+
+/* ── Cita estilo Notion / Captura ── */
+.rich-editor-content blockquote {
+  margin: 1.5rem 0;
+  padding: var(--space-2) 0 var(--space-2) var(--space-5);
+  border-left: 3.5px solid var(--blue-600);
+  background: transparent;
+  font-style: italic;
+  color: #334155;
+  font-size: 1.06rem;
+  line-height: 1.75;
+  min-height: 1.5em;
+}
+
+.rich-editor-content blockquote:empty::before,
+.rich-editor-content blockquote[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-400);
+  pointer-events: none;
+}
+
+/* ── Bloque de código / Fórmula Matemática ── */
+.rich-editor-content pre,
+.rich-editor-content .editor-code-block {
+  background: #F1F5F9;
+  color: #4F46E5;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-md);
+  font-family: 'Fira Code', Consolas, Monaco, monospace;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  margin: 1.5rem 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  overflow-x: auto;
+  border: 1px solid var(--ink-200);
+  min-height: 2em;
+}
+
+.rich-editor-content pre:empty::before,
+.rich-editor-content .editor-code-block:empty::before,
+.rich-editor-content .editor-code-block code:empty::before {
+  content: attr(data-placeholder);
+  color: var(--ink-400);
+  pointer-events: none;
+  font-style: italic;
+}
+
+.rich-editor-content code {
+  font-family: 'Fira Code', Consolas, Monaco, monospace;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.rich-editor-content hr {
+  border: none;
+  border-top: 1px solid var(--ink-200);
+  margin: 2rem 0;
+}
+
+/* ── Manejo de Imágenes ── */
+.rich-editor-content .editor-image-figure {
+  margin: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+
+.rich-editor-content .editor-image-figure.align-left {
+  align-items: flex-start;
+}
+
+.rich-editor-content .editor-image-figure.align-center {
+  align-items: center;
+}
+
+.rich-editor-content .editor-image-figure.align-right {
+  align-items: flex-end;
+}
+
+.rich-editor-content .editor-img-item {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  display: block;
+  cursor: pointer;
+  transition: outline 0.15s ease;
+}
+
+.rich-editor-content .editor-img-item:hover {
+  outline: 2px dashed rgba(59, 130, 246, 0.4);
+}
+
+.rich-editor-content .editor-img-caption {
+  font-size: 0.85rem;
+  color: var(--clr-text-muted-light, var(--ink-500));
+  text-align: center;
+  outline: none;
+  min-width: 120px;
+  font-family: var(--font-main, 'Inter', sans-serif);
+}
+
+.rich-editor-content .editor-img-caption:empty::before {
+  content: "Añade un pie de foto...";
+  color: var(--ink-400);
+}
+
+/* Controladores de Tamaño Estilo Word */
+.image-resize-overlay {
+  position: absolute;
+  border: 2px solid var(--blue-600);
+  pointer-events: none;
+  box-sizing: border-box;
+  z-index: 10;
+  border-radius: var(--radius-xs);
+}
+
+.resize-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--blue-600);
+  border: 2px solid var(--clr-white, var(--white));
+  border-radius: 50%;
+  pointer-events: auto;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.resize-handle:hover {
+  transform: scale(1.3);
+  background: var(--blue-600);
+}
+
+.resize-handle.top-left {
+  top: -6px;
+  left: -6px;
+  cursor: nwse-resize;
+}
+
+.resize-handle.top-right {
+  top: -6px;
+  right: -6px;
+  cursor: nesw-resize;
+}
+
+.resize-handle.bottom-left {
+  bottom: -6px;
+  left: -6px;
+  cursor: nesw-resize;
+}
+
+.resize-handle.bottom-right {
+  bottom: -6px;
+  right: -6px;
+  cursor: nwse-resize;
+}
+
+.img-floating-toolbar {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink-950);
+  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 20;
+}
+
+.img-floating-toolbar button {
+  background: transparent;
+  border: none;
+  color: var(--ink-400);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.img-floating-toolbar button:hover {
+  background: #1E293B;
+  color: var(--clr-white, var(--white));
+}
+
+.img-floating-toolbar .btn-delete-img:hover {
+  background: var(--red-500);
+  color: var(--clr-white, var(--white));
+}
+
+.img-toolbar-divider {
+  width: 1px;
+  height: 16px;
+  background: #334155;
+  margin: 0 2px;
+}
+
+.resize-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--ink-400);
+  padding: 0 var(--space-1);
+  font-family: monospace;
+}
+
+/* ── Footer Estadísticas (Palabras • Tiempo de lectura) ── */
+.rich-editor-footer-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.84rem;
+  color: var(--ink-400);
+  padding: var(--space-4) var(--space-12) var(--space-6);
+  border-top: 1px solid #F1F5F9;
+  font-family: var(--font-main, 'Inter', sans-serif);
+}
+
+.stats-separator {
+  color: var(--clr-border-strong-light, var(--ink-300));
+}

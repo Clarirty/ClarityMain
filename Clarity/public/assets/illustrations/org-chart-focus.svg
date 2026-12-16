@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 470" font-family="Inter, 'Segoe UI', Roboto, sans-serif">
+  <!-- Colores del design system: ink-950 #071120, ink-400 #94A3B8, ink-300 #CBD5E1, ink-200 #E2E8F0,
+       ink-50 #F4F7FF, accent #1D4ED8, highlight #00B8FF, warning #F59E0B, sunken #EEF2FF -->
+  <rect x="1" y="1" width="518" height="468" rx="20" fill="#F4F7FF" stroke="#E2E8F0"/>
+  <path d="M260 92V140H140V188M260 140V188M260 140H380V188M140 232V260H90V290M140 260H170V290M260 232V260H230V290M260 260H290V290M380 232V290" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+
+  <g fill="#FFFFFF" stroke="#94A3B8" stroke-width="2">
+    <circle cx="260" cy="70" r="22"/>
+    <circle cx="140" cy="210" r="22"/><circle cx="260" cy="210" r="22"/><circle cx="380" cy="210" r="22"/>
+    <circle cx="90" cy="312" r="22"/><circle cx="170" cy="312" r="22"/><circle cx="230" cy="312" r="22"/><circle cx="380" cy="312" r="22"/>
+  </g>
+  <g fill="#94A3B8">
+    <circle cx="260" cy="65" r="6"/>
+    <circle cx="140" cy="205" r="6"/><circle cx="260" cy="205" r="6"/><circle cx="380" cy="205" r="6"/>
+    <circle cx="90" cy="307" r="6"/><circle cx="170" cy="307" r="6"/><circle cx="230" cy="307" r="6"/><circle cx="380" cy="307" r="6"/>
+  </g>
+
+  <circle cx="290" cy="312" r="22" fill="#1D4ED8"/>
+  <circle cx="290" cy="307" r="6" fill="#FFFFFF"/>
+  <path d="M280 322a10 8 0 0 1 20 0" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <path d="M248 284V270H262M318 270H332V284M332 340V354H318M262 354H248V340" fill="none" stroke="#00B8FF" stroke-width="4" stroke-linecap="round"/>
+  <path d="M290 252V262M290 362V372M340 312H350" fill="none" stroke="#00B8FF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M350 312H392V384" fill="none" stroke="#00B8FF" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <rect x="250" y="384" width="246" height="68" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="266" y="410" font-size="14" font-weight="600" fill="#071120">Negociación · nivel 2 de 4</text>
+  <rect x="266" y="424" width="214" height="8" rx="4" fill="#EEF2FF"/>
+  <rect x="266" y="424" width="107" height="8" rx="4" fill="#F59E0B"/>
+  <rect x="373" y="420" width="2" height="16" fill="#071120"/>
+  <rect x="478" y="420" width="2" height="16" fill="#1D4ED8"/>
+</svg>

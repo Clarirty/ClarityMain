@@ -1,0 +1,169 @@
+/* ─── Button Base ──────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-main);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast),
+              transform var(--transition-fast),
+              box-shadow var(--transition-fast),
+              opacity var(--transition-fast);
+  white-space: nowrap;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-cyan);
+}
+
+.btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ─── Sizes ───────────────────────────────────────────────── */
+/* Mismo alto explícito que Input/Select del mismo tamaño (ver
+   tokens.css) — el padding horizontal se mantiene más generoso a
+   propósito (un botón necesita más aire que un campo de texto), solo el
+   alto tiene que coincidir para que una barra de filtros quede pareja. */
+.btn--sm {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-4);
+  font-size: 0.8125rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn--md {
+  height: var(--control-height-md);
+  padding: 0 var(--space-6);
+  font-size: 0.9375rem;
+}
+
+.btn--lg {
+  height: var(--control-height-lg);
+  padding: 0 var(--space-8);
+  font-size: 1.0625rem;
+  border-radius: var(--radius-lg);
+}
+
+/* ─── Full Width ────────────────────────────────────────────── */
+.btn--full {
+  width: 100%;
+}
+
+/* ─── Variants ─────────────────────────────────────────────── */
+
+/* Primary */
+.btn--primary {
+  background: var(--clr-primary);
+  color: var(--clr-white);
+  box-shadow: 0 4px 16px rgba(79, 140, 255, 0.32);
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--clr-primary-hover);
+  box-shadow: 0 6px 18px rgba(79, 140, 255, 0.36);
+}
+
+/* Secondary */
+.btn--secondary {
+  background: #F1F5F9;
+  color: var(--ink-950);
+  border: 1px solid var(--ink-200);
+  box-shadow: var(--shadow-sm);
+}
+.btn--secondary:hover:not(:disabled) {
+  background: var(--ink-200);
+  border-color: var(--ink-300);
+  transform: translateY(-1px);
+}
+
+/* Ghost */
+.btn--ghost {
+  background: transparent;
+  color: var(--ink-600);
+}
+.btn--ghost:hover:not(:disabled) {
+  background: #F1F5F9;
+  color: var(--ink-950);
+}
+
+/* Outline */
+.btn--outline {
+  background: var(--white);
+  color: var(--ink-950);
+  border: 1px solid var(--ink-200);
+  box-shadow: 0 1px 3px rgba(7, 17, 32, 0.04);
+}
+.btn--outline:hover:not(:disabled) {
+  background: #F8FAFF;
+  border-color: var(--blue-700);
+  color: var(--blue-700);
+}
+
+/* Danger */
+.btn--danger {
+  background: rgba(239, 68, 68, 0.16);
+  color: var(--red-500);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+.btn--danger:hover:not(:disabled) {
+  background: var(--red-500);
+  color: var(--clr-white);
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.38);
+  transform: translateY(-1px);
+}
+
+/* Success */
+.btn--success {
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--green-500);
+  border: 1px solid rgba(34, 197, 94, 0.28);
+}
+.btn--success:hover:not(:disabled) {
+  background: var(--green-500);
+  color: var(--clr-white);
+  box-shadow: 0 6px 20px rgba(34, 197, 94, 0.38);
+  transform: translateY(-1px);
+}
+
+/* ─── Loading State ────────────────────────────────────────── */
+.btn--loading {
+  cursor: wait;
+}
+
+.btn__spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.30);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: btn-spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Icons ─────────────────────────────────────────────────── */
+.btn__icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.05em;
+}
+
+.btn__label {
+  display: inline-flex;
+  align-items: center;
+}

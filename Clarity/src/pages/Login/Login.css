@@ -1,0 +1,200 @@
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ─── Panel de marca (izquierda) ────────────────────────────────────── */
+/* Deliberadamente comedido: color sólido, sin degradé ni brillos, sin
+   ícono ni animación — una versión anterior con eso se sintió recargada y
+   además dependía de `logo.png` (pensado para verse fijo y grande en la
+   barra de navegación), que perdía legibilidad a otros tamaños/fondos. Acá
+   la marca es texto, siempre nítido sin importar dónde se use. */
+.login-brand-panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: var(--space-16);
+  overflow: hidden;
+  background-color: var(--clr-bg-deep);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Marca de agua: grande y traslúcida en la esquina inferior derecha,
+   cortada contra el borde del panel (overflow:hidden arriba). Lejos del
+   bloque de texto a propósito (una versión centrada con el texto terminó
+   cruzándose con él). */
+.login-brand-watermark {
+  position: absolute;
+  right: -160px;
+  bottom: -140px;
+  width: 640px;
+  height: auto;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.login-brand-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login-brand-accent {
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--clr-brand-accent);
+}
+
+.login-brand-wordmark {
+  margin: 0;
+  width: fit-content;
+  transition: opacity var(--transition-fast);
+}
+
+.login-brand-wordmark img {
+  display: block;
+  height: 84px;
+  width: auto;
+}
+
+.login-brand-wordmark:hover {
+  opacity: 0.8;
+}
+
+.login-brand-tagline {
+  margin: 0;
+  max-width: 380px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--white);
+}
+
+.login-brand-subtext {
+  margin: 0;
+  max-width: 360px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(232, 238, 252, 0.65);
+}
+
+/* ─── Panel del formulario (derecha) ─────────────────────────────────── */
+.login-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background: var(--clr-bg-light);
+}
+
+.login-shell {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.login-back-btn {
+  align-self: flex-start;
+  color: var(--clr-text-muted-light) !important;
+}
+
+.login-wordmark {
+  margin: 0;
+  transition: opacity var(--transition-fast);
+  /* Ya aparece en el panel de marca — acá solo hace falta cuando ese panel
+     se oculta (mobile, ver el media query de abajo). */
+  display: none;
+}
+
+.login-wordmark img {
+  display: block;
+  height: 60px;
+  width: auto;
+}
+
+.login-wordmark:hover {
+  opacity: 0.75;
+}
+
+.login-card {
+  width: 100%;
+  background-color: var(--clr-bg-2) !important;
+  border: 1px solid var(--clr-border);
+  box-shadow: var(--shadow-light-lg);
+  border-radius: var(--radius-xl) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.login-header {
+  text-align: center;
+}
+
+.login-header h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--clr-text-main-light);
+  letter-spacing: -0.01em;
+}
+
+.login-header p {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9rem;
+  color: var(--clr-text-muted-light);
+}
+
+.login-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.login-footer {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--clr-text-muted-light);
+}
+
+.login-footer a {
+  color: var(--clr-brand-primary);
+  font-weight: 700;
+}
+
+.login-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Debajo de este ancho, el panel de marca no tiene espacio para convivir
+   con el formulario — se oculta entero y el wordmark reaparece arriba del
+   formulario para no perder la marca del todo. */
+@media (max-width: 900px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand-panel {
+    display: none;
+  }
+
+  .login-wordmark {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-form-panel {
+    padding: var(--space-md);
+  }
+}

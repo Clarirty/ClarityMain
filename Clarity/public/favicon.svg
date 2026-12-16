@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1600">
+  <!-- Isotipo simplificado para tamaños de pestaña (16–32 px): trazos más gruesos y sin los detalles
+       finos del logo. Fondo accent #1D4ED8; marco blanco y cruz cian #7EE7FF (brand-soft). -->
+  <circle cx="800" cy="800" r="800" fill="#1D4ED8"/>
+  <svg x="170" y="170" width="1260" height="1260" viewBox="400 220 780 690">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="62">
+      <path stroke="#FFFFFF" d="M722 316H572Q520 316 520 368V455M858 316H1010Q1062 316 1062 368V455M520 592V710Q520 762 572 762H722M1062 592V710Q1062 762 1010 762H858"/>
+      <circle stroke="#FFFFFF" cx="791" cy="525" r="70"/>
+      <path stroke="#7EE7FF" d="M440 525H660M922 525H1150M791 660V850M791 260V392"/>
+    </g>
+  </svg>
+</svg>

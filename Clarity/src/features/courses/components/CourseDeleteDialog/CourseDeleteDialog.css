@@ -1,0 +1,4 @@
+.course-delete { display: grid; gap: var(--space-3); }
+.course-delete__question { margin: 0; color: var(--text-primary); font-size: var(--text-md); line-height: var(--leading-normal); }
+.course-delete__note { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.course-delete .alert { margin: 0; }

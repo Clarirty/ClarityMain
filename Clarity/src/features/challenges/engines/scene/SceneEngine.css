@@ -1,0 +1,190 @@
+/*
+ * Motor "Escena": chat, opciones, comentario del coach y resultado.
+ * El chat ocupa el alto que dejan las opciones (o el resultado) y tiene su propio scroll, así la página no crece.
+ */
+
+/* ─── Chat ─────────────────────────────────────────────── */
+.scene-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.scene-chat-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.scene-chat-card__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.scene-chat-card__who {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.scene-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--space-3);
+  background: var(--surface-page);
+  border-radius: var(--radius-md);
+}
+
+.scene-chat:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+
+/* En escritorio el chat toma todo el alto libre de la columna. */
+@media (min-width: 1025px) and (min-height: 620px) {
+  .scene-chat-card { flex: 1 1 0; min-height: 50%; }
+  /* En el resultado el chat cede alto para que el resumen quepa sin scroll. */
+  .challenge-shell__main:has(.challenge-result) .scene-chat-card { min-height: 180px; }
+  .scene-chat { flex: 1 1 auto; height: auto; min-height: 0; }
+}
+
+.scene-msg {
+  max-width: 78%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.scene-msg--npc {
+  align-self: flex-start;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+}
+
+.scene-msg--me {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.scene-msg__who {
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.scene-coach {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.scene-coach--ok { background: var(--success-bg); color: var(--success-fg); }
+.scene-coach--warn { background: var(--warning-bg); color: var(--warning-fg); }
+.scene-coach--err { background: var(--danger-bg); color: var(--danger-fg); }
+
+/* ─── Opciones ─────────────────────────────────────────── */
+/* Compactas: la conversación es la protagonista. */
+.scene-options {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+}
+
+@media (min-width: 1025px) and (min-height: 620px) {
+  .scene-options { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+}
+
+.scene-options:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+
+.scene-options__title {
+  margin: 0;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.scene-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  text-align: left;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--text-primary);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.scene-option:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-accent-soft); }
+.scene-option:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+.scene-option:disabled { cursor: progress; opacity: 0.6; }
+
+.scene-option__number {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ink-950);
+  color: var(--white);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+}
+
+/* ─── Transiciones ─────────────────────────────────────── */
+.scene-msg--typing { padding: 8px 14px 10px; }
+
+.scene-options__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Mientras llega la conversación, el espacio de las opciones queda en calma (sin saltos de alto). */
+.scene-wait {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.scene-option {
+  transition: border-color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+}
+
+.scene-option:active:not(:disabled) { transform: scale(0.99); }

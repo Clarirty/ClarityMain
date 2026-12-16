@@ -1,0 +1,23 @@
+.page-section {
+  color: var(--text-primary);
+  scroll-margin-top: var(--space-20); /* el Navbar fijo no tapa el inicio al saltar con un ancla */
+}
+
+.page-section--default { background: var(--surface-card); }
+.page-section--muted { background: var(--surface-page); }
+.page-section--inverse {
+  background: var(--surface-inverse-deep);
+  color: var(--ivory); /* fijo: --text-on-inverse cambia con .theme-light */
+}
+
+.page-section--bordered { border-top: 1px solid var(--border-default); }
+
+.page-section__inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-20) var(--space-8);
+}
+
+@media (max-width: 640px) {
+  .page-section__inner { padding: var(--space-16) var(--space-5); }
+}

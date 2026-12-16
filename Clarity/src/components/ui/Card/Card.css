@@ -1,0 +1,66 @@
+/* ─── Card Base ────────────────────────────────────────────── */
+.card {
+  border-radius: var(--radius-lg);
+  transition: transform var(--transition-normal),
+              box-shadow var(--transition-normal);
+}
+
+/* ─── Variants ─────────────────────────────────────────────── */
+.card--default {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+}
+
+.card--glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.card--elevated {
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.card--outlined {
+  background: transparent;
+  border: 1.5px solid var(--clr-border-strong);
+}
+
+/* ─── Padding ───────────────────────────────────────────────── */
+.card--pad-none { padding: 0; }
+.card--pad-sm   { padding: var(--space-md); }
+.card--pad-md   { padding: var(--space-lg); }
+.card--pad-lg   { padding: var(--space-xl); }
+
+/* ─── Hover ─────────────────────────────────────────────────── */
+.card--hoverable {
+  cursor: pointer;
+}
+.card--hoverable:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--clr-border-strong);
+}
+
+/* ─── Sub-components ────────────────────────────────────────── */
+.card__header {
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--clr-border);
+  margin-bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.card__footer {
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--clr-border);
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}

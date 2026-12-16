@@ -1,0 +1,214 @@
+.ticket-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Primer mensaje: la solicitud con su contexto. Un poco más ancho que los demás. */
+.ticket-thread__opening {
+  max-width: min(640px, 92%);
+}
+
+.ticket-thread__opening .ticket-thread__bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ticket-thread__opening .ticket-thread__meta {
+  margin-bottom: 0;
+}
+
+.ticket-thread__bubble p.ticket-thread__title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.ticket-thread__context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticket-thread__context li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  color: var(--text-secondary);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  max-width: 100%;
+}
+
+.ticket-thread__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ticket-thread__empty {
+  align-self: center;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* El hilo nunca se ensancha por un texto largo: cada mensaje tiene tope y el texto parte en varias líneas. */
+.ticket-thread {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.ticket-thread__message {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-width: 0;
+  max-width: min(600px, 88%);
+}
+
+.ticket-thread__message.is-mine {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.ticket-thread__avatar {
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+
+.ticket-thread__bubble {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  box-shadow: var(--shadow-xs);
+}
+
+.ticket-thread__message.is-team:not(.is-mine) .ticket-thread__bubble {
+  background: var(--surface-accent-soft);
+  border-color: var(--border-accent);
+}
+
+.ticket-thread__message.is-mine .ticket-thread__bubble {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-color: transparent;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+}
+
+.ticket-thread__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.ticket-thread__meta strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.ticket-thread__meta time {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--text-2xs);
+}
+
+.ticket-thread__badge {
+  padding: 1px var(--space-2);
+  color: var(--accent-strong);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+}
+
+.ticket-thread__message.is-mine .ticket-thread__meta,
+.ticket-thread__message.is-mine .ticket-thread__meta strong,
+.ticket-thread__message.is-mine .ticket-thread__bubble p {
+  color: inherit;
+}
+
+.ticket-thread__message.is-mine .ticket-thread__meta time {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* En un globo propio (fondo de acento) las etiquetas y el botón de imagen toman su color. */
+.ticket-thread__message.is-mine .ticket-thread__context li {
+  color: inherit;
+  background: transparent;
+  border-color: currentColor;
+}
+
+.ticket-thread__message.is-mine .ticket-attachment-button {
+  color: inherit;
+}
+
+.ticket-thread__message.is-mine .ticket-attachment-button:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.ticket-thread__message.is-mine .ticket-thread__badge {
+  background: var(--surface-card);
+  color: var(--accent-strong);
+}
+
+.ticket-thread__bubble p {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ticket-thread__event {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.ticket-thread__event::before,
+.ticket-thread__event::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-default);
+}
+
+.ticket-thread__event span {
+  max-width: 80%;
+  overflow-wrap: anywhere;
+  padding: var(--space-1) var(--space-3);
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+}
+
+.ticket-thread__event time {
+  color: var(--text-muted);
+}

@@ -1,0 +1,61 @@
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: var(--space-10);
+  gap: var(--space-5);
+}
+
+.section-header__left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Solo texto de acento, sin cápsula: es una categoría ("kicker"), no un
+   estado — no compite en peso visual con el título de abajo. */
+.section-header__badge {
+  display: block;
+  width: fit-content;
+  margin-bottom: var(--space-2);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--clr-brand-primary);
+}
+
+.section-header__title {
+  font-size: clamp(1.8rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--clr-text-main);
+  margin: 0;
+  line-height: 1.1;
+}
+
+.section-header__subtitle {
+  color: var(--clr-text-soft);
+  font-size: 0.95rem;
+  margin: 0;
+  max-width: 650px;
+}
+
+.section-header__right {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 992px) {
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: var(--space-4); /* en columna el aire de 40px sobraba: dejaba un hueco grande bajo el título */
+  }
+  
+  .section-header__right {
+    width: 100%;
+  }
+}
