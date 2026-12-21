@@ -46,6 +46,10 @@ uuidParams(router, ['invitationId', 'positionId'], 'No encontramos lo que buscas
 // a los servicios y permitía borrar o alterar a quien no es una empresa.
 router.param('id', async (req, res, next, id) => {
   try {
+    // Esta guarda corre antes que la de cada ruta: sin esto, un `member` recibía 404 ("no existe") en una acción
+    // solo-admin sobre una empresa inexistente, y 403 sobre una real, y así sabía cuáles existen.
+    const adminOnly = req.route?.stack?.some(layer => layer.handle === requireClarityAdmin);
+    if (adminOnly && req.auth?.clarityRole !== 'admin') return requireClarityAdmin(req, res, next);
     if (!(await isClientOrganization(id))) return sendError(res, 404, 'No encontramos esa empresa.');
     next();
   } catch (error) {
@@ -154,7 +158,7 @@ router.patch('/:id/status', async (req, res) => {
 });
 
 // PATCH /api/admin/companies/:id/admins-train  { enabled: boolean }
-router.patch('/:id/admins-train', async (req, res) => {
+router.patch('/:id/admins-train', requireClarityAdmin, async (req, res) => {
   if (typeof req.body.enabled !== 'boolean') return sendError(res, 400, 'Valor inválido.');
   const result = await setAdminsTrain(req.params.id, req.body.enabled);
   if (!result.ok) return sendError(res, 500, result.error);

@@ -48,7 +48,7 @@ router.patch('/:id/status', async (req, res) => {
     return sendError(res, 400, 'Estado inválido.');
   }
   const result = await setProviderStatus(req.params.id, status);
-  if (!result.ok) return sendError(res, 500, result.error);
+  if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 

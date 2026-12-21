@@ -9,6 +9,8 @@ const TEMPLATE = '44444444-4444-4444-8444-444444444444';
 
 // Acciones que destruyen o quitan acceso: solo las puede hacer el rol `admin` del equipo de Clarity.
 const DESTRUCTIVE = [
+  ['patch', '/api/admin/companies/org_client/admins-train'],
+  ['delete', '/api/tickets/00000000-0000-4000-8000-00000000a001'],
   ['delete', '/api/admin/companies/org_client'],
   ['delete', '/api/admin/users/u_client'],
   ['patch', '/api/admin/admins/om_other/deactivate'],
@@ -62,5 +64,21 @@ describe('las acciones destructivas del equipo exigen el rol admin', () => {
     state.adminMemberships = []; // WorkOS ya no la muestra como miembro del equipo
     await request(app).patch('/api/admin/companies/org_client/members/om_c/deactivate'); // todo cambio de membresías pasa por su servicio
     expect((await request(app).get('/api/admin/companies/org_client/members')).status).toBe(403);
+  });
+});
+
+describe('DEV-06: un miembro sin rol admin no averigua qué empresas existen', () => {
+  it('acción solo-admin sobre una empresa inexistente: 403 para el miembro, 404 para el admin', async () => {
+    state.adminMemberships = [{ id: 'om_member', role: { slug: 'member' } }];
+    expect((await request(app).delete('/api/admin/companies/org_NOEXISTE')).status).toBe(403);
+    expect((await request(app).delete('/api/admin/companies/org_client')).status).toBe(403);
+    invalidateAdminMembership();
+    state.adminMemberships = [{ id: 'om_admin', role: { slug: 'admin' } }];
+    expect((await request(app).delete('/api/admin/companies/org_NOEXISTE')).status).toBe(404);
+  });
+
+  it('una acción que el miembro sí puede hacer sigue dando 404 sobre una empresa inexistente', async () => {
+    state.adminMemberships = [{ id: 'om_member', role: { slug: 'member' } }];
+    expect((await request(app).get('/api/admin/companies/org_NOEXISTE/members')).status).toBe(404);
   });
 });
