@@ -37,7 +37,7 @@ router.get('/invitations', async (req, res) => {
 });
 
 // POST /api/admin/admins/invitations  { name, email }
-router.post('/invitations', async (req, res) => {
+router.post('/invitations', requireClarityAdmin, async (req, res) => {
   const parsed = inviteAdminSchema.safeParse(req.body);
   if (!parsed.success) {
     return sendError(res, 400, 'Revisa la información e inténtalo nuevamente.', zodFieldErrors(parsed.error));

@@ -140,7 +140,7 @@ router.get('/:id/course-capacity', async (req, res) => {
 });
 
 // PATCH /api/admin/companies/:id/status  { status: "active" | "inactive" }
-router.patch('/:id/status', async (req, res) => {
+router.patch('/:id/status', requireClarityAdmin, async (req, res) => {
   const { status } = req.body;
   if (status !== 'active' && status !== 'inactive') {
     return sendError(res, 400, 'Estado inválido.');
@@ -213,7 +213,7 @@ router.delete('/:id/invitations/:invitationId', requireClarityAdmin, async (req,
 });
 
 // PATCH /api/admin/companies/:id/members/:membershipId/deactivate
-router.patch('/:id/members/:membershipId/deactivate', async (req, res) => {
+router.patch('/:id/members/:membershipId/deactivate', requireClarityAdmin, async (req, res) => {
   const result = await deactivateMembership(req.params.membershipId, req.params.id);
   if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);

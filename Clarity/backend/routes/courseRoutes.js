@@ -1,6 +1,7 @@
 import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { notifyingWriteLimiter } from '../middleware/rateLimits.js';
+import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { requireCourseManager } from '../middleware/requireCourseManager.js';
 import { createCourseManagementService } from '../services/courseManagementService.js';
 import { translateCourseError } from '../services/coursePolicy.js';
@@ -42,6 +43,8 @@ router.param('id', async (req, res, next, id) => {
 
 // Solo el equipo de Clarity: revisión de cursos de proveedor y su historial.
 const requireTeam = (req, res, next) => (req.courseActor.role === 'Developer' ? next() : res.status(403).json({ error: 'Esta acción es del equipo de Clarity.' }));
+// Borrar cursos y cambiar cupos: el equipo de Clarity lo hace solo con rol `admin` (un `member` edita, no destruye). Una empresa sigue gestionando los suyos.
+const requireClarityAdminIfTeam = (req, res, next) => (req.courseActor.role === 'Developer' ? requireClarityAdmin(req, res, next) : next());
 // Pasa a la ruta siguiente (la de gestión de empresas) si el curso no es de un proveedor.
 const providerCoursesOnly = (req, res, next) => (req.isProviderCourse ? next() : next('route'));
 const handleTeam = action => handle(async (req, res) => res.json(await action(req)));
@@ -65,7 +68,7 @@ router.get('/:id/reviews', requireTeam, handleTeam(req => listReviewEvents(req.p
 router.put('/:id', providerCoursesOnly, requireTeam, validateBody(courseSchema), handleTeam(req => updateCourseByTeam(req.params.id, req.body, true)));
 router.patch('/:id/status', providerCoursesOnly, requireTeam, validateBody(courseStatusSchema), handleTeam(req => updateCourseStatus(req.params.id, req.body.status)));
 router.patch('/:id/content', providerCoursesOnly, requireTeam, validateBody(courseContentSchema), handleTeam(req => updateCourseContentByTeam(req.params.id, req.body.content_blocks, true)));
-router.delete('/:id', providerCoursesOnly, requireTeam, handleTeam(req => deleteCourseByTeam(req.params.id, true)));
+router.delete('/:id', providerCoursesOnly, requireTeam, requireClarityAdmin, handleTeam(req => deleteCourseByTeam(req.params.id, true)));
 
 router.get('/context', handle(async (req, res) => res.json(await courses.context(req.courseActor))));
 router.get('/companies/search', handle(async (req, res) => {
@@ -97,9 +100,9 @@ router.patch('/:id/content', handle(async (req, res) => {
   const previous = await courses.readCourse(req.courseActor, req.params.id, { manage: true });
   res.json(await courses.save(req.courseActor, { ...previous, content_blocks: req.body.content_blocks }, previous.id));
 }));
-router.delete('/:id', handle(async (req, res) => res.json(await courses.remove(req.courseActor, req.params.id))));
+router.delete('/:id', requireClarityAdminIfTeam, handle(async (req, res) => res.json(await courses.remove(req.courseActor, req.params.id))));
 
-router.put('/companies/:companyId/limit', handle(async (req, res) => {
+router.put('/companies/:companyId/limit', requireClarityAdminIfTeam, handle(async (req, res) => {
   const parsed = z.object({ companyId: uuidSchema, limit: z.number().int().min(0).max(100000) }).safeParse({ companyId: req.params.companyId, limit: req.body.limit });
   if (!parsed.success) throw statusError(400, 'INVALID_LIMIT', 'Ingresa un cupo entero entre 0 y 100000.');
   res.json(await courses.setLimit(req.courseActor, parsed.data.companyId, parsed.data.limit));
