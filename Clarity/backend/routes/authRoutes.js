@@ -181,7 +181,7 @@ router.get('/accept-invite/:token', asyncRoute(async (req, res) => {
     await ensureWorkosUser(invitation.email, invitation.name);
   } catch (error) {
     console.error('[auth] No se pudo dar de alta el usuario en WorkOS al abrir la invitación:', error);
-    return res.status(500).json({ status: 'not_found' });
+    return res.status(500).json({ status: 'error' });
   }
 
   const env = getAuthEnv();
