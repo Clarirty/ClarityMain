@@ -39,7 +39,7 @@ const Input = ({ label, error, helperText, iconLeft, iconRight, size = "md", ful
         {iconRight && <span className="input-icon input-icon--right">{iconRight}</span>}
       </div>
       {(error || helperText) && (
-        <p id={messageId} className={error ? "input-error" : "input-helper"}>{error || helperText}</p>
+        <p id={messageId} className={error ? "input-error" : "input-helper"} role={error ? "alert" : undefined}>{error || helperText}</p>
       )}
     </div>
   );

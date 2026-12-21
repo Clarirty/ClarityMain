@@ -112,7 +112,7 @@
 }
 
 .dock-action-btn--ghost {
-  color: var(--ink-300);
+  color: var(--text-muted);
   padding: var(--space-2) var(--space-4);
 }
 

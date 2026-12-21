@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { rewriteFormalObjective } from '../services/gemini/rewriteFormal.js';
 import { ensureCompanyProfile, getCompanyContext, getCompanyOverview, saveCompanyContext, saveCompanyDetails } from '../services/companyContextService.js';
@@ -8,7 +8,7 @@ import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { CONTEXT_QUESTIONS, FILLER_MESSAGE, companyDetailsSchema, looksLikeFiller, rewriteSchema, saveContextSchema } from '../validations/companyContext.js';
 import { createSlidingLimit } from '../utils/slidingWindowLimit.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 /**
  * Contexto de la empresa del propio responsable. El `requireAuth` va en

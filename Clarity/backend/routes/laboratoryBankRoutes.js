@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { getBankServices } from '../services/diagnostic/banks/index.js';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { diagnosticError, sendDiagnosticError } from '../services/diagnostic/diagnosticErrors.js';
@@ -13,7 +13,7 @@ import { routeHandler } from '../utils/routeHandler.js';
  * se monta dentro de /api/laboratory, que va detrás de `requireAdmin`. Quién hace cada cosa sale de la sesión, nunca del body.
  * Ver DISENO_EXAMENES_AUTOMATICOS.md, secciones 5.2 y 7.
  */
-const router = express.Router();
+const router = safeRouter();
 const handle = routeHandler((res, error) => sendDiagnosticError(res, error, 'laboratory-banks'));
 
 const idParam = (code, message) => (req) => {

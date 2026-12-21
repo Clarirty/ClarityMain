@@ -85,7 +85,7 @@
 
 .history-date {
   font-size: 0.8125rem;
-  color: var(--ink-400);
+  color: var(--text-muted);
 }
 
 /* Right side */

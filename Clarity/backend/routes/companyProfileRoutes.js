@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { createCompanyProfileService } from '../services/companyProfileService.js';
 import { createCourseAssignmentService } from '../services/courseAssignmentService.js';
@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { validateBody } from '../middleware/validateBody.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
-const router = express.Router();
+const router = safeRouter();
 const profile = createCompanyProfileService();
 const courseAssignments = createCourseAssignmentService();
 const assignments = createCompanyAssignmentService();
@@ -42,10 +42,11 @@ router.post('/groups', groupBody, handle(req => groups.create(req.companyActor, 
 router.put('/groups/:id', groupBody, handle(req => groups.update(req.companyActor, validGroupId(req.params.id), req.body)));
 router.delete('/groups/:id', handle(req => groups.remove(req.companyActor, validGroupId(req.params.id))));
 router.get('/laboratory', handle(req => profile.laboratory(req.companyActor)));
-router.get('/laboratory/targets/:userId/context', handle(req => profile.laboratoryTarget(req.companyActor, req.params.userId)));
-router.get('/laboratory/versions/:id', handle(req => profile.laboratoryVersion(req.companyActor, req.params.id)));
+const validId = (id, message) => { if (!groupId.safeParse(id).success) throw Object.assign(new Error(message), { status: 404, code: 'NOT_FOUND' }); return id; };
+router.get('/laboratory/targets/:userId/context', handle(req => profile.laboratoryTarget(req.companyActor, validId(req.params.userId, 'No encontramos a esta persona en tu empresa.'))));
+router.get('/laboratory/versions/:id', handle(req => profile.laboratoryVersion(req.companyActor, validId(req.params.id, 'No encontramos esa versión.'))));
 router.get('/laboratory/versions/:id/report', handle(async (req, res) => {
-  const { filename, pdf } = await profile.laboratoryReport(req.companyActor, req.params.id);
+  const { filename, pdf } = await profile.laboratoryReport(req.companyActor, validId(req.params.id, 'No encontramos esa versión.'));
   res.set('Content-Type', 'application/pdf');
   res.set('Content-Disposition', `attachment; filename="${filename}"`);
   res.send(pdf);
@@ -53,6 +54,6 @@ router.get('/laboratory/versions/:id/report', handle(async (req, res) => {
 // Asignar un curso a personas de la empresa (obligatorio, con fecha límite). No cambia cómo llega el curso.
 router.get('/assignable-courses', handle(req => courseAssignments.listAssignable(req.companyActor)));
 router.post('/assignments', handle(req => courseAssignments.assign(req.companyActor, req.body)));
-router.patch('/team/:userId/cargo', handle(req => profile.updateCargo(req.companyActor, req.params.userId, req.body?.cargo)));
+router.patch('/team/:userId/cargo', handle(req => profile.updateCargo(req.companyActor, validId(req.params.userId, 'No encontramos a esta persona en tu empresa.'), req.body?.cargo)));
 
 export default router;

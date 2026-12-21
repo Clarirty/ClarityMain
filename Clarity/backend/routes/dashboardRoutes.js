@@ -1,8 +1,8 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { sendRouteError } from '../utils/httpErrors.js';
 import { getDashboardMetrics } from '../services/dashboardService.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // GET /api/dashboard/metrics
 router.get('/metrics', async (req, res) => {

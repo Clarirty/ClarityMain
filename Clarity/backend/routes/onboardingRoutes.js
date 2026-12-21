@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { getCachedOrganizations } from '../config/workos.js';
 import { attachAuth, requireAuth } from '../middleware/requireAuth.js';
@@ -12,7 +12,7 @@ import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
 // Identidad de la sesión y pasos posteriores a la invitación (nombre, cargo, conflicto de cargo).
 // Se monta en /api/auth junto a authRoutes.
-const router = express.Router();
+const router = safeRouter();
 const handle = routeHandler((res, error) => sendStatusError(res, error, { label: 'onboarding', fallback: 'No pudimos completar la operación. Inténtalo nuevamente.' }));
 
 /**

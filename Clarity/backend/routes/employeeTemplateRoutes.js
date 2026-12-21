@@ -1,7 +1,7 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import ExcelJS from 'exceljs';
 
-const router = express.Router();
+const router = safeRouter();
 
 /**
  * Plantilla de carga masiva, generada acá (no un archivo estático) para que

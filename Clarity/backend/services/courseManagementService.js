@@ -11,6 +11,7 @@ import { uuidSchema } from '../validations/ids.js';
 import { canReadCourse, canManageCourse, courseInputSchema, presentCourse, validatePublication } from './coursePolicy.js';
 import { notifyTicketEvent } from './ticketNotifier.js';
 import { ACCESS_MODES, companyAccessModes, effectiveAccessMode } from './courses/companyCourseAccess.js';
+import { assertRecipientsAvailable, RECIPIENTS_MESSAGE } from './courses/courseRecipients.js';
 
 const recipientIds = max => z.array(uuidSchema).max(max).default([]).transform(ids => [...new Set(ids)]);
 const accessSchema = z.object({ mode: z.enum(ACCESS_MODES), recipient_user_ids: recipientIds(1000), recipient_group_ids: recipientIds(200) });
@@ -47,6 +48,16 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
     const course = forViewer(actor, await readCourse(actor, id));
     const [named] = await withCompanyNames([course]);
     return { ...named, ...(await recipientsOf(actor, course)) };
+  }
+
+  /**
+   * Un curso listo para volver a guardarlo entero (cambiar solo su estado o su contenido): con los destinatarios actuales.
+   * Sin ellos, guardar un curso no listado los reemplazaba por listas vacías: archivarlo borraba a quienes lo recibían y
+   * publicarlo fallaba con RECIPIENTS_REQUIRED.
+   */
+  async function readForResave(actor, id) {
+    const course = await readCourse(actor, id, { manage: true });
+    return { ...course, ...(await recipientsOf(actor, course)) };
   }
 
   /** Con quién comparte su admin un curso no listado (solo lo ve quien puede editarlo). */
@@ -148,7 +159,9 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
   async function save(actor, rawInput, id) {
     let previous;
     if (id) previous = await readCourse(actor, id, { manage: true });
-    const parsed = courseInputSchema.safeParse(rawInput);
+    // Editar sin mandar estado, duración, plazo o audiencia los conserva (el esquema los reiniciaba: un curso publicado volvía a borrador).
+    const keep = previous ? { status: previous.status, duration_hours: Number(previous.duration_hours) || 0, due_days: previous.due_days ?? null, audience_company_ids: previous.audience_company_ids ?? [] } : {};
+    const parsed = courseInputSchema.safeParse({ ...keep, ...rawInput });
     if (!parsed.success) throw statusError(400, 'INVALID_COURSE', 'Revisa título, descripción, competencias y contenido del curso.');
     const input = validatePublication(actor, parsed.data, { previous });
     // El texto enriquecido se sanea al guardar, igual que en el resto de rutas de cursos.
@@ -174,6 +187,8 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
       }
     }
     const { recipient_user_ids: recipientUsers, recipient_group_ids: recipientGroups, ...courseInput } = input;
+    // Antes de guardar: si no, un destinatario inválido respondía 400 pero el curso ya quedaba guardado.
+    if (actor.role === 'Admin') await assertRecipientsAvailable(db, id ? previous.owner_company_id : actor.company_id, recipientUsers, recipientGroups);
     const { data, error } = await db.rpc('save_managed_course', {
       p_course_id: id || null, p_actor_id: actor.id, p_actor_role: actor.role,
       p_owner_company_id: id ? previous.owner_company_id : actor.role === 'Admin' ? actor.company_id : null,
@@ -189,7 +204,7 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
         p_course_id: data.id, p_company_id: data.owner_company_id, p_user_ids: recipientUsers, p_group_ids: recipientGroups,
       });
       if (recipientsError) {
-        if (recipientsError.message?.includes('RECIPIENTS_INVALID')) throw statusError(400, 'RECIPIENTS_INVALID', 'Una persona o un grupo elegido ya no está disponible. Revisa con quién compartes el curso.');
+        if (recipientsError.message?.includes('RECIPIENTS_INVALID')) throw statusError(400, 'RECIPIENTS_INVALID', RECIPIENTS_MESSAGE);
         throw recipientsError;
       }
     }
@@ -303,7 +318,7 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
       p_user_ids: mode === 'unlisted' ? userIds : [], p_group_ids: mode === 'unlisted' ? groupIds : [],
     });
     if (error) {
-      if (error.message?.includes('RECIPIENTS_INVALID')) throw statusError(400, 'RECIPIENTS_INVALID', 'Una persona o un grupo elegido ya no está disponible. Revisa con quién compartes el curso.');
+      if (error.message?.includes('RECIPIENTS_INVALID')) throw statusError(400, 'RECIPIENTS_INVALID', RECIPIENTS_MESSAGE);
       if (error.message?.includes('RECIPIENTS_REQUIRED')) throw statusError(400, 'RECIPIENTS_REQUIRED', 'Elige al menos una persona o un grupo para compartir el curso no listado.');
       if (error.message?.includes('ACCESS_OWN_COURSE')) throw statusError(409, 'ACCESS_OWN_COURSE', 'Este curso es de tu organización: elige cómo se comparte al editarlo.');
       throw error;
@@ -344,5 +359,5 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
     return { id: data };
   }
 
-  return { list, context, searchCompanies, lookupCompanies, save, remove, deletionImpact, setLimit, setDuePolicy, readCourse, viewCourse, getAccess, setAccess, listContentNeeds, taxonomy, isProviderCourse, requestQuota };
+  return { list, context, searchCompanies, lookupCompanies, save, remove, deletionImpact, setLimit, setDuePolicy, readCourse, readForResave, viewCourse, getAccess, setAccess, listContentNeeds, taxonomy, isProviderCourse, requestQuota };
 }

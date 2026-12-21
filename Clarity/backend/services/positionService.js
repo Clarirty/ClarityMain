@@ -142,6 +142,8 @@ export async function deleteCompanyPosition(positionId, organizationId) {
     .eq('id', positionId)
     .eq('company_id', companyId);
   if (error) {
+    // 23503: todavía hay personas con este cargo (script 0001). No es un fallo: hay que reasignarlas primero.
+    if (error.code === '23503') return { ok: false, status: 409, error: 'Hay personas con este cargo. Cámbiales el cargo antes de eliminarlo.' };
     console.error('No se pudo eliminar el cargo:', error);
     return { ok: false, error: 'No pudimos eliminar el cargo. Inténtalo nuevamente.' };
   }

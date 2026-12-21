@@ -4,6 +4,8 @@ import { Navbar, ScrollToTop } from "./components";
 import { PageLoader, ToastProvider } from "./components/feedback";
 import { AuthProvider } from "./auth/AuthContext";
 import ProtectedRoute from "./auth/ProtectedRoute";
+import { useAuth } from "./auth/useAuth";
+import { isProviderOwner } from "./pages/DashboardProvider/providerRole";
 
 import Home from "./pages/Home/Home";
 import Privacy from "./pages/Legal/Privacy";
@@ -14,6 +16,7 @@ import Login from "./pages/Login/Login";
 import AcceptInvite from "./pages/AcceptInvite/AcceptInvite";
 import AcceptInviteSuccess from "./pages/AcceptInviteSuccess/AcceptInviteSuccess";
 import NotFound from "./pages/NotFound/NotFound";
+import { canEnterEmployeePanel } from "./auth/panelAccess";
 import Forbidden from "./pages/Forbidden/Forbidden";
 import SessionExpired from "./pages/SessionExpired/SessionExpired";
 import ServerError from "./pages/ServerError/ServerError";
@@ -68,6 +71,13 @@ const MARKETING_PAGES = ["/", "/privacidad", "/terminos", "/ui-kit"];
 // Páginas con fondo oscuro de marca (el resto, landing incluida, usa el tema claro). Login lo es
 // porque su mitad izquierda es oscura; su formulario se pone claro por su cuenta.
 const DARK_PAGES = ["/ui-kit", "/login"];
+
+// «Equipo» solo es del jefe del proveedor: el menú ya lo oculta al profesor y el servidor lo rechaza; esto evita que
+// llegue a una pantalla vacía escribiendo la URL.
+const ProviderOwnerOnly = ({ children }) => {
+  const { user } = useAuth();
+  return isProviderOwner(user) ? children : <Navigate to="/provider/dashboard" replace />;
+};
 
 const LayoutManager = () => {
   const location = useLocation();
@@ -151,13 +161,13 @@ const LayoutManager = () => {
           <Route path="/provider" element={<DashboardProvider />}>
             <Route path="dashboard" element={<DashboardProveedor />} />
             <Route path="cursos" element={<MisCursosProveedor />} />
-            <Route path="equipo" element={<EquipoProveedor />} />
+            <Route path="equipo" element={<ProviderOwnerOnly><EquipoProveedor /></ProviderOwnerOnly>} />
             <Route index element={<DashboardProveedor />} />
           </Route>
           </Route>
 
-          {/* Rutas de DashboardEmployee — todos los roles de empresa, pero no los proveedores. */}
-          <Route element={<ProtectedRoute allow={["Usuario", "Admin", "Developer"]} />}>
+          {/* Rutas de DashboardEmployee — quien se capacita: empleados y administradores cuya empresa lo activó. Mismo criterio que el menú. */}
+          <Route element={<ProtectedRoute allow={["Usuario", "Admin"]} canEnter={canEnterEmployeePanel} />}>
           <Route path="/employee" element={<DashboardEmployeeLayout />}>
             <Route path="dashboard" element={<DashboardEmployee />} />
             <Route path="cursos" element={<ExplorarCursos />} />

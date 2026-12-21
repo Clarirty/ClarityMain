@@ -6,7 +6,7 @@ import React from 'react';
  * @param {Object} props.employee - Datos del empleado.
  * @param {string} props.employee.firstName - Nombre del empleado.
  * @param {string} props.employee.role - Rol del empleado.
- * @param {string} props.employee.department - Departamento del empleado.
+ * @param {string} props.employee.cargo - Cargo de la persona.
  */
 const EmployeeHeader = ({ employee }) => {
   if (!employee) return null;
@@ -16,17 +16,15 @@ const EmployeeHeader = ({ employee }) => {
     || (employee.name ? employee.name.split(' ')[0] : null)
     || 'Usuario';
 
-  const roleText = employee.role || 'Empleado';
-  const deptText = employee.department || 'General';
+  // Se muestra el cargo; el rol crudo («Usuario», «Admin») y un departamento que no existe no le dicen nada a la persona.
+  const cargoText = employee.cargo || null;
 
   return (
     <div className="employee-header">
       <div className="employee-header__welcome">
         <h1>¡Hola, {displayName}! 👋</h1>
         <p className="employee-header__subtitle">
-          <span>{roleText}</span>
-          <span className="employee-header__dot">•</span>
-          <span>{deptText}</span>
+          <span>{cargoText || 'Tu panel de aprendizaje'}</span>
         </p>
       </div>
     </div>

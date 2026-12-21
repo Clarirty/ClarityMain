@@ -5,6 +5,7 @@ import { Card, Button, GoogleIcon } from "../../components/ui";
 import "./Login.css";
 
 import { PageLoader, useToast } from "../../components/feedback";
+import { safeReturnTo } from "@/lib/safeReturnTo";
 import { useAuth } from "../../auth/useAuth";
 
 // Un mensaje por causa real, no un genérico "algo falló" para todo — cada
@@ -67,9 +68,26 @@ const Login = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `setSearchParams` cambia de referencia en cada render (no es estable como un `dispatch`); incluirla reintroduciría el mismo bucle que esto arregla.
   }, [searchParams, toast]);
 
+  // Google la reconoció (`?sso=ok`) pero no hay identidad en Clarity: nunca aceptó una invitación, o ya no la tiene.
+  // Antes volvía al formulario sin decir nada, como si no hubiera pasado nada.
+  useEffect(() => {
+    if (isLoading || user || searchParams.get("sso") !== "ok" || shownSsoErrorRef.current === "not_invited") return;
+    shownSsoErrorRef.current = "not_invited";
+    toast.error(SSO_ERRORS.not_invited);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("sso");
+        return next;
+      },
+      { replace: true }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `setSearchParams` cambia de referencia en cada render; ver la nota del efecto de arriba.
+  }, [isLoading, user, searchParams, toast]);
+
   useEffect(() => {
     if (isLoading || !user) return;
-    const returnTo = searchParams.get("returnTo");
+    const returnTo = safeReturnTo(searchParams.get("returnTo"));
     navigate(returnTo || user.route || "/", { replace: true });
   }, [isLoading, user, navigate, searchParams]);
 

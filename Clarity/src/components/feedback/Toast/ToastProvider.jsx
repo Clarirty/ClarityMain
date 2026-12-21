@@ -44,18 +44,19 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="toast-container">
+      {/* La región existe siempre (aunque esté vacía): los lectores de pantalla anuncian lo que se agrega a una región ya presente. */}
+      <div className="toast-container" aria-live="polite" aria-relevant="additions">
         {toasts.map((t) => (
-          <div key={t.id} className={`toast toast--${t.type}`}>
-            <span className="toast-icon">
+          <div key={t.id} className={`toast toast--${t.type}`} role={t.type === "error" ? "alert" : "status"}>
+            <span className="toast-icon" aria-hidden="true">
               {t.type === "success" && "✓"}
               {t.type === "error" && "✕"}
               {t.type === "info" && "i"}
               {t.type === "warning" && "!"}
             </span>
             <p className="toast-message">{t.message}</p>
-            <button className="toast-close" onClick={() => removeToast(t.id)}>
-              ✕
+            <button type="button" className="toast-close" aria-label="Cerrar aviso" onClick={() => removeToast(t.id)}>
+              <span aria-hidden="true">✕</span>
             </button>
           </div>
         ))}

@@ -27,16 +27,19 @@ const providerByOrganization = createTtlCache(async (organizationId) => {
     .eq('workos_organization_id', organizationId)
     .maybeSingle();
 
-  if (error) {
-    console.error('[providers] No se pudo leer el proveedor:', error.message);
-    return null;
-  }
+  // Si lanza, la caché NO guarda nada: un fallo pasajero no se queda 60 s como «sin proveedor».
+  if (error) throw error;
   return data ?? null;
 }, 60_000);
 
-export function getProviderByOrganization(organizationId) {
-  if (!organizationId) return Promise.resolve(null);
-  return providerByOrganization.get(organizationId);
+export async function getProviderByOrganization(organizationId) {
+  if (!organizationId) return null;
+  try {
+    return await providerByOrganization.get(organizationId);
+  } catch (error) {
+    console.error('[providers] No se pudo leer el proveedor:', error.message);
+    return null; // falla cerrado, pero sin cachearlo
+  }
 }
 
 /**
@@ -71,10 +74,7 @@ const accessByUser = createTtlCache(async (workosUserId) => {
     .eq('users.workos_user_id', workosUserId)
     .maybeSingle();
 
-  if (error) {
-    console.error('[providers] No se pudo leer el acceso de proveedor:', error.message);
-    return null;
-  }
+  if (error) throw error;
   if (!data?.providers || data.providers.status !== 'active') return null;
 
   return {
@@ -86,9 +86,14 @@ const accessByUser = createTtlCache(async (workosUserId) => {
   };
 }, 60_000);
 
-export function resolveProviderTableAccess(auth) {
-  if (auth?.kind !== 'workos' || !auth.userId) return Promise.resolve(null);
-  return accessByUser.get(auth.userId);
+export async function resolveProviderTableAccess(auth) {
+  if (auth?.kind !== 'workos' || !auth.userId) return null;
+  try {
+    return await accessByUser.get(auth.userId);
+  } catch (error) {
+    console.error('[providers] No se pudo leer el acceso de proveedor:', error.message);
+    return null; // falla cerrado, pero sin cachearlo
+  }
 }
 
 export function invalidateProviderAccess(userId) {

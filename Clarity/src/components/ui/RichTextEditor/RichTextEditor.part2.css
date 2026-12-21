@@ -278,7 +278,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: 0.84rem;
-  color: var(--ink-400);
+  color: var(--text-muted);
   padding: var(--space-4) var(--space-12) var(--space-6);
   border-top: 1px solid #F1F5F9;
   font-family: var(--font-main, 'Inter', sans-serif);

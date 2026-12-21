@@ -33,6 +33,9 @@ export async function createLmsCompany(name, workosOrganizationId, fields = {}) 
  * fila (ni `company_id`, ni `role`, ni `status`), porque esos son datos de
  * negocio de la app, no de autenticación. Si no existe, se crea una fila
  * nueva con `password` en null (a partir de ahora entra por WorkOS).
+ *
+ * Lanza si no puede dejar a la persona vinculada: quien la llama (aceptar una invitación) debe deshacer lo que
+ * ya hizo, no dejarla con membresía pero sin fila en el LMS.
  */
 export async function linkLmsUser({ email, fullName, workosUserId, workosOrganizationId }) {
   const { data: existing, error: lookupError } = await supabase
@@ -43,7 +46,7 @@ export async function linkLmsUser({ email, fullName, workosUserId, workosOrganiz
 
   if (lookupError) {
     console.error('No se pudo buscar el usuario en la base de Clarity Learning:', lookupError);
-    return;
+    throw lookupError;
   }
 
   const { data: company, error: companyLookupError } = await supabase
@@ -54,19 +57,28 @@ export async function linkLmsUser({ email, fullName, workosUserId, workosOrganiz
 
   if (companyLookupError) {
     console.error('No se pudo buscar la empresa en la base de Clarity Learning:', companyLookupError);
+    // Sin saber la empresa no se puede vincular bien: crear la fila sin empresa dejaría a la persona sin acceso.
+    throw companyLookupError;
   }
 
   if (existing) {
-    // Solo se completa la empresa si la fila no tenía ninguna: sin ella la
-    // persona queda sin organización y las rutas de empresa la rechazan.
+    // Se completa la empresa si la fila no tenía ninguna (sin ella las rutas de empresa la rechazan) y se cambia si
+    // la persona fue invitada a otra: queda en la nueva, con el cargo y el onboarding por rehacer (el cargo de la
+    // empresa anterior no sirve en la nueva; la llave compuesta (cargo, empresa) lo rechazaría).
+    const changesCompany = Boolean(company?.id) && existing.company_id !== company.id;
     const { error } = await supabase
       .from('users')
       .update({
         workos_user_id: workosUserId,
-        ...(!existing.company_id && company?.id ? { company_id: company.id } : {}),
+        ...(changesCompany && existing.company_id
+          ? { company_id: company.id, position_id: null, selected_position_id: null, position_status: 'pending', onboarding_completed: false }
+          : changesCompany ? { company_id: company.id } : {}),
       })
       .eq('id', existing.id);
-    if (error) console.error('No se pudo vincular el usuario existente con WorkOS:', error);
+    if (error) {
+      console.error('No se pudo vincular el usuario existente con WorkOS:', error);
+      throw error;
+    }
     return;
   }
 
@@ -83,5 +95,6 @@ export async function linkLmsUser({ email, fullName, workosUserId, workosOrganiz
   // 23505: otra petición creó al usuario a la vez (doble callback); ya existe, no es un fallo.
   if (insertError && insertError.code !== '23505') {
     console.error('No se pudo crear el usuario en la base de Clarity Learning:', insertError);
+    throw insertError;
   }
 }

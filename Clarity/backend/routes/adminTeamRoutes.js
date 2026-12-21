@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { getClarityOrganizationId } from '../config/workos.js';
 import {
@@ -14,7 +14,9 @@ import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { inviteAdminSchema } from '../validations/invitation.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+import { uuidParams } from '../utils/uuidParam.js';
+const router = safeRouter();
+uuidParams(router, ['invitationId'], 'No encontramos esa invitación.');
 
 // GET /api/admin/admins — equipo interno de Clarity Learning
 router.get('/', async (req, res) => {
@@ -37,7 +39,7 @@ router.get('/invitations', async (req, res) => {
 });
 
 // POST /api/admin/admins/invitations  { name, email }
-router.post('/invitations', async (req, res) => {
+router.post('/invitations', requireClarityAdmin, async (req, res) => {
   const parsed = inviteAdminSchema.safeParse(req.body);
   if (!parsed.success) {
     return sendError(res, 400, 'Revisa la información e inténtalo nuevamente.', zodFieldErrors(parsed.error));
@@ -70,7 +72,7 @@ router.patch('/:membershipId/deactivate', requireClarityAdmin, async (req, res) 
 // PATCH /api/admin/admins/:membershipId/reactivate
 router.patch('/:membershipId/reactivate', requireClarityAdmin, async (req, res) => {
   const result = await reactivateAdminAccess(req.params.membershipId);
-  if (!result.ok) return sendError(res, 500, result.error);
+  if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 

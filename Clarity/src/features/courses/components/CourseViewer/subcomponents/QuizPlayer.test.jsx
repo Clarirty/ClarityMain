@@ -120,3 +120,11 @@ describe("QuizPlayer: calificación en el servidor", () => {
     expect(container.textContent).toContain("Evaluación Superada");
   });
 });
+
+describe("QuizPlayer sin preguntas", () => {
+  it.each([[{ questions: [] }], [{}], [undefined]])("avisa que no hay preguntas en vez de romperse o inventar una (%j)", async (quizData) => {
+    await render({ quizData });
+    expect(container.textContent).toContain("aún no tiene preguntas");
+    expect(buttonByText("Comenzar")).toBeUndefined();
+  });
+});

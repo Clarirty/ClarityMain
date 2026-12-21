@@ -187,14 +187,22 @@ export async function deleteCompany(organizationId) {
       await deleteMembership(membership.id, organizationId);
     }
 
-    await workos.organizations.deleteOrganization(organizationId);
-
-    const { data: lmsCompany } = await supabase.from('companies').select('id').eq('workos_organization_id', organizationId).maybeSingle();
+    // Primero lo reversible en Supabase, con cada error comprobado: `users.company_id` y
+    // `support_tickets.company_id` son ON DELETE CASCADE, así que si el desvínculo falla
+    // y se borrara la empresa igual, caerían con ella las cuentas, tickets, inscripciones y exámenes.
+    const { data: lmsCompany, error: lookupError } = await supabase.from('companies').select('id').eq('workos_organization_id', organizationId).maybeSingle();
+    if (lookupError) throw lookupError;
     if (lmsCompany) {
-      await supabase.from('support_tickets').update({ company_id: null }).eq('company_id', lmsCompany.id);
-      await supabase.from('users').update({ company_id: null, position_id: null, selected_position_id: null }).eq('company_id', lmsCompany.id);
-      await supabase.from('companies').delete().eq('id', lmsCompany.id);
+      const tickets = await supabase.from('support_tickets').update({ company_id: null }).eq('company_id', lmsCompany.id);
+      if (tickets.error) throw tickets.error;
+      const users = await supabase.from('users').update({ company_id: null, position_id: null, selected_position_id: null }).eq('company_id', lmsCompany.id);
+      if (users.error) throw users.error;
+      const removed = await supabase.from('companies').delete().eq('id', lmsCompany.id);
+      if (removed.error) throw removed.error;
     }
+
+    // Lo irreversible al final: si algo de arriba falló, la organización de WorkOS sigue en pie y se puede reintentar.
+    await workos.organizations.deleteOrganization(organizationId);
 
     invalidateOrganizationsCache();
     return { ok: true, data: undefined };
@@ -209,10 +217,11 @@ export async function deleteCompany(organizationId) {
  * capaciten: habilita en su panel el acceso a la vista de empleado, sin tocar su rol.
  */
 export async function setAdminsTrain(organizationId, enabled) {
-  const { error } = await supabase.from('companies').update({ admins_train: enabled }).eq('workos_organization_id', organizationId);
+  const { data, error } = await supabase.from('companies').update({ admins_train: enabled }).eq('workos_organization_id', organizationId).select('id').maybeSingle();
 
-  if (error) {
-    console.error('No se pudo actualizar la capacitación de administradores:', error);
+  // Sin fila no hay cambio: no se responde «ok» por una empresa que no existe en el LMS.
+  if (error || !data) {
+    if (error) console.error('No se pudo actualizar la capacitación de administradores:', error);
     return { ok: false, error: 'No pudimos guardar el cambio.' };
   }
   return { ok: true, data: undefined };
@@ -220,10 +229,11 @@ export async function setAdminsTrain(organizationId, enabled) {
 
 /** Activa o suspende una empresa dentro de Clarity Learning (no en WorkOS). */
 export async function setCompanyStatus(organizationId, status) {
-  const { error } = await supabase.from('companies').update({ status }).eq('workos_organization_id', organizationId);
+  const { data, error } = await supabase.from('companies').update({ status }).eq('workos_organization_id', organizationId).select('id').maybeSingle();
 
-  if (error) {
-    console.error('No se pudo actualizar el estado de la empresa:', error);
+  // Sin fila no hay cambio: antes se respondía «ok» aunque la empresa no existiera en el LMS.
+  if (error || !data) {
+    if (error) console.error('No se pudo actualizar el estado de la empresa:', error);
     return { ok: false, error: 'No pudimos actualizar el estado de la empresa.' };
   }
 

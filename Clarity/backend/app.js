@@ -1,3 +1,4 @@
+import './config/zod.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -17,6 +18,9 @@ import providerCourseRoutes from './routes/providerCourseRoutes.js';
 import providerTaxonomyRoutes from './routes/providerTaxonomyRoutes.js';
 import providerTeamRoutes from './routes/providerTeamRoutes.js';
 import adminProviderRoutes from './routes/adminProviderRoutes.js';
+import devAuthRoutes from './routes/devAuthRoutes.js';
+import { isDevLoginEnabled } from './config/devLogin.js';
+import { requireLearner } from './middleware/requireLearner.js';
 import authRoutes from './routes/authRoutes.js';
 import onboardingRoutes from './routes/onboardingRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -93,6 +97,11 @@ app.use(
 
 // Rutas de la API
 app.use(['/api/auth/login', '/api/auth/callback', '/api/auth/accept-invite'], publicAuthLimiter);
+// Login de desarrollo: solo se monta con todas las guardas de config/devLogin.js; en cualquier otro caso la ruta no existe.
+if (isDevLoginEnabled()) {
+  console.warn('[dev-login] ACTIVO: POST /api/auth/dev-login permite entrar como usuarios [QA]. Solo para desarrollo.');
+  app.use('/api/auth', devAuthRoutes);
+}
 app.use('/api/auth', authRoutes);
 app.use('/api/auth', onboardingRoutes);
 // Formulario de la landing: público (sin sesión), con su propio tope por IP.
@@ -111,7 +120,7 @@ app.use('/api/dashboard', requireAdmin, dashboardRoutes);
 // Cursos: el router comprueba que sea del equipo de Clarity (Developer) o administrador activo de una empresa.
 app.use('/api/courses', requireAuth, denyProvider, courseRoutes);
 // Aprendizaje de la persona de la sesión: cada ruta se limita a su propia identidad y empresa.
-app.use('/api/learning', requireAuth, denyProvider, learningRoutes);
+app.use('/api/learning', requireAuth, denyProvider, requireLearner, learningRoutes);
 app.use('/api/learning-insights', requireAuth, denyProvider, learningInsightsRoutes);
 // Desafíos: los de la persona de la sesión, y su gestión (solo el equipo de Clarity, ver challengeRoutes).
 app.use('/api/challenges', requireAuth, denyProvider, challengeRoutes);
@@ -144,6 +153,9 @@ app.use('/api/admin/employee-template', requireAdmin, employeeTemplateRoutes);
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'Backend running' });
 });
+
+// Una ruta de la API que no existe responde JSON, igual que el resto de errores (antes salía una página HTML).
+app.use('/api', (req, res) => res.status(404).json({ error: 'Esa ruta no existe.', code: 'ROUTE_NOT_FOUND' }));
 
 app.use(errorHandler);
 

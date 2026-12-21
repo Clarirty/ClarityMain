@@ -23,7 +23,7 @@ describe('operaciones que ya no esperan al correo', () => {
   });
 
   it('enviar un curso a revisión termina aunque el aviso a Clarity nunca responda, y el aviso sí se lanza', async () => {
-    state.tables.courses = { data: { id: 'c1', title: 'Curso', provider_id: 'p1', created_by: 'u_a', review_status: 'draft', content_blocks: [{ id: 'b1' }], due_days: 30 }, error: null };
+    state.tables.courses = { data: { id: 'c1', title: 'Curso', provider_id: 'p1', created_by: 'u_a', review_status: 'draft', content_blocks: [{ id: 'b1', type: 'rich_text', data: { text: '<p>Hola</p>' } }], due_days: 30 }, error: null };
     state.tables.course_catalog = state.tables.courses;
     state.tables.providers = { data: { name: 'Corporación Uno' }, error: null };
     const scope = { providerId: 'p1', providerRole: 'owner', lmsUserId: 'u_a' };
@@ -33,7 +33,7 @@ describe('operaciones que ya no esperan al correo', () => {
   });
 
   it('un curso sin plazo no se envía a revisión', async () => {
-    state.tables.course_catalog = { data: { id: 'c2', title: 'Curso', provider_id: 'p1', created_by: 'u_a', review_status: 'draft', content_blocks: [{ id: 'b1' }], due_days: null }, error: null };
+    state.tables.course_catalog = { data: { id: 'c2', title: 'Curso', provider_id: 'p1', created_by: 'u_a', review_status: 'draft', content_blocks: [{ id: 'b1', type: 'rich_text', data: { text: '<p>Hola</p>' } }], due_days: null }, error: null };
     const scope = { providerId: 'p1', providerRole: 'owner', lmsUserId: 'u_a' };
     await expect(submitProviderCourseForReview(scope, 'c2', { id: 'user_a', name: 'Ana' })).rejects.toMatchObject({ status: 400, message: expect.stringContaining('plazo') });
   });

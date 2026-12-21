@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { validateBody } from '../middleware/validateBody.js';
 import { reviewActorFrom } from '../services/courseReviewService.js';
@@ -20,7 +20,7 @@ import { courseContentSchema, courseSchema, uploadImageSchema } from '../validat
 import { routeHandler } from '../utils/routeHandler.js';
 
 // Se monta detrás de `requireProvider` (ver index.js): `req.provider` siempre existe.
-const router = express.Router();
+const router = safeRouter();
 
 // Los errores de negocio (404/409/400) se devuelven tal cual; cualquier otro es
 // interno y no se expone su mensaje.

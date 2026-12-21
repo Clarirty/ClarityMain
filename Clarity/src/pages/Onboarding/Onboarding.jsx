@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Briefcase, Sparkles } from "lucide-react";
 import { Avatar, Button } from "@/components/ui";
 import { Input, Select } from "@/components/form";
-import { useToast } from "@/components/feedback";
+import { Alert, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
 import OnboardingShell from "./components/OnboardingShell";
 import OnboardingStep from "./components/OnboardingStep";
@@ -48,12 +48,29 @@ const Onboarding = () => {
 
   const { run: lock, busy: isSubmitting } = useInFlight();
 
-  useEffect(() => {
+  const [positionsError, setPositionsError] = useState(false);
+
+  const fetchPositions = () =>
     apiFetch("/auth/onboarding/positions")
-      .then((res) => (res.ok ? res.json() : []))
+      .then((res) => {
+        if (!res.ok) throw new Error("positions");
+        return res.json();
+      })
       .then((list) => setPositions(Array.isArray(list) ? list : []))
-      .catch(() => setPositions([]));
+      .catch(() => {
+        setPositions([]);
+        setPositionsError(true);
+      });
+
+  useEffect(() => {
+    fetchPositions();
   }, []);
+
+  const retryPositions = () => {
+    setPositionsError(false);
+    setPositions(null);
+    fetchPositions();
+  };
 
   const handleNameStep = (e) => {
     e.preventDefault();
@@ -70,7 +87,7 @@ const Onboarding = () => {
 
   const handleFinish = (e) => {
     e.preventDefault();
-    if (!cargo) {
+    if (!cargo && positions?.length > 0) {
       toast.error("Elige tu cargo para continuar.");
       return;
     }
@@ -81,16 +98,10 @@ const Onboarding = () => {
   const save = () => {
     return lock(async () => {
       try {
-        const nameRes = await apiFetch("/auth/onboarding", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ firstName: firstName.trim(), lastName: lastName.trim() }),
-        });
-        const nameData = await nameRes.json().catch(() => ({}));
-        if (!nameRes.ok) throw new Error(nameData.error || "No pudimos guardar tu nombre.");
-
+        // Primero el cargo y al final el nombre: guardar el nombre es lo que da por terminado el onboarding. Si el cargo
+        // fallara después, la persona quedaría dentro de su panel sin cargo y sin forma de volver a elegirlo.
         let cargoData = {};
-        if (!isAdmin) {
+        if (!isAdmin && cargo) {
           const cargoRes = await apiFetch("/auth/onboarding/cargo", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -99,6 +110,14 @@ const Onboarding = () => {
           cargoData = await cargoRes.json().catch(() => ({}));
           if (!cargoRes.ok) throw new Error(cargoData.error || "No pudimos guardar tu cargo.");
         }
+
+        const nameRes = await apiFetch("/auth/onboarding", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ firstName: firstName.trim(), lastName: lastName.trim() }),
+        });
+        const nameData = await nameRes.json().catch(() => ({}));
+        if (!nameRes.ok) throw new Error(nameData.error || "No pudimos guardar tu nombre.");
 
         const identity = await refresh();
         if (cargoData.cargoStatus === "mismatch") {
@@ -142,11 +161,12 @@ const Onboarding = () => {
               placeholder="Ana"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
+              maxLength={100}
               required
               fullWidth
               autoFocus
             />
-            <Input label="Apellido" placeholder="Gómez" value={lastName} onChange={(e) => setLastName(e.target.value)} fullWidth />
+            <Input label="Apellido" placeholder="Gómez" value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={100} fullWidth />
           </div>
 
           <Button type="submit" variant="primary" size="lg" fullWidth loading={isAdmin && isSubmitting}>
@@ -164,6 +184,19 @@ const Onboarding = () => {
           onBack={() => setStep(2)}
           onSubmit={handleFinish}
         >
+          {positionsError && (
+            <Alert variant="danger" title="No pudimos cargar los cargos de tu empresa">
+              Revisa tu conexión e inténtalo de nuevo.{" "}
+              <Button type="button" variant="ghost" size="sm" onClick={retryPositions}>
+                Reintentar
+              </Button>
+            </Alert>
+          )}
+          {!positionsError && positions !== null && positions.length === 0 && (
+            <Alert variant="info" title="Tu empresa aún no tiene cargos registrados">
+              Avísale a quien te invitó para que los configure. Mientras tanto puedes continuar.
+            </Alert>
+          )}
           <Select
             label="Cargo"
             placeholder={positions === null ? "Cargando cargos..." : "Seleccionar cargo"}

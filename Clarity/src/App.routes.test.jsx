@@ -135,11 +135,32 @@ describe("rutas cargadas bajo demanda", { timeout: 20000 }, () => {
     expect(page.querySelector(".site-footer")).not.toBeNull();
   });
 
+  it("un profesor del proveedor que escribe /provider/equipo vuelve al panel", async () => {
+    stubApi({ ...USERS.Provider, providerRole: "instructor" });
+    await visit("/provider/equipo");
+    expect(window.location.pathname).toBe("/provider/dashboard");
+  });
+
   it("un rol sin permiso para el panel va a la pantalla de acceso denegado", async () => {
     stubApi(USERS.Usuario);
     const page = await visit("/developer/dashboard");
     expect(window.location.pathname).toBe("/forbidden");
     expect(page.textContent.length).toBeGreaterThan(10);
+  });
+
+  it.each([
+    ["un Developer", () => USERS.Developer],
+    ["un Admin cuya empresa no lo capacita", () => ({ ...USERS.Admin, adminsTrain: false })],
+  ])("%s no entra al panel de empleado escribiendo la URL", async (_who, makeUser) => {
+    stubApi(makeUser());
+    await visit("/employee/dashboard");
+    expect(window.location.pathname).toBe("/forbidden");
+  });
+
+  it("un Admin cuya empresa sí lo capacita entra al panel de empleado", async () => {
+    stubApi({ ...USERS.Admin, adminsTrain: true });
+    await visit("/employee/dashboard");
+    expect(window.location.pathname).toBe("/employee/dashboard");
   });
 
   it("sin sesión, una ruta de panel lleva al login", async () => {
