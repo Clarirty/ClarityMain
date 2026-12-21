@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabase.js';
+import { createTtlCache } from '../utils/ttlCache.js';
 import { getClarityOrganizationId, getWorkosClient } from '../config/workos.js';
 import { isCompanyContextCompleted } from './companyContextService.js';
 import { resolveProviderContext, resolveProviderTableAccess } from './providerService.js';
@@ -73,20 +74,36 @@ export async function findLmsUser(auth, db = supabase) {
   return withPositionNames(byEmail.data) ?? null;
 }
 
-/** Membresía interna de Clarity: `{ role }` (slug en WorkOS: 'admin' | 'member') o `null` si no es del equipo. */
-async function clarityTeamMembership(userId) {
+// Membresía interna de Clarity: `{ role }` (slug en WorkOS: 'admin' | 'member') o `null` si no es del equipo.
+// Cacheada 30 s por persona: se consulta en cada petición (a veces dos o más), y sin caché una sola persona agota
+// el tope de WorkOS. Si WorkOS falla NO se cachea (lanza dentro del fetcher): un 429 pasajero no puede dejar a un
+// Developer resuelto como otro rol durante medio minuto.
+const teamMembershipCache = createTtlCache(async (userId) => {
+  const memberships = await getWorkosClient().userManagement.listOrganizationMemberships({
+    userId,
+    organizationId: getClarityOrganizationId(),
+    statuses: ['active'],
+  });
+  const membership = memberships.data[0];
+  return membership ? { role: membership.role?.slug ?? null } : null;
+}, 30_000);
+
+export function invalidateClarityTeamMembership(userId) {
+  if (userId) teamMembershipCache.invalidate(userId);
+  else teamMembershipCache.invalidateAll();
+}
+
+export async function clarityTeamMembership(userId) {
   try {
-    const memberships = await getWorkosClient().userManagement.listOrganizationMemberships({
-      userId,
-      organizationId: getClarityOrganizationId(),
-      statuses: ['active'],
-    });
-    const membership = memberships.data[0];
-    return membership ? { role: membership.role?.slug ?? null } : null;
+    return await teamMembershipCache.get(userId);
   } catch (error) {
     console.error('[identity] No se pudo consultar la membresía interna:', error.message);
     return null;
   }
+}
+
+export async function isClarityTeamMember(userId) {
+  return Boolean(await clarityTeamMembership(userId));
 }
 
 /** Crea la fila de quien entra sin invitación de empresa: el equipo interno (Developer) o un proveedor (Provider). */
