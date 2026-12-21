@@ -152,6 +152,10 @@ La `0005_company_context.sql` agrega `invitations.role_slug` y la tabla
 guarda el texto `original` y el `final` aprobado). **Hay que correrla antes de
 desplegar el backend**: sin la columna, las invitaciones fallan.
 
+### Esquema y migraciones (`backend/db`)
+
+`backend/db/schema/` es el esquema completo para una base nueva (se ejecutan los archivos en orden). Los cambios sobre una base que ya existe van en `backend/db/migrations/`, numerados, idempotentes y en una sola transacción; se pegan en el SQL Editor de Supabase, siempre primero en dev. La `0001_revision_final.sql` cierra los hallazgos de datos de la Ronda 4 (ver `PENDIENTES_AUDITORIA.md`) y **hay que correrla antes de desplegar el backend**: el envío del examen y la edición de grupos llaman a funciones que crea. Las pruebas de `backend/tests/sql` montan el esquema y la migración en una base en memoria (PGlite). Lo que se dice arriba de `backend/sql/` y de `clarity_auth` es histórico: ese esquema ya no existe.
+
 ## Notas conocidas
 
 - El backend usa la clave `service_role`, por lo que el control de acceso de cada petición depende de Express. La migración `0013_close_open_policies.sql` contiene el cierre de políticas públicas; para comprobar el estado **real** de RLS, permisos y políticas de Storage del proyecto conectado, usa `backend/sql/diagnostics/0033_storage_and_integrity_readonly.sql`. No deduzcas ese estado de la existencia del archivo SQL.

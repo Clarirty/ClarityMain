@@ -1,6 +1,6 @@
 # Pendientes de la auditoría
 
-Se actualiza al cerrar cada fase. Rama de trabajo actual: `audit/ronda3` (sobre `merge/ana`, que ya contiene a `audit/hardening` y a `master`). El merge a `master` se hace al final, revisando esta lista; nada se ha subido a GitHub.
+Se actualiza al cerrar cada fase. **La ronda más reciente es la Ronda 4 (al final de este archivo): revisión final y pruebas en vivo.** Rama de trabajo actual: `audit/ronda3` (sobre `merge/ana`, que ya contiene a `audit/hardening` y a `master`). El merge a `master` se hace al final, revisando esta lista; nada se ha subido a GitHub.
 
 ## Orden sugerido para cerrar
 
@@ -242,3 +242,69 @@ Cuatro auditores en paralelo (seguridad 7,5 · calidad 7,5 · arquitectura 6,5 �
 - [x] La memoria corta de bloques del avance se descarta al guardar o borrar un curso (`courseContentVersion`); el minuto solo cubre otra instancia del servidor.
 
 **Estado al cerrar esta ronda:** eslint 0 errores y 0 avisos; frontend 296 pruebas; backend 427 (vitest) + 379 (`node --test`); build correcto. Puntaje de la última re-auditoría (hecha antes de la ronda de seguridad 54–61): seguridad 8,0 · calidad 8,0 · arquitectura 7,6 · rendimiento 7,3 (promedio 7,7; al empezar la ronda 6,9).
+
+## Ronda 4 (revisión final, rama `integration/final` sobre `dev`): auditoría por rol, diseño, datos y pruebas en vivo
+
+Ocho auditorías de código en paralelo (una por rol: visitante, Developer, admin de empresa, proveedor y empleado; más diseño, formularios y persistencia, y adversarial) y, después, cinco agentes de **pruebas en vivo contra el servidor real** con siete cuentas `[QA]` (WorkOS de pruebas y Supabase dev; ver «Entorno de pruebas»). Unos 120 hallazgos únicos; cada arreglo va en su rama, con prueba que falla sin el arreglo, y `integration/final` las reúne con los conflictos ya resueltos para entrar a `dev` de una vez. Los ids son de cada auditoría: «(en vivo)» marca los de las pruebas contra el servidor, que repiten prefijo con los de la revisión por código.
+
+**Hecho: seguridad, permisos y aislamiento**
+- [x] `fix/adv-01-async-routes` **ADV-01:** `safeRouter()` envuelve todos los handlers de los 27 routers; una ruta `async` ya no puede tumbar el proceso con una promesa rechazada. `unhandledRejection` se registra sin salir.
+- [x] `fix/adv-02-clarity-admin` **ADV-02:** un `member` del equipo interno ya no borra cursos (incluidos los de proveedor), cambia cupos, cambia el estado de empresas y proveedores, suspende miembros de empresa ni invita al equipo (`requireClarityAdmin`). Las empresas siguen gestionando sus propios cursos.
+- [x] `fix/adv-06-delete-company` **ADV-06:** `deleteCompany` comprueba el error de cada paso, desvincula tickets y cuentas y deja para el final lo irreversible (la organización de WorkOS); si algo falla antes, aborta y se puede reintentar.
+- [x] `fix/adv-04-cambio-de-empresa` **ADV-04:** una persona sacada de una empresa e invitada a otra pasa a la nueva y rehace cargo y registro (antes quedaba atada a la anterior).
+- [x] `fix/adv-05-invitacion-atomica` **ADV-05:** aceptar una invitación sin poder crear la fila del LMS devuelve la invitación a pendiente (antes quedaba aceptada sin cuenta).
+- [x] `fix/prv-07-proveedor-sin-sondeo` **PRV-07:** el jefe de un proveedor ya no averigua si un correo pertenece a otra organización ni da acceso a cuentas ajenas (mensaje neutro).
+- [x] `fix/emp-06-panel-empleado` **EMP-06, ADM-08:** `/employee` y su API son solo para quien se capacita (`requireLearner`), con el mismo criterio que el menú.
+- [x] `fix/live-dev-02-07` **DEV-05 (en vivo):** cambiar `admins-train` y borrar tickets pasan a ser solo del rol `admin` del equipo. **DEV-06 (en vivo):** en una acción solo-admin, un `member` recibe 403 aunque la empresa o el id no existan (antes 404, que delataba cuáles existen; `utils/routeGuards.js`).
+- [x] `fix/live-ids-tickets-destinatarios` un error interno de la base ya no muestra su código de Postgres (antes `23503` en la respuesta); **ADM-02 (en vivo):** un curso con destinatarios de otra empresa se rechaza ANTES de guardarse (antes respondía 400 pero quedaba creado y gastaba cupo).
+- [x] `fix/vis-01-logout-suspendido`, `fix/vis-login-invitaciones` **VIS-01…04, VIS-08:** cerrar sesión funciona con la cuenta suspendida; mensajes correctos al cancelar Google, error de red distinto de «invitación no válida» y `returnTo` solo interno (sin redirección abierta).
+- [x] `fix/dev-08-admins-train`, `fix/vis-09-10-adv-09` **VIS-05, VIS-09, VIS-10, ADV-09:** una sola renovación del token por sesión y un fallo pasajero ya no cierra la sesión; la membresía interna se cachea 30 s por persona (se limpia al cambiar el equipo); la invitación avisa de otra sesión abierta.
+
+**Hecho: datos y validación**
+- [x] `fix/db-migracion-0001` + `fix/funciones-atomicas` **PRV-01 (en vivo), DAT-06, DAT-07, DAT-09, ADV-13, DAT-10, DAT-14, ADV-12:** ver «Para ejecutar». El envío del examen y la edición de grupos usan funciones atómicas de la base.
+- [x] `fix/adv-07-destinatarios-curso` **ADV-07, ADM-01:** cambiar estado o contenido de un curso no listado ya no borra a sus destinatarios.
+- [x] `fix/adv-08-bloques-curso` **ADV-08**, `fix/prv-06-bloques-vacios` **PRV-06 (en vivo):** los cursos de proveedor y del equipo validan la estructura de sus bloques (quiz con respuesta dentro de rango, video http(s), lectura con texto); una lectura vacía, un quiz sin preguntas o un video sin enlace no se envían a revisión (el borrador sí puede estar a medias).
+- [x] `fix/adv-10-onboarding-limites`, `fix/onboarding-cargo-atomico` **ADV-10, VIS-06, EMP-02:** nombre y apellido de hasta 100 caracteres; el cargo no se cambia una vez confirmado; el cargo se guarda antes de cerrar el onboarding.
+- [x] `fix/dat-01-invitacion-topes`, `fix/dat-02-excel-empleados`, `fix/dat-04-validacion-curso`, `fix/dat-05-11-validaciones` **DAT-01, 02, 04, 05, 11:** topes (cédula 40, nombre 200, correo 320), la nómina se guarda antes de mandar el correo, el Excel da el motivo de cada fila descartada y ya no pisa cargos, y nivel/versión/duración/ids dan 400 y no 500.
+- [x] `fix/live-api-errores`, `fix/live-ids-tickets-destinatarios`, `fix/live-dev-02-07` **(en vivo):** las rutas `/api/*` que no existen responden JSON; los `PATCH` de estado y contenido de un curso de empresa validan el cuerpo (un cuerpo vacío despublicaba el curso o lo vaciaba); `level` vacío ya no da 500; ids que no son uuid dan 404 y no 500; ticket con empresa inexistente da 404; proveedor o administrador inexistentes dan 404; editar un curso sin mandar estado, duración, plazo o audiencia los conserva; los avisos de validación salen en español; el tope de un comentario de ticket es 2000 en el esquema y en el servicio; correo de invitación de instructor hasta 254; la portada solo admite imagen o dirección http(s).
+- [x] `fix/dat-03-portada-liviana` **DAT-03 (parcial):** la portada se reduce a 960 px y JPEG 82 % en el navegador antes de guardarse. NO se movió a Storage (ver «Pendiente de decisión»).
+
+**Hecho: panel y accesibilidad**
+- [x] `fix/adm-cifras-panel` **ADM-05, 06, 07:** las cifras del panel y del informe de empresa se leen por páginas (con más de 1000 filas salían cortas) y solo cuentan a quienes se capacitan; un Admin que no se capacita no figura como empleado sin diagnóstico; el Admin que se capacita aparece al asignar cursos y se avisa si se marcan más de 200 personas.
+- [x] `fix/dev-panel-developer` **DEV-01, DEV-03, DEV-08:** un `member` no ve botones que el servidor le rechaza (`clarityRole` en `/auth/me`); borrar un curso con error no deja el diálogo en blanco; cambiar el estado de una empresa que no existe en el LMS devuelve error.
+- [x] `fix/emp-textos-y-errores`, `fix/emp-evaluaciones-visor`, `fix/prv-equipo-version-cache` **EMP-01, 03, 04, 05, 08, 19, DIS-01, PRV-01, 04, 06 (revisión por código):** sin la nota interna «Audiencia pendiente» ni la sección «Sugeridos» que nunca se llenaba; el cargo en la cabecera; errores de carga con «Reintentar» en lugar de «no hay datos»; el examen ya enviado no entra en bucle; quiz sin preguntas; videos externos con confirmación manual; `/provider/equipo` solo para el jefe; la versión nueva conserva el plazo; un fallo pasajero no se cachea 60 s como «sin acceso».
+- [x] `fix/dis-accesibilidad` **DIS-02 a DIS-07:** etiqueta y error enlazados en `Input` y `Textarea`, avisos anunciados a lectores de pantalla, menú lateral móvil (oculto del orden de Tab, Escape, fondo con nombre), filas con teclado, contraste del texto atenuado (de 4,44:1 a 5,06:1) y foco visible.
+- [x] `feat/dev-login` **login de desarrollo:** `POST /api/auth/dev-login`, con sesiones reales de WorkOS de pruebas. Solo existe con TODAS estas guardas: `NODE_ENV=development`, fuera de Vercel, `ALLOW_DEV_LOGIN=true`, host de `SUPABASE_URL` igual a `DEV_SUPABASE_HOST`, clave de WorkOS `sk_test_`, `DEV_LOGIN_PASSWORD` definida y correo `@clarity-dev.test`. Con cualquier otra combinación la ruta no existe (404). Una prueba por guarda. **No activar en producción.**
+- [x] **Integración:** `safeRouter` envolvía `requireClarityAdmin` y los `router.param` respondían 404 antes que el 403 del rol; `routeGuards.js` reconoce el middleware aunque esté envuelto. Se quitó `safeArray` (variable sin usar), el único error de lint que traía `dev`.
+
+**Para ejecutar (lo corres tú; primero en dev)**
+1. `backend/db/migrations/0001_revision_final.sql` en el SQL Editor de Supabase. Idempotente y en una sola transacción: si hay datos que la violan (versiones abiertas duplicadas o cargos de `job_title_skills` repetidos) se detiene con un mensaje claro y no cambia nada. **Ya aplicado en dev** (columna `diagnostic_exams.company_id` llena en todos los exámenes; funciones comprobadas contra datos `[QA]`). Pendiente en producción.
+   - **Antes de desplegar el código de `fix/funciones-atomicas`:** ese código llama a `submit_diagnostic_exam` y `save_company_group`; sin el script, enviar un examen y guardar un grupo fallan.
+   - Hace: un índice único para una sola versión abierta por curso (PRV-01), `support_tickets.description` obligatoria (DAT-14), no borrar un cargo con personas (DAT-10; `no action`, borrar una empresa entera sigue funcionando), coherencia del examen y su empresa (DAT-07), clave de `job_title_skills` en minúsculas (DAT-06), grupos atómicos y miembros siempre de la misma empresa (DAT-09, ADV-13) y las vistas cerradas para `anon` y `authenticated` (ADV-12, también en `99_security.sql`).
+   - Probado sobre el esquema completo en `tests/sql/migration0001.test.js` (corre el script dos veces).
+2. Comprobar que existe el bucket `course-images` (en dev no existía: las imágenes de portada y de contenido devuelven «Bucket not found»).
+3. Revisar que en producción NO estén `ALLOW_DEV_LOGIN` ni `DEV_LOGIN_PASSWORD`.
+
+**Pendiente de decisión (producto)**
+- [ ] **Roles de `member`:** además de `admins-train` y borrar tickets (ya solo `admin`), un `member` todavía puede reclamar, aprobar y rechazar cursos de proveedor; aprobar publica el curso para todas las empresas. Recomendación: solo `admin`. Tampoco hay forma de promover a alguien del equipo a `admin` (el equipo nuevo nace siempre `member`).
+- [ ] **Portada de curso (DAT-03):** el servidor impide a propósito subir portadas al bucket público (sería visible por enlace, incluso la de un borrador). Opciones: bucket privado con URLs firmadas (lo más seguro), bucket público solo para cursos publicados, o dejar la versión reducida.
+- [ ] **DAT-08:** las columnas de empresa plan, límite de usuarios, renovación y permisos especiales no las escribe nadie y el límite no se aplica. Recomendación: ocultar el contador «N / límite» y decidir después de la entrega.
+- [ ] **ADM-03:** el Admin ve los objetivos personales de cada empleado (recomendación: ocultarlos). **ADM-17:** la regla de «requiere atención» es muy sensible (recomendación: dejar los umbrales y mostrar el motivo).
+- [ ] **VIS-07:** las páginas legales siguen como borrador; faltan razón social, NIT y domicilio. Bloqueante si el producto sale al público.
+- [ ] Tope del título de curso: 100 en el esquema de empresa y 200 en el de equipo (recomendación: 100).
+
+**Pendiente (código, sin decisión)**
+- [ ] **ADV-03 (infraestructura):** el formulario público de Vercel (`api/`) no tiene límite de peticiones.
+- [ ] El límite de 5 solicitudes por hora de `POST /api/access-requests` cuenta también las inválidas (`skipFailedRequests`), y `/api/taxonomy`, `/api/provider/taxonomy` y `/api/laboratory` leen hasta 2 MB de JSON antes de exigir sesión (`app.js`).
+- [ ] `GET /api/courses` y `GET /api/tickets` no paginan; `limit` y `offset` se ignoran. `GET /api/tickets/:id` expone `attachment_path`.
+- [ ] Accesibilidad que no se cubrió: el menú móvil abierto no atrapa el foco; las filas del panel de proveedor no son enlaces reales; quedan reglas de contraste con el gris claro en placeholders y textos sobre fondo oscuro. No se midió en el navegador.
+- [ ] DEV-01 (revisión por código): los botones de retirar administradores y de eliminar cursos siguen visibles para un `member` (el servidor ya responde 403). DIS-01: faltan el detalle de empresa y las tarjetas de cargos.
+- [ ] DEV-02 (revisión por código): sin promover a admin ni exigir que quede al menos uno; DEV-04: dejar a una empresa sin administrador.
+- [ ] Deuda de diseño (DIS-08 a DIS-14) y las mejoras sueltas de las listas DAT-12 a 21, ADV-11 y 14, ADM, PRV, EMP y VIS.
+- [ ] Higiene: quedan comentarios que mencionan `clarity_auth` (`app.js`, `config/workos.js`, `middleware/requireProvider.js`, `services/invitationEmailService.js`, `services/workosDataService.js`; no hay consultas a ese esquema), y este archivo, el README y `DISENO_EXAMENES_AUTOMATICOS.md` siguen hablando de él. El punto «Exposed schemas» de arriba está obsoleto.
+
+**Entorno de pruebas (dev)**
+- Siete cuentas `@clarity-dev.test` (Developer admin y member, admin y empleado de dos empresas, jefe de proveedor), con organizaciones `[QA] Empresa Alfa`, `[QA] Empresa Beta` y `[QA] Proveedor` en WorkOS de pruebas y Supabase dev. Se crean con scripts fuera del repositorio; el acceso es el login de desarrollo.
+- Quedan en dev datos de las pruebas: dos tickets y un curso archivado `[QA-TEST]`. Puede haber salido algún correo a direcciones `@clarity-dev.test` y a `CLARITY_NOTIFICATIONS_EMAIL`.
+
+**Estado al cerrar esta ronda:** eslint 0 errores y 0 avisos; frontend 96 archivos y 636 pruebas; backend 649 (vitest, incluye `tests/sql` sobre PGlite) + 622 (`node --test`); build correcto. Las pruebas en vivo fueron solo contra la API: no se abrió ninguna pantalla en un navegador, así que contraste real, responsive y el aspecto visual no se comprobaron.
