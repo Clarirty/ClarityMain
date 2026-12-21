@@ -123,7 +123,7 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
         {preview.invalidRows > 0 && (
           <div className="upload-form__warning">
             <AlertTriangle size={14} className="upload-form__icon--warning" aria-hidden="true" />
-            {preview.invalidRows} fila{preview.invalidRows === 1 ? "" : "s"} sin un correo válido — se van a ignorar.
+            {preview.invalidRows} fila{preview.invalidRows === 1 ? "" : "s"} con datos inválidos (correo no válido o repetido, falta el cargo o un dato demasiado largo) — se van a ignorar y te diremos el motivo de cada una.
           </div>
         )}
 
