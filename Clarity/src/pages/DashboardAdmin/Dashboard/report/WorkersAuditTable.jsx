@@ -139,7 +139,18 @@ export default function WorkersAuditTable({ people = [], statusFilter = 'all', o
                 {visible.map(person => {
                   const badge = statusBadge(person);
                   return (
-                    <tr key={person.id} onClick={() => onSelectPerson(person)} className="mr-audit-row">
+                    <tr
+                      key={person.id}
+                      onClick={() => onSelectPerson(person)}
+                      // Enfocable y operable con teclado como las demás filas clicables; el botón «Auditar» de dentro conserva su propio Enter.
+                      tabIndex={0}
+                      onKeyDown={event => {
+                        if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return;
+                        event.preventDefault();
+                        onSelectPerson(person);
+                      }}
+                      className="mr-audit-row"
+                    >
                       <th scope="row">
                         <div className="mr-audit-person">
                           <strong>{person.name}</strong>

@@ -24,7 +24,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 const ExamTick = ({ x, y, payload, data }) => (
   <text x={x} y={y + 12} textAnchor="middle" fill="#64748B" fontSize={12}>
     <tspan x={x}>{payload.value}</tspan>
-    <tspan x={x} dy={15} fill="#94A3B8" fontSize={11}>{data[payload.index]?.when}</tspan>
+    <tspan x={x} dy={15} fill="#64748B" fontSize={11}>{data[payload.index]?.when}</tspan>
   </text>
 );
 
@@ -75,7 +75,7 @@ const ProgressChart = ({ history, competencies, threshold = 70, styles, selected
               <LineChart data={data} margin={{ top: 14, right: 24, left: -16, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#E2E8F0" />
                 <XAxis dataKey="exam" tick={<ExamTick data={data} />} height={42} axisLine={false} tickLine={false} padding={{ left: 40, right: 40 }} interval="preserveStartEnd" minTickGap={8} />
-                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fill: "#94A3B8", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <ReferenceLine y={threshold} stroke={GOAL} strokeDasharray="5 4" strokeOpacity={0.7} label={{ value: `Meta ${threshold}%`, position: "insideTopRight", fill: GOAL, fontSize: 11, fontWeight: 600 }} />
                 <Tooltip content={<CustomTooltip />} />
                 {visible.map(line => (

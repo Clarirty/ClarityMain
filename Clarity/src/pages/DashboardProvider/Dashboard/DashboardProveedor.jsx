@@ -25,7 +25,7 @@ const formatDate = (value) => (value ? new Date(value).toLocaleDateString("es-CO
 
 /** Fila de curso, compartida por "Requiere tu atención" y "Cursos recientes". */
 const CourseRow = ({ course, detail, onOpen }) => (
-  <div className="provider-row" onClick={onOpen} role="link" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen()}>
+  <div className="provider-row" onClick={onOpen} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}>
     <div className="provider-row__main">
       <span className="provider-row__title">{course.title}</span>
       {detail}

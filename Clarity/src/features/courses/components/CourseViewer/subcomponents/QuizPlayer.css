@@ -155,6 +155,12 @@
   outline: none;
 }
 
+/* Sin outline propio el teclado no veía cuál opción tenía el foco, justo en la evaluación. */
+.quiz-option-card:focus-visible {
+  border-color: var(--border-focus);
+  box-shadow: var(--glow-cyan);
+}
+
 .quiz-option-card:hover {
   border-color: var(--border-accent);
   background: var(--ink-50);
