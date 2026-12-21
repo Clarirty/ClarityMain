@@ -49,6 +49,16 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
     return { ...named, ...(await recipientsOf(actor, course)) };
   }
 
+  /**
+   * Un curso listo para volver a guardarlo entero (cambiar solo su estado o su contenido): con los destinatarios actuales.
+   * Sin ellos, guardar un curso no listado los reemplazaba por listas vacías: archivarlo borraba a quienes lo recibían y
+   * publicarlo fallaba con RECIPIENTS_REQUIRED.
+   */
+  async function readForResave(actor, id) {
+    const course = await readCourse(actor, id, { manage: true });
+    return { ...course, ...(await recipientsOf(actor, course)) };
+  }
+
   /** Con quién comparte su admin un curso no listado (solo lo ve quien puede editarlo). */
   async function recipientsOf(actor, course) {
     if (!course.unlisted || !course.owner_company_id || !canManageCourse(actor, course)) return {};
@@ -344,5 +354,5 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
     return { id: data };
   }
 
-  return { list, context, searchCompanies, lookupCompanies, save, remove, deletionImpact, setLimit, setDuePolicy, readCourse, viewCourse, getAccess, setAccess, listContentNeeds, taxonomy, isProviderCourse, requestQuota };
+  return { list, context, searchCompanies, lookupCompanies, save, remove, deletionImpact, setLimit, setDuePolicy, readCourse, readForResave, viewCourse, getAccess, setAccess, listContentNeeds, taxonomy, isProviderCourse, requestQuota };
 }
