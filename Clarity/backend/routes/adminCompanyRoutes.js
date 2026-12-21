@@ -290,7 +290,7 @@ router.post('/:id/positions/upload', upload.single('file'), async (req, res) => 
 // DELETE /api/admin/companies/:id/positions/:positionId
 router.delete('/:id/positions/:positionId', requireClarityAdmin, async (req, res) => {
   const result = await deleteCompanyPosition(req.params.positionId, req.params.id);
-  if (!result.ok) return sendError(res, 500, result.error);
+  if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 

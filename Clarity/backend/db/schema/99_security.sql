@@ -12,6 +12,17 @@ begin
 end;
 $$;
 
+-- Las vistas también (ADV-12): antes solo se cerraban las tablas y `course_catalog` conservaba los permisos por defecto.
+do $$
+declare
+  v record;
+begin
+  for v in select viewname from pg_views where schemaname = 'public' loop
+    execute format('revoke all on public.%I from public, anon, authenticated', v.viewname);
+  end loop;
+end;
+$$;
+
 revoke all on all sequences in schema public from public, anon, authenticated;
 revoke all on all functions in schema public from public, anon, authenticated;
 
