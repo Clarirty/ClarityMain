@@ -90,11 +90,11 @@ router.put('/:id/access', handle(req => courses.setAccess(req.courseActor, req.p
 router.post('/', handle(async (req, res) => res.status(201).json(await courses.save(req.courseActor, req.body))));
 router.put('/:id', handle(async (req, res) => res.json(await courses.save(req.courseActor, req.body, req.params.id))));
 router.patch('/:id/status', handle(async (req, res) => {
-  const previous = await courses.readCourse(req.courseActor, req.params.id, { manage: true });
+  const previous = await courses.readForResave(req.courseActor, req.params.id);
   res.json(await courses.save(req.courseActor, { ...previous, status: req.body.status }, previous.id));
 }));
 router.patch('/:id/content', handle(async (req, res) => {
-  const previous = await courses.readCourse(req.courseActor, req.params.id, { manage: true });
+  const previous = await courses.readForResave(req.courseActor, req.params.id);
   res.json(await courses.save(req.courseActor, { ...previous, content_blocks: req.body.content_blocks }, previous.id));
 }));
 router.delete('/:id', handle(async (req, res) => res.json(await courses.remove(req.courseActor, req.params.id))));
