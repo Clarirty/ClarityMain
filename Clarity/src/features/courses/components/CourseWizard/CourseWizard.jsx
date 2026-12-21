@@ -10,6 +10,7 @@ import StepContent from './steps/StepContent/StepContent';
 import { WIZARD_STEPS, WIZARD_DRAFT_KEY } from '../../constants/courseConfig';
 import { sanitizeCourse } from '../../services/courseService';
 import { estimateCourseHours } from '../../utils/estimateCourseDuration';
+import { coverDataUrl } from '../../utils/coverImage';
 import { hasRecipients, isValidDueDays } from '../coursePublication';
 import './CourseWizard.css';
 
@@ -118,10 +119,10 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
       event.target.value = '';
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => { handleFieldChange('thumbnail_url', reader.result); setError(''); };
-    reader.onerror = () => setError('No pudimos leer la imagen. Selecciónala nuevamente.');
-    reader.readAsDataURL(file);
+    // Se reduce antes de guardarla: la portada viaja dentro de cada fila del catálogo.
+    coverDataUrl(file)
+      .then((dataUrl) => { handleFieldChange('thumbnail_url', dataUrl); setError(''); })
+      .catch(() => setError('No pudimos leer la imagen. Selecciónala nuevamente.'));
   }
 
   return (
