@@ -132,7 +132,7 @@ export const updateCourse = async (id, courseData, scope) => {
   const payload = {
     title: courseFields.title,
     description: courseFields.description,
-    ...(courseFields.level !== undefined ? { level: courseFields.level } : {}),
+    ...(courseFields.level !== undefined ? { level: courseFields.level || null } : {}),
     ...(courseFields.status ? { status: courseFields.status } : {}),
     ...(courseFields.version ? { version: courseFields.version } : {}),
     ...(thumbnail_url !== undefined ? { thumbnail_url } : {}),

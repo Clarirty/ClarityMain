@@ -16,7 +16,9 @@ export const courseSchema = z
     level: z.union([z.enum(COURSE_LEVELS), z.literal('')]).nullish(),
     version: z.string().trim().max(20, 'La versión admite hasta 20 caracteres.').nullish(),
     duration_hours: z.coerce.number().finite().min(0, 'La duración no puede ser negativa.').max(9999.99, 'La duración máxima es 9999.99 horas.').nullish(),
-    thumbnail_url: z.string().max(7_000_000, 'La portada es demasiado grande.').nullish(),
+    // La portada es una imagen (data:image/…) o una dirección http(s); nunca `javascript:` ni otros esquemas.
+    thumbnail_url: z.string().max(7_000_000, 'La portada es demasiado grande.')
+      .refine(v => v === '' || /^(https?:\/\/|data:image\/)/i.test(v), 'La portada debe ser una imagen o una dirección http(s).').nullish(),
     competencies: z.array(z.string().trim().min(1).max(120)).max(3).optional(),
     content_blocks: z.array(looseCourseBlock).max(500).optional(),
     // Plazo para completarlo desde que se asigna (lo define quien crea el curso). null = no vence. Script 0037.
