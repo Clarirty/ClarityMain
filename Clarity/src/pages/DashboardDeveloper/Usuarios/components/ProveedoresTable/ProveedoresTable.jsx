@@ -4,6 +4,8 @@ import { ActionMenu, Badge, Card, DataTable, DataToolbar, EmptyState, Pagination
 import { ConfirmActionModal, useToast } from "@/components/feedback";
 import { Input } from "@/components/form";
 import { useInFlight } from "@/hooks/useInFlight";
+import { useAuth } from "@/auth/useAuth";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
 import { usePagedList } from "../../hooks/usePagedList";
 import { COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from "@/features/people/status";
@@ -31,6 +33,8 @@ const PROVIDER_COPY = {
  * reutiliza CreateCompanyDialog con otros textos.
  */
 const ProveedoresTable = ({ providers, onRefresh }) => {
+  const { user: sessionUser } = useAuth();
+  const canRunActions = canRunTeamActions(sessionUser);
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [confirmProvider, setConfirmProvider] = useState(null);
@@ -78,9 +82,11 @@ const ProveedoresTable = ({ providers, onRefresh }) => {
 
   const actionsFor = (provider) => [
     { label: "Reenviar invitación / dar acceso", icon: <Mail size={15} />, onClick: () => resend(provider) },
-    provider.status === "active"
-      ? { label: "Suspender", icon: <Ban size={15} />, danger: true, onClick: () => setConfirmProvider(provider) }
-      : { label: "Reactivar", icon: <RotateCcw size={15} />, onClick: () => setConfirmProvider(provider) },
+    ...(!canRunActions
+      ? []
+      : [provider.status === "active"
+        ? { label: "Suspender", icon: <Ban size={15} />, danger: true, onClick: () => setConfirmProvider(provider) }
+        : { label: "Reactivar", icon: <RotateCcw size={15} />, onClick: () => setConfirmProvider(provider) }]),
   ];
 
   const isSuspending = confirmProvider?.status === "active";

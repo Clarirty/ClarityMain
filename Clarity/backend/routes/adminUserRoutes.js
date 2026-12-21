@@ -1,10 +1,11 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { deleteUserAccount, getUser, listUsers } from '../services/adminUserService.js';
 import { sendError, sendOk } from '../utils/actionResult.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+import { uuidSchema } from '../validations/ids.js';
+const router = safeRouter();
 
 // GET /api/admin/users
 router.get('/', async (req, res) => {
@@ -18,6 +19,8 @@ router.get('/', async (req, res) => {
 
 // GET /api/admin/users/:id
 router.get('/:id', async (req, res) => {
+  // Aquí el id es el de la base (uuid). En el DELETE es el de WorkOS, por eso no se valida con router.param.
+  if (!uuidSchema.safeParse(req.params.id).success) return sendError(res, 404, 'No encontramos ese usuario.');
   try {
     const user = await getUser(req.params.id);
     if (!user) return sendError(res, 404, 'No encontramos ese usuario.');

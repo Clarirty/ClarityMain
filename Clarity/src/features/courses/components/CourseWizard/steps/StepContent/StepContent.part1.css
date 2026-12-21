@@ -120,6 +120,13 @@
   padding: var(--space-6) var(--space-10) var(--space-2);
 }
 
+/* Campo transparente sin borde: el foco se dibuja como un anillo alrededor para que se note dónde se escribe. */
+.detail-editor-card__title-input:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 6px;
+  border-radius: var(--radius-sm);
+}
+
 .detail-editor-card__title-input {
   width: 100%;
   border: none;

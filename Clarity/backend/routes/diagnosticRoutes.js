@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { uuidSchema } from '../validations/ids.js';
@@ -11,7 +11,7 @@ import { createSupabaseBankRepository } from '../services/diagnostic/banks/bankR
 import { reconcileDiagnosticLearningNeeds } from '../services/learningAssignmentService.js';
 import { routeHandler } from '../utils/routeHandler.js';
 
-const router = express.Router();
+const router = safeRouter();
 const diagnostic = createDiagnosticExamService(createSupabaseDiagnosticRepository(), {
   assign: (userId, options) => getAssignmentService().assignExam(userId, options),
   audit: createAuditRecorder(createSupabaseBankRepository()),

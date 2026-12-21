@@ -28,3 +28,18 @@ describe("insignias de un curso asignado", () => {
     expect(container.textContent).not.toContain("Refuerzo de tu plan");
   });
 });
+
+describe("nota interna de audiencia (EMP-01)", () => {
+  const publicSinAudiencia = { id: "c1", title: "Excel", status: "published", visibility: "public", competencies: [], content_blocks: [] };
+  const render = async (extra) => act(async () => root.render(<CourseCard course={{ ...publicSinAudiencia, ...extra }} />));
+
+  it("quien aprende no ve «Audiencia pendiente de configurar»", async () => {
+    await render({ can_manage: false });
+    expect(container.textContent).not.toContain("Audiencia pendiente");
+  });
+
+  it("quien gestiona el curso sí la ve", async () => {
+    await render({ can_manage: true });
+    expect(container.textContent).toContain("Audiencia pendiente de configurar");
+  });
+});

@@ -102,6 +102,15 @@ describe("AuthProvider: identidad inicial", () => {
     expect(auth.user).toBeNull();
   });
 
+  it("un fallo puntual al refrescar conserva a la persona que ya estaba dentro (VIS-09)", async () => {
+    meResponses = [() => json({ authenticated: true, user: activeUser }), () => json({ error: "boom" }, 500)];
+    await mountProvider();
+    expect(auth.user).toMatchObject({ id: "u1" });
+    await act(async () => { await auth.refresh(); });
+    expect(auth.user).toMatchObject({ id: "u1" });
+    expect(auth.identityError).toBe(false);
+  });
+
   it("refresh limpia el error cuando el backend vuelve", async () => {
     meResponses = [() => json({ error: "boom" }, 500), () => json({ authenticated: true, user: activeUser })];
     await mountProvider();

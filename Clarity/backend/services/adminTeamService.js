@@ -1,5 +1,6 @@
 import { getClarityOrganizationId, getWorkosClient } from '../config/workos.js';
 import { invitationErrorMessage, issueInvitation, listCompanyMembers, listCompanyInvitations } from './invitationService.js';
+import { invalidateClarityTeamMembership } from './identityService.js';
 import { deactivateMembership, deleteMembership, reactivateMembership } from './membershipService.js';
 
 /**
@@ -103,7 +104,9 @@ async function guardedTeamChange(membershipId, currentUserId, verb, change) {
   if (!membership) return NOT_FOUND;
   if (membership.userId === currentUserId) return { ok: false, error: `No puedes ${verb} tu propio acceso de administrador.` };
   if (await isLastActiveAdmin(membership)) return { ok: false, error: `No puedes ${verb} al último administrador activo. Debe quedar al menos uno.` };
-  return change(membershipId, getClarityOrganizationId());
+  const result = await change(membershipId, getClarityOrganizationId());
+  invalidateClarityTeamMembership(); // el cambio tiene que verse ya, no a los 30 s de la caché
+  return result;
 }
 
 /**
@@ -114,7 +117,9 @@ async function guardedTeamChange(membershipId, currentUserId, verb, change) {
 export const revokeAdminAccess = (membershipId, currentUserId) => guardedTeamChange(membershipId, currentUserId, 'revocar', deactivateMembership);
 
 export async function reactivateAdminAccess(membershipId) {
-  return reactivateMembership(membershipId, getClarityOrganizationId());
+  const result = await reactivateMembership(membershipId, getClarityOrganizationId());
+  invalidateClarityTeamMembership();
+  return result;
 }
 
 /** Elimina por completo el acceso de un admin (a diferencia de revocar, no queda una fila "Suspendido"). Mismas protecciones. */

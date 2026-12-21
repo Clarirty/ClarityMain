@@ -23,7 +23,7 @@
 
 .is-good { color: var(--mr-ok-ink); }
 .is-bad { color: var(--mr-low-ink); }
-.mr-muted { color: #a3afc0; font-size: .78rem; font-weight: 500; }
+.mr-muted { color: var(--text-muted); font-size: .78rem; font-weight: 500; }
 
 /* Encabezado y filtros */
 .mr-header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); }
@@ -67,7 +67,7 @@
 .mr-hero > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); color: var(--mr-muted); font-size: .8rem; font-weight: 600; }
 .mr-hero__value { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
 .mr-hero__value strong { color: var(--mr-ink); font-size: 2.3rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.mr-hero__value strong em { color: #a3afc0; font-size: 1.1rem; font-style: normal; font-weight: 600; letter-spacing: 0; }
+.mr-hero__value strong em { color: var(--text-muted); font-size: 1.1rem; font-style: normal; font-weight: 600; letter-spacing: 0; }
 .mr-hero__caption { color: var(--mr-muted); font-size: .84rem; }
 .mr-hero__hint { margin: 0; color: var(--mr-muted); font-size: .8rem; line-height: 1.45; }
 .mr-hero__moves { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: .82rem; font-weight: 600; }
@@ -155,7 +155,7 @@
 .mr-heat-legend i[class*="mr-heat-legend__"] { width: auto; height: auto; font-size: .7rem; }
 .mr-heat-legend__up { color: var(--mr-ok-ink); }
 .mr-heat-legend__down { color: var(--mr-low-ink); }
-.mr-heat-legend span { color: #a3afc0; }
+.mr-heat-legend span { color: var(--text-muted); }
 
 /* ── 3. Cambios y cargos */
 .mr-pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-4); align-items: start; }
@@ -175,7 +175,7 @@
 .mr-change b { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
 .mr-change--up b { color: var(--mr-ok-ink); }
 .mr-change--down b { color: var(--mr-low-ink); }
-.mr-change__none { margin: 0; padding: var(--space-2) var(--space-3); color: #a3afc0; font-size: .78rem; }
+.mr-change__none { margin: 0; padding: var(--space-2) var(--space-3); color: var(--text-muted); font-size: .78rem; }
 
 .mr-table { width: 100%; border-collapse: collapse; }
 .mr-table th, .mr-table td { padding: var(--space-2) var(--space-2); border-bottom: 1px solid #f1f4f8; text-align: left; vertical-align: middle; }

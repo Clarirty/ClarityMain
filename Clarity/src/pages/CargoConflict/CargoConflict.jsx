@@ -38,6 +38,7 @@ const CargoConflict = () => {
   const [stage, setStage] = useState("info"); // 'info' | 'confirm' | 'sent' | 'edit'
   const { run: lock, busy: isSubmitting } = useInFlight();
   const [positions, setPositions] = useState(null);
+  const [positionsFailed, setPositionsFailed] = useState(false);
   const [selectedCargo, setSelectedCargo] = useState(user?.employeeSelectedCargo ?? "");
 
   // Mientras la persona sigue en esta pantalla (no editando el formulario a
@@ -64,10 +65,12 @@ const CargoConflict = () => {
 
   const loadPositions = () => {
     if (positions !== null) return;
+    setPositionsFailed(false);
+    // Un fallo no es «no hay cargos»: queda el aviso con «Reintentar» y la lista sin cargar.
     apiFetch("/auth/onboarding/positions")
-      .then((res) => (res.ok ? res.json() : []))
+      .then((res) => { if (!res.ok) throw new Error("positions"); return res.json(); })
       .then((list) => setPositions(Array.isArray(list) ? list : []))
-      .catch(() => setPositions([]));
+      .catch(() => setPositionsFailed(true));
   };
 
   const handleSaveCargo = (e) => {
@@ -174,12 +177,18 @@ const CargoConflict = () => {
         <form className="cargo-conflict-edit" onSubmit={handleSaveCargo}>
           <Select
             label="Tu cargo"
-            placeholder={positions === null ? "Cargando cargos..." : "Seleccionar cargo"}
+            placeholder={positionsFailed ? "No se pudieron cargar los cargos" : positions === null ? "Cargando cargos..." : "Seleccionar cargo"}
             value={selectedCargo}
             onChange={setSelectedCargo}
             options={(positions ?? []).map((p) => ({ value: p.name, label: p.name }))}
             fullWidth
           />
+          {positionsFailed && (
+            <p role="alert" className="cargo-conflict-edit__error">
+              No pudimos cargar los cargos de tu empresa.{" "}
+              <Button type="button" variant="ghost" onClick={loadPositions}>Reintentar</Button>
+            </p>
+          )}
           <div className="cargo-conflict-confirm-actions">
             <Button type="button" variant="ghost" onClick={() => setStage("info")} disabled={isSubmitting}>
               Cancelar

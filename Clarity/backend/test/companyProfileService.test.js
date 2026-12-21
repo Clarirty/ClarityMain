@@ -76,6 +76,15 @@ test('el perfil cuenta personas activas, cursos propios y cargos en uso, sin ped
   assert.ok(!db.selects.some(([table, columns]) => table === 'companies' && columns.includes('workos_organization_id')));
 });
 
+test('el equipo informa si la empresa capacita a sus administradores', async () => {
+  const off = await createCompanyProfileService(fakeDb(tables())).team(actor);
+  assert.equal(off.adminsTrain, false);
+  const data = tables();
+  data.companies[0].admins_train = true;
+  const on = await createCompanyProfileService(fakeDb(data)).team(actor);
+  assert.equal(on.adminsTrain, true);
+});
+
 test('el resumen del equipo calcula plazos vencidos, diagnóstico pendiente, puntaje y brechas por persona', async () => {
   const { members } = await createCompanyProfileService(fakeDb(tables())).team(actor);
   const byId = Object.fromEntries(members.map(member => [member.id, member]));
@@ -149,4 +158,21 @@ test('con cientos de personas el resumen del equipo no se corta en 1000 filas ni
   assert.equal(members.length, 250);
   assert.ok(members.every(member => member.courses.total === 5 && member.courses.completed === 5 && member.diagnostic.score === 75));
   assert.ok(db.inSizes.length > 0 && db.inSizes.every(size => size <= 100), `.in() con demasiados ids: ${db.inSizes}`);
+});
+
+test('el contexto de una persona para el administrador no incluye su objetivo personal de aprendizaje', async () => {
+  const examsService = {
+    getTargetContext: async userId => ({
+      worker: { id: userId },
+      jobTitle: 'Analista',
+      personalContext: { goalSummary: 'Quiero cambiar de empresa', projectContext: 'x', desiredOutcome: 'y', updatedAt: past },
+      companyContext: { answers: { a: 1 } },
+    }),
+  };
+  const service = createCompanyProfileService(fakeDb(tables()), { examsService });
+  const context = await service.laboratoryTarget(actor, 'u1');
+  assert.equal(context.personalContext, null);
+  assert.equal(context.jobTitle, 'Analista');
+  assert.deepEqual(context.companyContext.answers, { a: 1 });
+  await assert.rejects(service.laboratoryTarget(actor, 'u9'), { status: 404 });
 });

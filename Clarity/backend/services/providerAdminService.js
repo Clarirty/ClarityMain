@@ -130,7 +130,15 @@ const ROLE_SLUG_BY_MEMBER_ROLE = { owner: 'provider_admin', instructor: 'provide
  * @param {{ provider: { id: string, organizationId: string, name: string }, email: string, name?: string, role: 'owner' | 'instructor', invitedById?: string }} input
  * @returns {Promise<{ ok: boolean, accessGranted?: boolean, error?: string }>}
  */
-export async function addProviderMember({ provider, email, name, role, invitedById }) {
+// Lo que ve quien NO es del equipo de Clarity cuando el correo no se puede invitar: no dice si existe ni en qué organización está.
+export const NEUTRAL_INVITE_FAILURE = 'No pudimos invitar a ese correo. Si crees que es un error, escribe al equipo de Clarity.';
+
+/**
+ * `external: true` cuando quien invita es el jefe de una corporación (no el equipo de Clarity). Esa persona solo puede
+ * invitar por correo a quien no tiene cuenta: darle acceso directo a alguien que ya es de otra organización, o contarle
+ * en qué organización está un correo, cruzaría el límite entre empresas.
+ */
+export async function addProviderMember({ provider, email, name, role, invitedById, external = false }) {
   let path;
   try {
     path = await resolveProviderMemberPath({ email, organizationId: provider.organizationId, providerId: provider.id });
@@ -139,6 +147,9 @@ export async function addProviderMember({ provider, email, name, role, invitedBy
     return { ok: false, error: 'No pudimos verificar el correo. Inténtalo nuevamente.' };
   }
 
+  if (external && (path.mode === 'grant' || (path.mode === 'blocked' && path.kind !== 'same_org'))) {
+    return { ok: false, error: NEUTRAL_INVITE_FAILURE };
+  }
   if (path.mode === 'blocked') return { ok: false, error: path.message };
 
   if (path.mode === 'grant') {
@@ -184,8 +195,10 @@ export async function inviteProviderMember({ organizationId, providerName, email
 
 export async function setProviderStatus(providerId, status) {
   const { data, error } = await providers().update({ status }).eq('id', providerId).select('workos_organization_id').maybeSingle();
-  if (error || !data) {
-    if (error) console.error('No se pudo actualizar el estado del proveedor:', error);
+  // Sin error y sin fila: el proveedor no existe (404), no es un fallo de la base.
+  if (!error && !data) return { ok: false, status: 404, error: 'No encontramos ese proveedor.' };
+  if (error) {
+    console.error('No se pudo actualizar el estado del proveedor:', error);
     return { ok: false, error: 'No pudimos actualizar el estado del proveedor.' };
   }
   invalidateProviderCache(data.workos_organization_id);

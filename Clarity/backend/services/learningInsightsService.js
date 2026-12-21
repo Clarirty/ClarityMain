@@ -9,7 +9,6 @@ import { CHALLENGES } from './challenges/challengeCatalog.js';
 import { CARGO_COLUMN } from './people/userPosition.js';
 
 const mandatoryOrigins = new Set(['diagnostic', 'company']);
-const safeArray = value => Array.isArray(value) ? value : [];
 
 function readableOrigin(origin) {
   return ({ diagnostic: 'Diagnóstico', company: 'Empresa', assistant: 'Asistente', self: 'Iniciativa propia' })[origin] || 'Asignación';
@@ -17,6 +16,15 @@ function readableOrigin(origin) {
 
 export function createLearningInsightsService(db = supabase) {
   const { examSkillResults, completedExams, pendingExam } = createExamInsights(db);
+
+  /** Personas activas de la empresa que se capacitan: los Usuarios y, solo si la empresa lo decide (`admins_train`), los Admin. */
+  async function trainees(actor, columns = 'id, full_name, email') {
+    const { data: company, error } = await db.from('companies').select('admins_train').eq('id', actor.company_id).maybeSingle();
+    if (error) throw error;
+    const roles = company?.admins_train ? ['Usuario', 'Admin'] : ['Usuario'];
+    const users = await fetchAllPages(() => db.from('users').select(`${columns}, role`).eq('company_id', actor.company_id).eq('status', 'active').order('id'));
+    return users.filter(user => roles.includes(user.role));
+  }
 
   async function employee(actor) {
     const [enrollmentResult, exams, exam] = await Promise.all([
@@ -106,25 +114,21 @@ export function createLearningInsightsService(db = supabase) {
 
   async function company(actor) {
     if (actor.role !== 'Admin' || !actor.company_id) throw statusError(403, 'COMPANY_DASHBOARD_FORBIDDEN', 'No tienes acceso al panel de tu empresa.');
-    const [usersResult, enrollmentsResult, needsResult] = await Promise.all([
-      db.from('users').select('id,full_name,role,status').eq('company_id', actor.company_id),
-      db.from('learning_enrollments').select('id,user_id,course_id,origin,status,created_at,due_at,courses(id,title)').eq('company_id', actor.company_id).order('created_at', { ascending: false }),
-      db.from('learning_content_needs').select('id').eq('company_id', actor.company_id).eq('status', 'open'),
+    // Todo se lee completo y por páginas (la API corta cada respuesta en 1000 filas sin avisar) y solo de quienes
+    // se capacitan: el Admin cuenta únicamente si la empresa lo capacita; los inactivos nunca cuentan.
+    const [users, allEnrollments, needsResult] = await Promise.all([
+      trainees(actor),
+      fetchAllPages(() => db.from('learning_enrollments').select('id,user_id,course_id,origin,status,created_at,due_at,courses(id,title)').eq('company_id', actor.company_id).order('created_at', { ascending: false }).order('id')),
+      db.from('learning_content_needs').select('id', { count: 'exact', head: true }).eq('company_id', actor.company_id).eq('status', 'open'),
     ]);
-    for (const result of [usersResult, enrollmentsResult, needsResult]) if (result.error) throw result.error;
-    // El administrador también aprende dentro de su propia organización. Por
-    // eso el panel corporativo no lo excluye de las métricas ni del historial.
-    const users = (usersResult.data || []).filter(user => user.status === 'active');
+    if (needsResult.error) throw needsResult.error;
     const userNames = new Map(users.map(user => [user.id, user.full_name || 'Colaborador']));
-    const { data: exams, error: examsError } = users.length
-      ? await db.from('diagnostic_exams').select('id,user_id,status,completed_at').in('user_id', users.map(user => user.id))
-      : { data: [], error: null };
-    if (examsError) throw examsError;
-    const enrollments = enrollmentsResult.data || [];
+    const enrollments = allEnrollments.filter(item => userNames.has(item.user_id));
+    const exams = (await Promise.all(chunk(users.map(user => user.id)).map(ids => fetchAllPages(() => db.from('diagnostic_exams').select('id,user_id,status,completed_at').in('user_id', ids).order('id'))))).flat();
     const now = Date.now();
     const active = enrollments.filter(item => item.status === 'in_progress');
     const overdue = active.filter(item => mandatoryOrigins.has(item.origin) && item.due_at && Date.parse(item.due_at) < now);
-    const pendingExams = (exams || []).filter(exam => exam.status === 'approved' && !exam.completed_at).length;
+    const pendingExams = exams.filter(exam => exam.status === 'approved' && !exam.completed_at).length;
     const byCourse = new Map();
     for (const enrollment of enrollments) {
       const id = enrollment.course_id;
@@ -133,7 +137,7 @@ export function createLearningInsightsService(db = supabase) {
     }
     const cohorts = [...byCourse.values()].map(item => ({ ...item, progress: item.students ? Math.round((item.completed / item.students) * 100) : 0 })).sort((a, b) => b.students - a.students).slice(0, 6);
     return {
-      stats: { employees: users.length, activeCourses: active.length, pendingExams, alerts: overdue.length, contentNeeds: (needsResult.data || []).length },
+      stats: { employees: users.length, activeCourses: active.length, pendingExams, alerts: overdue.length, contentNeeds: needsResult.count || 0 },
       activity: enrollments.slice(0, 6).map(item => ({ id: item.id, user: userNames.get(item.user_id) || 'Colaborador', action: item.status === 'completed' ? 'tiene como completado' : 'tiene asignado', target: item.courses?.title || 'un curso', time: item.created_at, status: item.status === 'completed' ? 'success' : 'primary' })),
       cohorts,
       alert: overdue.length ? { count: overdue.length, message: `${overdue.length} asignación(es) obligatoria(s) ya vencieron.` } : null,
@@ -150,10 +154,9 @@ export function createLearningInsightsService(db = supabase) {
    */
   async function companyReport(actor, filters = {}) {
     if (actor.role !== 'Admin' || !actor.company_id) throw statusError(403, 'COMPANY_DASHBOARD_FORBIDDEN', 'No tienes acceso al panel de tu empresa.');
-    const { data: users, error: usersError } = await db.from('users').select(`id, full_name, email, ${CARGO_COLUMN}`).eq('company_id', actor.company_id).eq('status', 'active');
-    if (usersError) throw usersError;
+    const users = await trainees(actor, `id, full_name, email, ${CARGO_COLUMN}`);
     const memberIds = filters.group ? await groupMemberIds(actor, filters.group) : undefined;
-    const userIds = (users || []).map(user => user.id);
+    const userIds = users.map(user => user.id);
 
     const exams = (await Promise.all(chunk(userIds).map(ids => fetchAllPages(() => db.from('diagnostic_exams').select('id, user_id, job_title, version, status, completed_at, correct_count, total_count').in('user_id', ids).order('id'))))).flat();
     const completed = exams.filter(exam => exam.completed_at);
@@ -196,7 +199,7 @@ export function createLearningInsightsService(db = supabase) {
     const examsByUser = groupByUser(exams);
     const enrollmentsByUser = groupByUser(enrollments);
     const now = Date.now();
-    const people = (users || []).map(user => {
+    const people = users.map(user => {
       const own = examsByUser.get(user.id) || [];
       const latest = [...own].sort((a, b) => b.version - a.version)[0];
       const sameCargo = exam => !exam.job_title || !user.cargo || exam.job_title.trim().toLocaleLowerCase('es') === user.cargo.trim().toLocaleLowerCase('es');

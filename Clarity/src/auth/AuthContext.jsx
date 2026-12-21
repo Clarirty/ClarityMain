@@ -84,9 +84,15 @@ export function AuthProvider({ children }) {
    */
   const refresh = useCallback(async () => {
     const { user: identity, failed } = await loadIdentity();
+    // Un fallo de red o un 5xx puntual NO es «no hay sesión»: se conserva a la persona que ya estaba dentro
+    // (el sondeo de /cargo-conflict la mandaba a /error por un solo fallo). Un 401 sí llega como `failed: false`.
+    if (failed) {
+      setIsLoading(false);
+      return null;
+    }
     if (identity) setHadSession(true);
     setUser(identity);
-    setIdentityError(failed);
+    setIdentityError(false);
     setIsLoading(false);
     return identity;
   }, []);

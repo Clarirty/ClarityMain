@@ -9,6 +9,7 @@ import {
   updateCourse,
   updateCourseContent,
 } from './courseService.js';
+import { hasIncompleteBlocks } from './coursePolicy.js';
 import { uploadCourseImage } from './courses/courseImages.js';
 import { COURSE_LIST_COLUMNS } from './courses/courseColumns.js';
 
@@ -101,6 +102,10 @@ export async function submitProviderCourseForReview(scope, courseId, actor) {
   if (!Array.isArray(course.content_blocks) || course.content_blocks.length === 0) {
     throw new ProviderCourseError(400, 'Agrega contenido al curso antes de enviarlo a revisión.');
   }
+  // Un borrador puede tener bloques a medias; lo que llega a revisión, no (una lectura vacía o un quiz sin preguntas).
+  if (hasIncompleteBlocks(course.content_blocks)) {
+    throw new ProviderCourseError(400, 'Completa las lecturas, videos y preguntas antes de enviarlo a revisión. Puedes guardar el borrador mientras los preparas.');
+  }
   // Como todo curso publicado, necesita plazo para completarlo (lo usan las empresas al asignarlo).
   if (!course.due_days) {
     throw new ProviderCourseError(400, 'Define el plazo para completar el curso (de 1 a 365 días) antes de enviarlo a revisión.');
@@ -171,7 +176,7 @@ export async function createProviderCourseVersion(scope, courseId, actor) {
 
   const { data: source, error } = await supabase
     .from('course_catalog')
-    .select('title, description, level, version, content_blocks, competencies, thumbnail_url, duration_hours, status, review_status')
+    .select('title, description, level, version, content_blocks, competencies, thumbnail_url, duration_hours, due_days, status, review_status')
     .eq('id', courseId)
     .maybeSingle();
   if (error || !source) throw NOT_FOUND();
@@ -190,10 +195,17 @@ export async function createProviderCourseVersion(scope, courseId, actor) {
     throw new ProviderCourseError(409, 'Ya hay una versión nueva de este curso en preparación o en revisión.');
   }
 
-  const created = await createCourse(
-    { ...source, version: nextVersion(source.version), status: 'draft' },
-    { provider_id: scope.providerId, created_by: scope.lmsUserId, review_status: 'draft', parent_course_id: courseId }
-  );
+  let created;
+  try {
+    created = await createCourse(
+      { ...source, version: nextVersion(source.version), status: 'draft' },
+      { provider_id: scope.providerId, created_by: scope.lmsUserId, review_status: 'draft', parent_course_id: courseId }
+    );
+  } catch (error) {
+    // Dos peticiones a la vez pasan la revisión de arriba; el índice único (script 0001) deja pasar solo una.
+    if (error?.code === '23505') throw new ProviderCourseError(409, 'Ya hay una versión nueva de este curso en preparación o en revisión.');
+    throw error;
+  }
 
   await logReviewEvent(created.id, 'version_created', actor, `Basada en la versión ${source.version ?? '1.0'}`);
   return created;

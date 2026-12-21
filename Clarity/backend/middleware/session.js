@@ -110,21 +110,43 @@ export async function resolveSession(req, res) {
   }
 
   try {
-    const env = getAuthEnv();
-    const refreshed = await getWorkosClient().userManagement.authenticateWithRefreshToken({
-      clientId: env.WORKOS_CLIENT_ID,
-      refreshToken: session.refreshToken,
-      organizationId: session.organizationId ?? undefined,
-    });
+    const refreshed = await refreshOnce(session);
     await saveWorkosSession(req, res, refreshed);
     const { payload } = await jwtVerify(refreshed.accessToken, getJwks());
     const updated = await getSession(req, res);
     return buildAuth(updated, payload);
   } catch (error) {
     console.error('[auth] No se pudo renovar la sesión:', error.message);
-    session.destroy();
+    // Solo un rechazo definitivo de WorkOS cierra la sesión. Un fallo de red o un 5xx es pasajero:
+    // se responde «sin sesión» a esta petición, pero la cookie se conserva para el siguiente intento.
+    if (isDefinitiveRefreshFailure(error)) session.destroy();
     return null;
   }
+}
+
+// Un panel lanza varias peticiones a la vez; WorkOS rota el refresh token (de un solo uso), así que
+// si cada una lo renovara por su cuenta, las que pierden la carrera cerrarían la sesión. Se comparte
+// una sola renovación por token mientras está en vuelo.
+const refreshesInFlight = new Map();
+
+export function refreshOnce(session, client = getWorkosClient()) {
+  const key = session.refreshToken;
+  if (!refreshesInFlight.has(key)) {
+    const env = getAuthEnv();
+    const promise = client.userManagement.authenticateWithRefreshToken({
+      clientId: env.WORKOS_CLIENT_ID,
+      refreshToken: key,
+      organizationId: session.organizationId ?? undefined,
+    }).finally(() => refreshesInFlight.delete(key));
+    refreshesInFlight.set(key, promise);
+  }
+  return refreshesInFlight.get(key);
+}
+
+export function isDefinitiveRefreshFailure(error) {
+  const status = Number(error?.status ?? error?.statusCode);
+  if (Number.isFinite(status) && status >= 400 && status < 500 && status !== 408 && status !== 429) return true;
+  return ['invalid_grant', 'invalid_refresh_token', 'refresh_token_expired'].includes(error?.code ?? error?.error);
 }
 
 function buildAuth(session, payload) {

@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import multer from 'multer';
 
 import {
@@ -36,13 +36,20 @@ import { inviteUserSchema } from '../validations/invitation.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { cleanPositionName } from '../utils/positionKey.js';
 
-const router = express.Router();
+import { uuidParams } from '../utils/uuidParam.js';
+import { denyUnlessClarityAdmin } from '../utils/routeGuards.js';
+const router = safeRouter();
+// OJO: aquí `:id` es el id de organización de WorkOS (org_…), no un uuid; solo se validan los de la base.
+uuidParams(router, ['invitationId', 'positionId'], 'No encontramos lo que buscas en esta empresa.');
 
 // Todo lo que cuelga de `/:id` opera sobre una empresa cliente. Sin esta
 // guarda, el id de la Organization interna o de un proveedor pasaba tal cual
 // a los servicios y permitía borrar o alterar a quien no es una empresa.
 router.param('id', async (req, res, next, id) => {
   try {
+    // Esta guarda corre antes que la de cada ruta: sin esto, un `member` recibía 404 ("no existe") en una acción
+    // solo-admin sobre una empresa inexistente, y 403 sobre una real, y así sabía cuáles existen.
+    if (denyUnlessClarityAdmin(req, res)) return undefined;
     if (!(await isClientOrganization(id))) return sendError(res, 404, 'No encontramos esa empresa.');
     next();
   } catch (error) {
@@ -140,7 +147,7 @@ router.get('/:id/course-capacity', async (req, res) => {
 });
 
 // PATCH /api/admin/companies/:id/status  { status: "active" | "inactive" }
-router.patch('/:id/status', async (req, res) => {
+router.patch('/:id/status', requireClarityAdmin, async (req, res) => {
   const { status } = req.body;
   if (status !== 'active' && status !== 'inactive') {
     return sendError(res, 400, 'Estado inválido.');
@@ -151,7 +158,7 @@ router.patch('/:id/status', async (req, res) => {
 });
 
 // PATCH /api/admin/companies/:id/admins-train  { enabled: boolean }
-router.patch('/:id/admins-train', async (req, res) => {
+router.patch('/:id/admins-train', requireClarityAdmin, async (req, res) => {
   if (typeof req.body.enabled !== 'boolean') return sendError(res, 400, 'Valor inválido.');
   const result = await setAdminsTrain(req.params.id, req.body.enabled);
   if (!result.ok) return sendError(res, 500, result.error);
@@ -213,14 +220,14 @@ router.delete('/:id/invitations/:invitationId', requireClarityAdmin, async (req,
 });
 
 // PATCH /api/admin/companies/:id/members/:membershipId/deactivate
-router.patch('/:id/members/:membershipId/deactivate', async (req, res) => {
+router.patch('/:id/members/:membershipId/deactivate', requireClarityAdmin, async (req, res) => {
   const result = await deactivateMembership(req.params.membershipId, req.params.id);
   if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 
 // PATCH /api/admin/companies/:id/members/:membershipId/reactivate
-router.patch('/:id/members/:membershipId/reactivate', async (req, res) => {
+router.patch('/:id/members/:membershipId/reactivate', requireClarityAdmin, async (req, res) => {
   const result = await reactivateMembership(req.params.membershipId, req.params.id);
   if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
@@ -241,7 +248,7 @@ router.patch('/:id/members/:email/cargo', async (req, res) => {
   if (!cargo) return sendError(res, 400, 'El cargo es requerido.');
   if (cargo.length > MAX_POSITION_NAME_LENGTH) return sendError(res, 400, `El cargo admite hasta ${MAX_POSITION_NAME_LENGTH} caracteres.`);
 
-  const result = await updateEmployeeCargo(req.params.id, decodeURIComponent(req.params.email), cargo);
+  const result = await updateEmployeeCargo(req.params.id, req.params.email, cargo);
   if (!result.ok) return sendError(res, 500, result.error);
   sendOk(res, result.data);
 });
@@ -290,7 +297,7 @@ router.post('/:id/positions/upload', upload.single('file'), async (req, res) => 
 // DELETE /api/admin/companies/:id/positions/:positionId
 router.delete('/:id/positions/:positionId', requireClarityAdmin, async (req, res) => {
   const result = await deleteCompanyPosition(req.params.positionId, req.params.id);
-  if (!result.ok) return sendError(res, 500, result.error);
+  if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 

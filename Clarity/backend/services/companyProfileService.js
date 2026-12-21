@@ -27,14 +27,14 @@ const groupBy = (rows, key) => {
 };
 
 /**
- * @param {{ onCargoChanged?: (userId: string) => void }} [deps]
+ * @param {{ onCargoChanged?: (userId: string) => void, examsService?: object }} [deps]
  *   onCargoChanged: al cambiar el cargo se le entrega el examen del cargo nuevo (o se reemplaza el que no ha respondido).
  */
 export function createCompanyProfileService(db = supabase, {
   onCargoChanged = (userId) => assignInBackground('team_cargo_updated', (assignment) => assignment.handleCargoChange(userId)),
+  examsService = createLaboratoryExamService(createSupabaseDiagnosticRepository(db), { loadCompanyBrief, getCompanyContext }),
 } = {}) {
   const examRepo = createSupabaseDiagnosticRepository(db);
-  const examsService = createLaboratoryExamService(examRepo, { loadCompanyBrief, getCompanyContext });
   async function companyUser(actor, userId) {
     const { data, error } = await db.from('users').select('id').eq('id', userId).eq('company_id', actor.company_id).maybeSingle();
     if (error) throw fail(500, 'No pudimos verificar a esta persona.');
@@ -84,9 +84,10 @@ export function createCompanyProfileService(db = supabase, {
     const readAll = async (message, makeQuery) => {
       try { return await fetchAllPages(makeQuery); } catch { throw fail(500, message); }
     };
-    const [users, enrollments] = await Promise.all([
+    const [users, enrollments, { data: company }] = await Promise.all([
       readAll('No pudimos cargar los datos del equipo.', () => db.from('users').select(`id,full_name,email,role,status,${CARGO_COLUMN}`).eq('company_id', companyId).order('full_name').order('id')),
       readAll('No pudimos cargar los datos del equipo.', () => db.from('learning_enrollments').select('user_id,origin,status,due_at,courses(title)').eq('company_id', companyId).order('id')),
+      db.from('companies').select('admins_train').eq('id', companyId).maybeSingle(),
     ]);
 
     const userIds = users.map(user => user.id);
@@ -130,7 +131,7 @@ export function createCompanyProfileService(db = supabase, {
         needsAttention: overdue > 0 || pendingDiagnostic || gaps.length > 0,
       };
     });
-    return { members };
+    return { members, adminsTrain: Boolean(company?.admins_train) };
   }
 
   // Laboratorio de la empresa: el administrador consulta las tarjetas y resultados ya creados para su
@@ -183,7 +184,9 @@ export function createCompanyProfileService(db = supabase, {
 
   async function laboratoryTarget(actor, userId) {
     await companyUser(actor, userId);
-    return examsService.getTargetContext(userId);
+    // El objetivo que la persona escribió para aprender es suyo: el examen lo usa para generarse, pero el administrador
+    // de la empresa ve el avance y los resultados, no lo que anotó como meta personal.
+    return { ...(await examsService.getTargetContext(userId)), personalContext: null };
   }
   async function laboratoryVersion(actor, examId) {
     await companyExam(actor, examId);

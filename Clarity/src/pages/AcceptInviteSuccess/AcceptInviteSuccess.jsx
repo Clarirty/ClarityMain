@@ -2,6 +2,7 @@ import React from "react";
 import { useSearchParams } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
 import { Card, Button } from "@/components/ui";
+import { useAuth } from "@/auth/useAuth";
 import "../AcceptInvite/AcceptInvite.css";
 
 /**
@@ -15,6 +16,7 @@ import "../AcceptInvite/AcceptInvite.css";
 const AcceptInviteSuccess = () => {
   const [searchParams] = useSearchParams();
   const company = searchParams.get("company");
+  const { user, logout } = useAuth();
 
   return (
     <div className="accept-invite-page theme-light">
@@ -29,9 +31,19 @@ const AcceptInviteSuccess = () => {
           <p className="accept-invite-subtitle">
             Ya tienes acceso{company ? ` a ${company}` : ""}. Inicia sesión con la misma cuenta de Google para entrar.
           </p>
-          <Button as="a" href="/login" variant="secondary" fullWidth size="lg">
-            Iniciar sesión
-          </Button>
+          {user ? (
+            <>
+              {/* Si /login viera la sesión anterior, mandaría a la persona de vuelta a su panel sin dejarle entrar con la cuenta invitada. */}
+              <p className="accept-invite-subtitle">Este navegador ya tiene una sesión abierta como {user.email}.</p>
+              <Button variant="secondary" fullWidth size="lg" onClick={logout}>
+                Cerrar esa sesión e iniciar con la cuenta invitada
+              </Button>
+            </>
+          ) : (
+            <Button as="a" href="/login" variant="secondary" fullWidth size="lg">
+              Iniciar sesión
+            </Button>
+          )}
         </Card>
       </div>
     </div>

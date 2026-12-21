@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { SectionHeader } from "@/components/layout";
-import { Tabs } from "@/components/ui";
-import { Spinner, useToast } from "@/components/feedback";
+import { Button, Tabs } from "@/components/ui";
+import { Alert, Spinner, useToast } from "@/components/feedback";
 import EmpresasTable from "./components/EmpresasTable/EmpresasTable";
 import UsuariosTable from "./components/UsuariosTable/UsuariosTable";
 import AdministradoresPanel from "./components/AdministradoresPanel/AdministradoresPanel";
@@ -38,46 +38,49 @@ const UsuariosManagement = () => {
   const [admins, setAdmins] = useState(null);
   const [adminInvitations, setAdminInvitations] = useState(null);
   const [providers, setProviders] = useState(null);
+  // Un fallo de carga NO es «no hay datos»: se guarda el motivo y se muestra con «Reintentar»; la lista queda sin cargar.
+  const [loadErrors, setLoadErrors] = useState({});
+  const setLoadError = useCallback((key, message) => setLoadErrors((current) => ({ ...current, [key]: message })), []);
 
   const loadCompanies = useCallback(() => {
     listCompanies()
-      .then(setCompanies)
+      .then((data) => { setCompanies(data); setLoadError("empresas", null); })
       .catch((err) => {
         toast.error(err.message || "No pudimos cargar las empresas.");
-        setCompanies([]);
+        setLoadError("empresas", err.message || "No pudimos cargar las empresas.");
       });
-  }, [toast]);
+  }, [toast, setLoadError]);
 
   const loadUsers = useCallback(() => {
     listUsers()
-      .then(setUsers)
+      .then((data) => { setUsers(data); setLoadError("usuarios", null); })
       .catch((err) => {
         toast.error(err.message || "No pudimos cargar los usuarios.");
-        setUsers([]);
+        setLoadError("usuarios", err.message || "No pudimos cargar los usuarios.");
       });
-  }, [toast]);
+  }, [toast, setLoadError]);
 
   const loadAdmins = useCallback(() => {
     Promise.all([listAdmins(), listAdminInvitations()])
       .then(([a, i]) => {
         setAdmins(a);
         setAdminInvitations(i);
+        setLoadError("administradores", null);
       })
       .catch((err) => {
         toast.error(err.message || "No pudimos cargar el equipo administrador.");
-        setAdmins([]);
-        setAdminInvitations([]);
+        setLoadError("administradores", err.message || "No pudimos cargar el equipo administrador.");
       });
-  }, [toast]);
+  }, [toast, setLoadError]);
 
   const loadProviders = useCallback(() => {
     listProviders()
-      .then(setProviders)
+      .then((data) => { setProviders(data); setLoadError("proveedores", null); })
       .catch((err) => {
         toast.error(err.message || "No pudimos cargar los proveedores.");
-        setProviders([]);
+        setLoadError("proveedores", err.message || "No pudimos cargar los proveedores.");
       });
-  }, [toast]);
+  }, [toast, setLoadError]);
 
   // Las listas se cargan una sola vez al entrar al módulo — cambiar de
   // pestaña no repite la llamada. `listCompanies()`/`listUsers()` comparten
@@ -91,11 +94,17 @@ const UsuariosManagement = () => {
   }, [loadCompanies, loadUsers, loadAdmins, loadProviders]);
 
   const companyOptions = (companies ?? []).map(({ id, name }) => ({ id, name }));
-  const isLoadingActiveTab =
+  const isMissingActiveTab =
     (activeTab === "empresas" && companies === null) ||
     (activeTab === "usuarios" && (users === null || companies === null)) ||
     (activeTab === "administradores" && (admins === null || adminInvitations === null)) ||
     (activeTab === "proveedores" && providers === null);
+  const activeTabError = loadErrors[activeTab] || (activeTab === "usuarios" ? loadErrors.empresas : null);
+  const isLoadingActiveTab = isMissingActiveTab && !activeTabError;
+  const retryActiveTab = () => {
+    setLoadErrors((current) => ({ ...current, [activeTab]: null, ...(activeTab === "usuarios" ? { empresas: null } : {}) }));
+    ({ empresas: [loadCompanies], usuarios: [loadUsers, loadCompanies], administradores: [loadAdmins], proveedores: [loadProviders] })[activeTab].forEach((load) => load());
+  };
 
   return (
     <div className="usuarios-management fade-in">
@@ -112,6 +121,11 @@ const UsuariosManagement = () => {
           <div className="usuarios-management__loading">
             <Spinner size="lg" />
           </div>
+        ) : isMissingActiveTab ? (
+          <Alert variant="danger" title="No pudimos cargar esta lista">
+            {activeTabError}
+            <Button variant="outline" onClick={retryActiveTab}>Reintentar</Button>
+          </Alert>
         ) : (
           <>
             {activeTab === "empresas" && <EmpresasTable companies={companies} onRefresh={loadCompanies} />}

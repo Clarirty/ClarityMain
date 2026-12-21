@@ -209,6 +209,16 @@ describe('H-15 aceptar una invitación es atómico', () => {
     expect(sideEffects.linkLmsUser).not.toHaveBeenCalled();
   });
 
+  it('si no se puede crear la fila del LMS, la invitación vuelve a quedar pendiente para reintentar', async () => {
+    state.tables.user_invitations = invitationsTable(pendingInvitation());
+    sideEffects.linkLmsUser.mockRejectedValueOnce(new Error('Supabase caído'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await accept();
+    expect(new URL(res.headers.location).searchParams.get('error')).toBe('membership_failed');
+    const writes = queriesOn('user_invitations', 'update').map((query) => query.ops.find(([name]) => name === 'update')[1][0]);
+    expect(writes.map((write) => write.status)).toEqual(['accepted', 'pending']);
+  });
+
   it('un correo distinto al invitado no consume la invitación', async () => {
     state.tables.user_invitations = invitationsTable(pendingInvitation());
     state.authResponse = { user: { id: 'u_other', email: 'otra@client.test' } };
@@ -226,6 +236,22 @@ describe('H-16 cierre de sesión', () => {
     const res = await request(app).post('/api/auth/logout');
     expect(res.status).toBe(200);
     expect(workosSpies.revokeSession).toHaveBeenCalledWith({ sessionId: 'sess_1' });
+  });
+
+  it('una cuenta suspendida o de empresa inactiva también puede cerrar sesión', async () => {
+    authAs.employee();
+    state.identity = { ...state.identity, accountStatus: 'suspended' };
+    state.auth = { ...state.auth, sessionId: 'sess_2' };
+    expect((await request(app).get('/api/tickets')).status).toBe(403);
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(200);
+    expect(workosSpies.revokeSession).toHaveBeenCalledWith({ sessionId: 'sess_2' });
+  });
+
+  it('sin sesión el cierre no falla: solo deja la cookie limpia', async () => {
+    state.auth = null;
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(200);
   });
 
   it('si WorkOS falla al revocar, igual cierra la sesión local', async () => {

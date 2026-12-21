@@ -70,11 +70,11 @@ export function useCourseActions({
         const removed = Number(result?.removedEnrollments) || 0;
         toast.success(removed ? `Curso eliminado junto con el avance de ${removed} ${removed === 1 ? "persona" : "personas"}.` : "Curso eliminado del catálogo.");
         setDeleteOpen(false);
+        setCourseToDelete(null);
         await loadCourses();
       } catch (err) {
+        // El diálogo sigue abierto para reintentar: no se suelta el curso, o quedaría en blanco.
         toast.error(err.message || "No se pudo eliminar el curso. Intenta de nuevo.");
-      } finally {
-        setCourseToDelete(null);
       }
     }, "delete");
   };

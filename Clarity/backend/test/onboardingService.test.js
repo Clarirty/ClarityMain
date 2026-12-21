@@ -146,3 +146,38 @@ test('al confirmar el cargo se dispara la entrega del examen con el id de la per
   } finally { console.error = silent; }
   assert.equal(delivered.length, 2);
 });
+
+test('el nombre y el apellido tienen tope: no llega un 500 de la base ni un valor sin acotar a WorkOS', async () => {
+  const workos = fakeWorkos();
+  await assert.rejects(saveOnboardingName({ id: 'u1' }, { kind: 'workos', userId: 'w1' }, { firstName: 'a'.repeat(101) }, { db: fakeUsersDb(), workos: workos.get }), { status: 400 });
+  await assert.rejects(saveOnboardingName({ id: 'u1' }, { kind: 'workos', userId: 'w1' }, { firstName: 'Ana', lastName: 'b'.repeat(101) }, { db: fakeUsersDb(), workos: workos.get }), { status: 400 });
+  assert.equal(workos.calls.length, 0);
+});
+
+test('con el onboarding terminado y el cargo confirmado no se puede cambiar el cargo desde aquí', async () => {
+  const done = { ...identity, company_id: 'c1', onboardingCompleted: true, cargoStatus: 'confirmed' };
+  await assert.rejects(confirm(done, { cargo: 'Analista' }, { db: fakeUsersDb(), positions: async () => [{ id: 'p1', name: 'Analista' }] }), { status: 409 });
+});
+
+test('una persona de empresa sin cargo no puede dar por terminado el onboarding', async () => {
+  const db = fakeUsersDb();
+  const who = { ...identity, role: 'Usuario', company_id: 'c1', cargo: null };
+  await assert.rejects(
+    saveOnboardingName(who, { kind: 'workos', userId: 'w' }, { firstName: 'Ana' }, { db, workos: fakeWorkos().get, positions: async () => [{ id: 'p1', name: 'Analista' }] }),
+    { status: 400 },
+  );
+  assert.equal(db.updates.length, 0);
+});
+
+test('con cargo, sin catálogo o siendo el responsable de la empresa, el nombre sí cierra el onboarding', async () => {
+  const withCatalog = async () => [{ id: 'p1', name: 'Analista' }];
+  for (const [who, positions] of [
+    [{ ...identity, role: 'Usuario', company_id: 'c1', cargo: 'Analista' }, withCatalog],
+    [{ ...identity, role: 'Usuario', company_id: 'c1', cargo: null }, async () => []],
+    [{ ...identity, role: 'Admin', company_id: 'c1', cargo: null }, withCatalog],
+  ]) {
+    const db = fakeUsersDb();
+    await saveOnboardingName(who, { kind: 'workos', userId: 'w' }, { firstName: 'Ana' }, { db, workos: fakeWorkos().get, positions });
+    assert.equal(db.updates.length, 1);
+  }
+});

@@ -2,7 +2,7 @@ import { supabase } from '../config/supabase.js';
 import { getCachedOrganizations } from '../config/workos.js';
 import { ExcelFileError, loadWorkbook, sanitizeFileName } from '../utils/excelWorkbook.js';
 import { expireStaleInvitations, invalidateCompanyInvitations, issueInvitation, listCompanyMembers, syncMemberCargo } from './invitationService.js';
-import { cleanPositionName, findPosition } from '../utils/positionKey.js';
+import { MAX_POSITION_NAME_LENGTH, cleanPositionName, findPosition } from '../utils/positionKey.js';
 import { findCompanyId } from './companies/companyLookup.js';
 import { listCompanyPositions } from './positionService.js';
 
@@ -15,8 +15,12 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 // Tope defensivo: un lote razonable de una sola empresa.
 const MAX_EMPLOYEES = 500;
 // Largo máximo de cada dato de una fila: lo que supere esto es un error de datos, no un nombre.
-const MAX_CEDULA_LENGTH = 30;
-const MAX_TEXT_LENGTH = 120;
+// Mismos topes que el formulario individual y que company_roster (cédula 40, nombre 200); el cargo, el del catálogo.
+const MAX_CEDULA_LENGTH = 40;
+const MAX_NAME_LENGTH = 200;
+const MAX_CARGO_LENGTH = MAX_POSITION_NAME_LENGTH;
+// Cuántas filas descartadas se detallan una por una en el resumen; el resto se cuenta aparte.
+const MAX_INVALID_DETAILS = 50;
 // Resend tiene límites de ráfaga por segundo; mandar cientos de correos en
 // paralelo de una sola vez es pedir un 429 porque sí.
 const CONCURRENCY = 10;
@@ -27,11 +31,11 @@ const CONCURRENCY = 10;
  */
 function extractEmployeeRows(workbook) {
   const worksheet = workbook.worksheets[0];
-  if (!worksheet) return { rows: [], invalidRows: 0 };
+  if (!worksheet) return { rows: [], invalidRows: 0, invalid: [] };
 
   const rows = [];
-  const seen = new Set();
-  let invalidRows = 0;
+  const seen = new Map();
+  const invalid = [];
 
   worksheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return; // encabezados
@@ -43,22 +47,43 @@ function extractEmployeeRows(workbook) {
     const isBlank = [1, 2, 3, EMAIL_COLUMN].every((col) => !cell(col));
     if (isBlank) return;
 
-    const oversized = cell(1).length > MAX_CEDULA_LENGTH || cell(2).length > MAX_TEXT_LENGTH || cell(3).length > MAX_TEXT_LENGTH;
-    if (!EMAIL_REGEX.test(email) || email.length > 254 || oversized || seen.has(email)) {
-      invalidRows += 1;
+    // Cada fila descartada lleva su propio motivo: antes todas se contaban como "sin un correo válido".
+    let reason = null;
+    if (!EMAIL_REGEX.test(email) || email.length > 254) reason = 'el correo no es válido';
+    else if (seen.has(email)) reason = `el correo está repetido (ya aparece en la fila ${seen.get(email)})`;
+    else if (cell(1).length > MAX_CEDULA_LENGTH) reason = `la cédula supera ${MAX_CEDULA_LENGTH} caracteres`;
+    else if (cell(2).length > MAX_NAME_LENGTH) reason = `el nombre supera ${MAX_NAME_LENGTH} caracteres`;
+    else if (cleanPositionName(cell(3)).length > MAX_CARGO_LENGTH) reason = `el cargo supera ${MAX_CARGO_LENGTH} caracteres`;
+    else if (!cleanPositionName(cell(3))) reason = 'falta el cargo';
+    if (reason) {
+      invalid.push({ row: rowNumber, email: email || null, reason });
       return;
     }
-    seen.add(email);
+    seen.set(email, rowNumber);
 
     rows.push({ cedula: cell(1) || null, nombre: cell(2) || null, cargo: cleanPositionName(cell(3)) || null, email });
   });
 
-  return { rows, invalidRows };
+  return { rows, invalidRows: invalid.length, invalid };
+}
+
+/**
+ * Guarda la fila en la nómina SOLO si su invitación (o actualización) salió bien, y sin pisar el cargo que ya tenía la
+ * persona cuando el archivo no lo trae. Antes todas las filas se guardaban antes de invitar: las que fallaban quedaban en
+ * la nómina igual, y un cargo ausente reemplazaba el existente por null.
+ */
+async function saveRosterRow(companyId, row) {
+  const { error } = await supabase.from('company_roster').upsert(
+    { company_id: companyId, email: row.email, national_id: row.cedula, full_name: row.nombre, ...(row.positionId ? { position_id: row.positionId } : {}) },
+    { onConflict: 'company_id,email' }
+  );
+  if (error) console.error('No se pudieron guardar los datos del empleado:', error);
 }
 
 /** Crea la invitación en Supabase y manda el correo por Resend. Lanza con un mensaje legible si algo falla. */
 async function inviteEmployee(row, { organizationId, companyId, companyName, invitedById, activeMemberEmails }) {
-  if (row.cargo && !row.positionId) throw new Error(`el cargo "${row.cargo}" no está en el catálogo de la empresa`);
+  if (!row.cargo) throw new Error('falta el cargo');
+  if (!row.positionId) throw new Error(`el cargo "${row.cargo}" no está en el catálogo de la empresa`);
   // Quien ya tiene acceso (p. ej. el responsable) no se invita: solo se le asigna su cargo.
   if (activeMemberEmails.has(row.email)) {
     await syncMemberCargo(companyId, row.email, row.positionId);
@@ -102,7 +127,7 @@ async function readEmployeeWorkbook(organizationId, fileBuffer) {
     return { error: 'No pudimos leer ese archivo. Verifica que sea un Excel válido (.xlsx).' };
   }
 
-  const { rows, invalidRows } = extractEmployeeRows(workbook);
+  const { rows, invalidRows, invalid } = extractEmployeeRows(workbook);
   if (rows.length === 0) {
     return { error: 'No encontramos filas válidas. Usa la plantilla: Cédula, Nombre, Cargo, Correo, en ese orden.' };
   }
@@ -111,7 +136,7 @@ async function readEmployeeWorkbook(organizationId, fileBuffer) {
     return { error: `El archivo tiene ${rows.length} empleados válidos y el máximo por archivo es ${MAX_EMPLOYEES}. Divide la lista en varios archivos.` };
   }
 
-  return { company, rows, invalidRows };
+  return { company, rows, invalidRows, invalid };
 }
 
 /**
@@ -122,7 +147,7 @@ async function readEmployeeWorkbook(organizationId, fileBuffer) {
  * @param {Buffer} fileBuffer
  */
 export async function previewEmployeeList(organizationId, fileBuffer) {
-  const { error, company, rows, invalidRows } = await readEmployeeWorkbook(organizationId, fileBuffer);
+  const { error, company, rows, invalidRows, invalid } = await readEmployeeWorkbook(organizationId, fileBuffer);
   if (error) return { ok: false, error };
 
   const existingMembers = await listCompanyMembers(organizationId);
@@ -136,6 +161,7 @@ export async function previewEmployeeList(organizationId, fileBuffer) {
       companyName: company.name,
       total: rows.length,
       invalidRows,
+      invalid: invalid.slice(0, MAX_INVALID_DETAILS),
       rows: rows.map((row) => ({
         cedula: row.cedula,
         nombre: row.nombre,
@@ -159,7 +185,7 @@ export async function previewEmployeeList(organizationId, fileBuffer) {
  * @param {{ id: string }} adminUser quien sube el archivo (identidad resuelta)
  */
 export async function uploadEmployeeList(organizationId, fileBuffer, fileName, adminUser) {
-  const { error, company, rows, invalidRows } = await readEmployeeWorkbook(organizationId, fileBuffer);
+  const { error, company, rows, invalid } = await readEmployeeWorkbook(organizationId, fileBuffer);
   if (error) return { ok: false, error };
 
   // Libera cualquier invitación vencida antes de intentar crear las nuevas
@@ -172,18 +198,6 @@ export async function uploadEmployeeList(organizationId, fileBuffer, fileName, a
   const companyId = await findCompanyId(organizationId);
   const positions = await listCompanyPositions(organizationId);
   for (const row of rows) row.positionId = findPosition(positions, row.cargo)?.id ?? null;
-
-  const { error: rosterError } = await supabase.from('company_roster').upsert(
-    rows.map((row) => ({
-      company_id: companyId,
-      email: row.email,
-      national_id: row.cedula,
-      full_name: row.nombre,
-      position_id: row.positionId,
-    })),
-    { onConflict: 'company_id,email' }
-  );
-  if (rosterError) console.error('No se pudieron guardar los datos de los empleados:', rosterError);
 
   const existingMembers = await listCompanyMembers(organizationId);
   const activeMemberEmails = new Set(
@@ -198,7 +212,7 @@ export async function uploadEmployeeList(organizationId, fileBuffer, fileName, a
   for (let i = 0; i < rows.length; i += CONCURRENCY) {
     const chunk = rows.slice(i, i + CONCURRENCY);
     const results = await Promise.allSettled(
-      chunk.map((row) => inviteEmployee(row, { organizationId, companyId, companyName: company.name, invitedById: adminUser?.id, activeMemberEmails }))
+      chunk.map((row) => inviteEmployee(row, { organizationId, companyId, companyName: company.name, invitedById: adminUser?.id, activeMemberEmails }).then(async (outcome) => { await saveRosterRow(companyId, row); return outcome; }))
     );
     results.forEach((result, index) => {
       if (result.status === 'fulfilled' && result.value === 'updated') {
@@ -213,14 +227,13 @@ export async function uploadEmployeeList(organizationId, fileBuffer, fileName, a
     });
   }
 
-  if (invalidRows > 0) {
-    failures.push({
-      email: `${invalidRows} fila${invalidRows === 1 ? '' : 's'}`,
-      reason: 'sin un correo válido en la columna 4 — se ignoraron.',
-    });
-  }
+  const failedInvitations = failures.length;
+  // Las filas descartadas, una por una (con su número de fila de Excel y su motivo); si son muchas, el resto se cuenta.
+  for (const item of invalid.slice(0, MAX_INVALID_DETAILS)) failures.push({ email: item.email ?? `Fila ${item.row}`, reason: `fila ${item.row}: ${item.reason}` });
+  if (invalid.length > MAX_INVALID_DETAILS) failures.push({ email: `${invalid.length - MAX_INVALID_DETAILS} filas más`, reason: 'también se ignoraron por datos inválidos.' });
 
-  const summary = { total: rows.length, sent, updated, failed: failures.length, failures, invited };
+  // `failed` cuenta filas (no entradas del detalle): invitaciones que fallaron más filas descartadas.
+  const summary = { total: rows.length, sent, updated, failed: failedInvitations + invalid.length, failures, invited };
 
   const { error: batchError } = await supabase.from('invitation_batches').insert({
     company_id: companyId,

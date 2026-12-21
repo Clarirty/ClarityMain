@@ -53,7 +53,11 @@ export const publicAuthLimiter = build(100, 'Demasiados intentos. Inténtalo de 
  * Formulario público de la landing (solicitud de acceso): sin sesión, así que cuenta por IP y por hora.
  * Una empresa real lo envía una vez; esto frena a quien lo use para inundar la bandeja del equipo.
  */
-export const accessRequestLimiter = build(5, 'Recibimos varias solicitudes seguidas. Intente de nuevo en un rato.', { windowMs: ONE_HOUR });
+export const accessRequestLimiter = build(5, 'Recibimos varias solicitudes seguidas. Intente de nuevo en un rato.', {
+  windowMs: ONE_HOUR,
+  // Un formulario mal llenado (400) no gasta el cupo de quien luego lo envía bien. Lo que frena el abuso es lo que se acepta.
+  skipFailedRequests: true,
+});
 
 /** Rutas que envían correo desde el dominio de Clarity. */
 export const emailLimiter = build(10, 'Demasiados correos de prueba. Inténtalo de nuevo en unos minutos.');

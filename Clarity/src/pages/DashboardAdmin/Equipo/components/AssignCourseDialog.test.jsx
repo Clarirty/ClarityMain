@@ -110,6 +110,24 @@ describe("Asignar un curso", () => {
     expect(checkboxOf("Ana Pérez").checked || checkboxOf("Luis Gómez").checked).toBe(false);
   });
 
+  it("con más de 200 personas marcadas avisa cuántas sobran y no deja asignar", async () => {
+    const many = Array.from({ length: 205 }, (_, index) => ({ id: `m${index}`, name: `Persona ${index}`, email: `m${index}@x.co`, cargo: "Analista" }));
+    apiRequest.mockImplementation(async path => { if (path === "/company-profile/assignable-courses") return { courses }; throw new Error(path); });
+    await act(async () => root.render(<AssignCourseDialog people={many} onClose={onClose} onAssigned={onAssigned} />));
+    await act(async () => {});
+    await pickCourse("Excel básico");
+    await click([...document.body.querySelectorAll(".assign-course__row--all input")][0]);
+    expect(document.body.textContent).toContain("Puedes asignar a 200 personas por vez y llevas 205. Desmarca 5");
+    expect(submitButton().disabled).toBe(true);
+    await click(checkboxOf("Persona 0"));
+    await click(checkboxOf("Persona 1"));
+    await click(checkboxOf("Persona 2"));
+    await click(checkboxOf("Persona 3"));
+    await click(checkboxOf("Persona 4"));
+    expect(document.body.textContent).not.toContain("Puedes asignar a 200");
+    expect(submitButton().disabled).toBe(false);
+  });
+
   it("la búsqueda filtra por nombre o cargo", async () => {
     await mountDialog();
     const search = document.body.querySelector('input[aria-label="Buscar personas"]');

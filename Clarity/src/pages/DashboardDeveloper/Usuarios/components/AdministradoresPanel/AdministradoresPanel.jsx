@@ -4,6 +4,7 @@ import { ActionMenu, Badge, Card, DataTable, DataToolbar, EmptyState } from "@/c
 import { Input, Select } from "@/components/form";
 import { useConfirm, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import InviteAdminDialog from "../InviteAdminDialog/InviteAdminDialog";
 import MembershipActions from "../MembershipActions/MembershipActions";
 import { deleteAdminAccess, reactivateAdminAccess, revokeAdminAccess, revokeAdminInvitation } from "../../services/adminService";
@@ -24,7 +25,7 @@ import { formatDate } from "@/lib/formatDate";
  * "Administradores" — ya lo dice la pestaña. La lista de invitaciones
  * pendientes sí mantiene su título: es una segunda tabla, no una repetición.
  */
-const AdministradoresPanel = ({ admins, invitations, currentUserId, onRefresh }) => {
+const AdministradoresPanel = ({ admins, invitations, currentUserId, canRunActions = true, onRefresh }) => {
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -67,7 +68,7 @@ const AdministradoresPanel = ({ admins, invitations, currentUserId, onRefresh })
           fullWidth
         />
         <Select placeholder="Todos los estados" value={statusFilter} onChange={setStatusFilter} options={ACCESS_STATUS_OPTIONS} />
-        <InviteAdminDialog onInvited={onRefresh} />
+        {canRunActions && <InviteAdminDialog onInvited={onRefresh} />}
       </DataToolbar>
 
       <Card padding="none">
@@ -166,7 +167,7 @@ const AdministradoresPanel = ({ admins, invitations, currentUserId, onRefresh })
 /** Wrapper que resuelve `currentUserId` desde la sesión, para que el padre no tenga que saberlo. */
 const AdministradoresPanelContainer = (props) => {
   const { user } = useAuth();
-  return <AdministradoresPanel {...props} currentUserId={user?.workosUserId} />;
+  return <AdministradoresPanel {...props} currentUserId={user?.workosUserId} canRunActions={canRunTeamActions(user)} />;
 };
 
 export default AdministradoresPanelContainer;

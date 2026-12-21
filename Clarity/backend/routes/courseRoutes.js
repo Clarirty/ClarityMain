@@ -1,6 +1,7 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { notifyingWriteLimiter } from '../middleware/rateLimits.js';
+import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { requireCourseManager } from '../middleware/requireCourseManager.js';
 import { createCourseManagementService } from '../services/courseManagementService.js';
 import { translateCourseError } from '../services/coursePolicy.js';
@@ -14,8 +15,9 @@ import { createCourseImportService, IMPORT_MAX_FILES } from '../services/courses
 import { updateCourseStatus } from '../services/courses/courseStatus.js';
 import { courseContentSchema, courseReviewSchema, courseSchema, courseStatusSchema, uploadImageSchema } from '../validations/course.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
+import { paginate } from '../utils/pagination.js';
 
-const router = express.Router();
+const router = safeRouter();
 const courses = createCourseManagementService();
 const imports = createCourseImportService(undefined, { save: courses.save });
 router.use(requireCourseManager);
@@ -42,6 +44,8 @@ router.param('id', async (req, res, next, id) => {
 
 // Solo el equipo de Clarity: revisión de cursos de proveedor y su historial.
 const requireTeam = (req, res, next) => (req.courseActor.role === 'Developer' ? next() : res.status(403).json({ error: 'Esta acción es del equipo de Clarity.' }));
+// Borrar cursos y cambiar cupos: el equipo de Clarity lo hace solo con rol `admin` (un `member` edita, no destruye). Una empresa sigue gestionando los suyos.
+const requireClarityAdminIfTeam = (req, res, next) => (req.courseActor.role === 'Developer' ? requireClarityAdmin(req, res, next) : next());
 // Pasa a la ruta siguiente (la de gestión de empresas) si el curso no es de un proveedor.
 const providerCoursesOnly = (req, res, next) => (req.isProviderCourse ? next() : next('route'));
 const handleTeam = action => handle(async (req, res) => res.json(await action(req)));
@@ -56,16 +60,16 @@ const importSchema = z.object({
 router.post('/import/preview', requireTeam, validateBody(importSchema), handleTeam(req => imports.preview(req.courseActor, req.body.files)));
 router.post('/import', requireTeam, validateBody(importSchema), handleTeam(req => imports.run(req.courseActor, req.body.files)));
 
-router.patch('/:id/review', requireTeam, validateBody(courseReviewSchema), handleTeam(req => decideCourse(reviewActorFrom(req.auth, req.courseActor), req.params.id, req.body.decision, req.body.notes)));
-router.post('/:id/claim', requireTeam, handleTeam(req => claimReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
-router.post('/:id/release', requireTeam, handleTeam(req => releaseReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
+router.patch('/:id/review', requireTeam, requireClarityAdmin, validateBody(courseReviewSchema), handleTeam(req => decideCourse(reviewActorFrom(req.auth, req.courseActor), req.params.id, req.body.decision, req.body.notes)));
+router.post('/:id/claim', requireTeam, requireClarityAdmin, handleTeam(req => claimReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
+router.post('/:id/release', requireTeam, requireClarityAdmin, handleTeam(req => releaseReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
 router.get('/:id/reviews', requireTeam, handleTeam(req => listReviewEvents(req.params.id)));
 
 // Cursos de proveedor: Developer puede gestionarlos en cualquier estado; el proveedor conserva su revisión.
 router.put('/:id', providerCoursesOnly, requireTeam, validateBody(courseSchema), handleTeam(req => updateCourseByTeam(req.params.id, req.body, true)));
 router.patch('/:id/status', providerCoursesOnly, requireTeam, validateBody(courseStatusSchema), handleTeam(req => updateCourseStatus(req.params.id, req.body.status)));
 router.patch('/:id/content', providerCoursesOnly, requireTeam, validateBody(courseContentSchema), handleTeam(req => updateCourseContentByTeam(req.params.id, req.body.content_blocks, true)));
-router.delete('/:id', providerCoursesOnly, requireTeam, handleTeam(req => deleteCourseByTeam(req.params.id, true)));
+router.delete('/:id', providerCoursesOnly, requireTeam, requireClarityAdmin, handleTeam(req => deleteCourseByTeam(req.params.id, true)));
 
 router.get('/context', handle(async (req, res) => res.json(await courses.context(req.courseActor))));
 router.get('/companies/search', handle(async (req, res) => {
@@ -80,7 +84,7 @@ router.get('/companies/lookup', handle(async (req, res) => {
 }));
 router.get('/taxonomy', handle(() => courses.taxonomy()));
 router.get('/content-needs', handle(async (req, res) => res.json(await courses.listContentNeeds(req.courseActor))));
-router.get('/', handle(async (req, res) => res.json(await courses.list(req.courseActor))));
+router.get('/', handle(async (req, res) => res.json(paginate(req, res, await courses.list(req.courseActor)))));
 router.get('/:id', handle(req => courses.viewCourse(req.courseActor, req.params.id)));
 // Antes de confirmar un borrado: cuántas personas tienen el curso (su avance se borra con él).
 router.get('/:id/deletion-impact', handle(req => courses.deletionImpact(req.courseActor, req.params.id)));
@@ -89,17 +93,17 @@ router.get('/:id/access', handle(req => courses.getAccess(req.courseActor, req.p
 router.put('/:id/access', handle(req => courses.setAccess(req.courseActor, req.params.id, req.body)));
 router.post('/', handle(async (req, res) => res.status(201).json(await courses.save(req.courseActor, req.body))));
 router.put('/:id', handle(async (req, res) => res.json(await courses.save(req.courseActor, req.body, req.params.id))));
-router.patch('/:id/status', handle(async (req, res) => {
-  const previous = await courses.readCourse(req.courseActor, req.params.id, { manage: true });
+router.patch('/:id/status', validateBody(courseStatusSchema), handle(async (req, res) => {
+  const previous = await courses.readForResave(req.courseActor, req.params.id);
   res.json(await courses.save(req.courseActor, { ...previous, status: req.body.status }, previous.id));
 }));
-router.patch('/:id/content', handle(async (req, res) => {
-  const previous = await courses.readCourse(req.courseActor, req.params.id, { manage: true });
+router.patch('/:id/content', validateBody(courseContentSchema), handle(async (req, res) => {
+  const previous = await courses.readForResave(req.courseActor, req.params.id);
   res.json(await courses.save(req.courseActor, { ...previous, content_blocks: req.body.content_blocks }, previous.id));
 }));
-router.delete('/:id', handle(async (req, res) => res.json(await courses.remove(req.courseActor, req.params.id))));
+router.delete('/:id', requireClarityAdminIfTeam, handle(async (req, res) => res.json(await courses.remove(req.courseActor, req.params.id))));
 
-router.put('/companies/:companyId/limit', handle(async (req, res) => {
+router.put('/companies/:companyId/limit', requireClarityAdminIfTeam, handle(async (req, res) => {
   const parsed = z.object({ companyId: uuidSchema, limit: z.number().int().min(0).max(100000) }).safeParse({ companyId: req.params.companyId, limit: req.body.limit });
   if (!parsed.success) throw statusError(400, 'INVALID_LIMIT', 'Ingresa un cupo entero entre 0 y 100000.');
   res.json(await courses.setLimit(req.courseActor, parsed.data.companyId, parsed.data.limit));

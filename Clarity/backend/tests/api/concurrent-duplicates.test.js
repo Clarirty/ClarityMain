@@ -18,9 +18,9 @@ describe('dos peticiones a la vez no dejan duplicados ni errores falsos', () => 
     expect(console.error).not.toHaveBeenCalled();
   });
 
-  it('linkLmsUser: un error distinto al insertar sí queda registrado', async () => {
+  it('linkLmsUser: un error distinto al insertar se registra y sube, para no dar la invitación por aceptada', async () => {
     state.tables.users = (record) => (hasOp(record, 'insert') ? { data: null, error: { code: '42501' } } : { data: null, error: null });
-    await linkLmsUser({ email: 'ana@client.test', fullName: 'Ana', workosUserId: 'u1', workosOrganizationId: 'org_1' });
+    await expect(linkLmsUser({ email: 'ana@client.test', fullName: 'Ana', workosUserId: 'u1', workosOrganizationId: 'org_1' })).rejects.toMatchObject({ code: '42501' });
     expect(console.error).toHaveBeenCalled();
   });
 

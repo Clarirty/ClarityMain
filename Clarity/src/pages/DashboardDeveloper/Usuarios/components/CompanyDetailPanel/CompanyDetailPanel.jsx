@@ -3,6 +3,8 @@ import { Pencil, Settings2, Upload, UserPlus, Users as UsersIcon } from "lucide-
 import { ActionMenu, Avatar, Badge, Button, InlineEmpty, PanelSection, SlideOver } from "@/components/ui";
 import { Select, Switch } from "@/components/form";
 import { useInFlight } from "@/hooks/useInFlight";
+import { useAuth } from "@/auth/useAuth";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import { ConfirmActionModal, Spinner, useToast } from "@/components/feedback";
 import InviteUserForm from "../InviteUserDialog/InviteUserForm";
 import UploadEmployeesForm from "../UploadEmployeesDialog/UploadEmployeesForm";
@@ -43,6 +45,7 @@ import { formatDate } from "@/lib/formatDate";
  * pocas o muchas filas.
  */
 const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged }) => {
+  const canRunActions = canRunTeamActions(useAuth().user);
   const toast = useToast();
   const [members, setMembers] = useState(null);
   const [invitations, setInvitations] = useState(null);
@@ -204,10 +207,7 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
               <Badge variant={COMPANY_STATUS_VARIANT[company.status]}>{COMPANY_STATUS_LABEL[company.status]}</Badge>
               <ActionMenu
                 items={[
-                  {
-                    label: company.status === "active" ? "Marcar como inactiva" : "Marcar como activa",
-                    onClick: toggleCompanyStatus,
-                  },
+                  ...(canRunActions ? [{ label: company.status === "active" ? "Marcar como inactiva" : "Marcar como activa", onClick: toggleCompanyStatus }] : []),
                   {
                     label: "Eliminar empresa",
                     danger: true,

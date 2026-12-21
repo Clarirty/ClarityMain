@@ -97,7 +97,7 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
         {course.opportunity?.is_reinforcement && <Badge variant="warning">Refuerzo de tu plan</Badge>}
         {course.opportunity?.enrollment_origin === 'company' && <Badge variant="primary">Asignado por tu empresa</Badge>}
         {course.opportunity?.matches_personal_goal && <Badge variant="info">Relacionado con tus objetivos</Badge>}
-        {course.status === "published" && course.visibility === "public" && !course.audience_company_ids?.length && (
+        {course.can_manage !== false && course.status === "published" && course.visibility === "public" && !course.audience_company_ids?.length && (
           <p className="catalog-course-card__audience-note">Audiencia pendiente de configurar</p>
         )}
         <p className="catalog-course-card__description">{course.description}</p>

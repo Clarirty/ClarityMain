@@ -7,6 +7,9 @@ import { plural } from "@/lib/plural";
 import { dateInDays, endOfLocalDay, tomorrowText } from "../assignmentSummary";
 import "./AssignCourseDialog.css";
 
+// Tope por asignación que acepta el servidor (MAX_PEOPLE_PER_ASSIGNMENT).
+const MAX_PEOPLE = 200;
+
 /**
  * Asigna un curso a varias personas de la empresa. La asignación es obligatoria y lleva fecha límite: al elegir el curso se propone
  * la que da su plazo (`dueDays`) y se puede cambiar; si el curso no tiene plazo hay que elegirla. Se monta solo mientras está abierto.
@@ -45,7 +48,8 @@ const AssignCourseDialog = ({ people, initialUserIds = [], onClose, onAssigned }
     const days = catalog?.courses.find(item => item.id === id)?.dueDays;
     setDueDate(days ? dateInDays(days) : "");
   };
-  const canSubmit = Boolean(courseId) && selected.size > 0 && hasDeadline && !isSubmitting;
+  const tooMany = selected.size > MAX_PEOPLE;
+  const canSubmit = Boolean(courseId) && selected.size > 0 && !tooMany && hasDeadline && !isSubmitting;
   const allVisibleSelected = visible.length > 0 && visible.every(person => selected.has(person.id));
 
   const toggle = id => setSelected(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
@@ -118,6 +122,7 @@ const AssignCourseDialog = ({ people, initialUserIds = [], onClose, onAssigned }
             </fieldset>
           </>
         )}
+        {tooMany && <Alert variant="warning">Puedes asignar a {MAX_PEOPLE} personas por vez y llevas {selected.size}. Desmarca {selected.size - MAX_PEOPLE} o haz la asignación en dos tandas.</Alert>}
         {submitError && <Alert variant="danger">{submitError}</Alert>}
       </div>
     </Modal>

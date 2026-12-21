@@ -1,5 +1,6 @@
 import React from "react";
 import { Code2, GraduationCap, Presentation, ShieldCheck } from "lucide-react";
+import { canEnterEmployeePanel } from "@/auth/panelAccess";
 
 /**
  * Paneles a los que una persona puede entrar. `canEnter` decide si le corresponde:
@@ -9,7 +10,7 @@ import { Code2, GraduationCap, Presentation, ShieldCheck } from "lucide-react";
 const PANELS = [
   { id: "developer", label: "Panel de Clarity", path: "/developer/dashboard", icon: <Code2 size={20} />, canEnter: (user) => user?.role === "Developer" },
   { id: "admin", label: "Panel de administración", path: "/admin/dashboard", icon: <ShieldCheck size={20} />, canEnter: (user) => user?.role === "Admin" },
-  { id: "employee", label: "Panel de usuario", path: "/employee/dashboard", icon: <GraduationCap size={20} />, canEnter: (user) => user?.role === "Usuario" || Boolean(user?.adminsTrain) },
+  { id: "employee", label: "Panel de usuario", path: "/employee/dashboard", icon: <GraduationCap size={20} />, canEnter: canEnterEmployeePanel },
   { id: "provider", label: "Panel de proveedor", path: "/provider/dashboard", icon: <Presentation size={20} />, canEnter: (user) => user?.role === "Provider" || Boolean(user?.providerAccess) },
 ];
 

@@ -14,7 +14,7 @@ export default function DecisionRadar({ rows, personName }) {
       <RadarChart data={data} outerRadius="66%" margin={{ top: 28, right: 44, bottom: 28, left: 44 }}>
         <PolarGrid stroke="#e2e8f0" />
         <PolarAngleAxis dataKey="area" tickFormatter={short} tick={{ fill: '#475569', fontSize: 11 }} />
-        <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#94a3b8', fontSize: 10 }} axisLine={false} />
+        <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#64748B', fontSize: 10 }} axisLine={false} />
         {personName && <Radar name="Equipo" dataKey="team" stroke="#94a3b8" fill="#94a3b8" fillOpacity={0.12} strokeWidth={1.5} />}
         <Radar name={personName || 'Equipo'} dataKey="score" stroke="#1d4ed8" fill="#1d4ed8" fillOpacity={0.2} strokeWidth={2} dot={{ r: 3, fill: '#1d4ed8' }} />
         <Tooltip formatter={(value, name) => [`${value}%`, name]} />

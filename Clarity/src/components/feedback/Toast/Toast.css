@@ -98,3 +98,17 @@
   background: var(--clr-bg-3);
   color: var(--clr-text-main);
 }
+
+/* En pantallas angostas el aviso ocupa el ancho disponible en vez de desbordar por la derecha. */
+@media (max-width: 480px) {
+  .toast-container {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+  }
+}

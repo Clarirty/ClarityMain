@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import {
   createProvider,
@@ -6,11 +6,14 @@ import {
   resendProviderOwnerInvitation,
   setProviderStatus,
 } from '../services/providerAdminService.js';
+import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { createCompanySchema } from '../validations/company.js';
 
 // Se monta detrás de `requireAdmin`: solo el equipo interno de Clarity.
-const router = express.Router();
+import { uuidParams } from '../utils/uuidParam.js';
+const router = safeRouter();
+uuidParams(router, ['id'], 'No encontramos ese proveedor.');
 
 // GET /api/admin/providers
 router.get('/', async (req, res) => {
@@ -40,13 +43,13 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /api/admin/providers/:id/status  { status: "active" | "inactive" }
-router.patch('/:id/status', async (req, res) => {
+router.patch('/:id/status', requireClarityAdmin, async (req, res) => {
   const { status } = req.body;
   if (status !== 'active' && status !== 'inactive') {
     return sendError(res, 400, 'Estado inválido.');
   }
   const result = await setProviderStatus(req.params.id, status);
-  if (!result.ok) return sendError(res, 500, result.error);
+  if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 

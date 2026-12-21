@@ -54,6 +54,14 @@ export function createMemoryDiagnosticRepository({ users = [], skills = [], enro
       state.questions = state.questions.filter(question => question.exam_id !== examId);
       await repo.insertQuestions(rows);
     },
+    // Imita submit_diagnostic_exam: completa el examen y guarda las respuestas juntos, o devuelve false.
+    async submitExam(examId, userId, { correct, total }, perQuestion) {
+      const exam = state.exams.find(item => item.id === examId && item.user_id === userId && item.status === 'approved' && !item.completed_at);
+      if (!exam) return false;
+      Object.assign(exam, { status: 'completed', completed_at: new Date().toISOString(), correct_count: correct, total_count: total });
+      await repo.setAnswers(examId, perQuestion);
+      return true;
+    },
     async setAnswers(examId, perQuestion) {
       for (const item of perQuestion) {
         const question = state.questions.find(row => row.exam_id === examId && row.id === item.question_id);

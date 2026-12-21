@@ -55,7 +55,10 @@ const ExamPlayer = ({ exam, onFinished, onCancel }) => {
         try { sessionStorage.removeItem(storageKey(exam.id)); } catch { /* Nada que limpiar. */ }
         setResult(outcome);
       } catch (cause) {
-        setError({ message: cause.message, finished: cause.code === 'ALREADY_SUBMITTED' || cause.code === 'EXAM_NOT_AVAILABLE' });
+        const finished = cause.code === 'ALREADY_SUBMITTED' || cause.code === 'EXAM_NOT_AVAILABLE';
+        // Un examen ya enviado (o reemplazado) no se puede retomar: sus respuestas guardadas ya no sirven.
+        if (finished) { try { sessionStorage.removeItem(storageKey(exam.id)); } catch { /* Nada que limpiar. */ } }
+        setError({ message: cause.message, finished });
       }
     }, 'submit');
   }

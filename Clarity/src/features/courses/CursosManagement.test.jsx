@@ -67,14 +67,14 @@ const settle = async () => {
   }
 };
 
-async function open(courses, props = {}) {
+async function open(courses, props = {}, user = session.user) {
   api = makeApi(courses);
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
     root.render(
-      <AuthContext.Provider value={session}>
+      <AuthContext.Provider value={{ ...session, user }}>
         <ToastProvider>
           <CursosManagement api={api} loadTaxonomy={async () => []} {...props} />
         </ToastProvider>
@@ -227,6 +227,17 @@ describe("CursosManagement: revisión", () => {
     await click([...cardOf("Curso de proveedor").querySelectorAll("button")].find((button) => button.textContent.trim() === "Aprobar"));
     expect(document.body.textContent).toContain("Curso de proveedor");
     expect(api.reviewCourse).not.toHaveBeenCalled();
+  });
+
+  it("un member del equipo no ve Aprobar, Rechazar ni Tomar revisión (el servidor se lo rechaza)", async () => {
+    await open([FROM_PROVIDER], {}, { ...session.user, clarityRole: "member" });
+    const card = cardOf("Curso de proveedor");
+    const labels = [...card.querySelectorAll("button")].map((button) => button.textContent.trim());
+    expect(labels).not.toContain("Aprobar");
+    expect(labels).not.toContain("Rechazar");
+    await click(card.querySelector('[aria-label="Más acciones de Curso de proveedor"]'));
+    const items = [...document.body.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent);
+    expect(items.some((text) => text.includes("Tomar revisión"))).toBe(false);
   });
 
   it("el proveedor envía un borrador a revisión tras confirmar", async () => {

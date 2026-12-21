@@ -1,11 +1,11 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { getTaxonomy } from '../services/taxonomyService.js';
 
 // Se monta detrás de `requireProvider`. Solo lectura: el catálogo de
 // categorías y habilidades lo administra el equipo de Clarity (`/api/taxonomy`),
 // el proveedor únicamente lo consulta para clasificar sus cursos.
-const router = express.Router();
+const router = safeRouter();
 
 router.get('/', async (req, res) => {
   try {

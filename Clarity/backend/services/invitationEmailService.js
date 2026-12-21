@@ -8,7 +8,7 @@ import { emailAttachments, logoSource } from './email/emailLayout.js';
  * routes/adminTeamRoutes.js), portado de ClarityAuth/lib/invitation-email.ts.
  * No usa el correo automático de WorkOS Invitations a propósito: WorkOS no
  * permite desactivarlo, así que las invitaciones son propias (tabla
- * clarity_auth.invitations) y el correo sale por Resend. El diseño está en
+ * `user_invitations`) y el correo sale por Resend. El diseño está en
  * email/invitationEmail.js.
  */
 export async function sendInvitationEmail({ to, userName, companyName, acceptUrl }, { resend, env = process.env, texts } = {}) {
