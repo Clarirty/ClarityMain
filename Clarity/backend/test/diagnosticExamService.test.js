@@ -115,7 +115,7 @@ test('una versión reemplazada por otra más nueva ya no se puede responder', as
 test('si falla guardar las respuestas el examen vuelve a quedar disponible', async () => {
   const exam = await seedExam(ana, 1);
   const answers = await answersFor(exam.id, [1, 2, 0]);
-  repo.setAnswers = async () => { throw new Error('caída de la base'); };
+  repo.submitExam = async () => { throw new Error('caída de la base'); }; // el guardado es atómico: si cae, no cambia nada
   await rejection(service.submitExam(ana, exam.id, answers));
   const restored = await repo.getExam(exam.id);
   assert.equal(restored.status, 'approved');

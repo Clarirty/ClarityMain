@@ -19,7 +19,24 @@ function memoryDb() {
   let nextId = 1;
   const db = {
     tables, rpcCalls,
-    rpc: async (name, args) => { rpcCalls.push({ name, args }); return { data: 0, error: null }; },
+    // Imita save_company_group (script 0001): valida, guarda el grupo y reemplaza los miembros en un solo paso.
+    rpc: async (name, args) => {
+      rpcCalls.push({ name, args });
+      if (name !== 'save_company_group') return { data: 0, error: null };
+      const ids = args.p_user_ids;
+      const valid = ids.every(id => tables.users.some(user => user.id === id && user.company_id === args.p_company_id && user.status === 'active'));
+      if (!valid) return { data: null, error: { code: 'P0001', message: 'GROUP_INVALID_MEMBERS' } };
+      let group = args.p_group_id && tables.company_groups.find(row => row.id === args.p_group_id && row.company_id === args.p_company_id);
+      if (args.p_group_id && !group) return { data: null, error: { code: 'P0001', message: 'GROUP_NOT_FOUND' } };
+      const taken = tables.company_groups.some(row => row.id !== group?.id && row.company_id === args.p_company_id && row.name.toLowerCase() === args.p_name.toLowerCase());
+      if (taken) return { data: null, error: { code: '23505', message: 'duplicate key' } };
+      if (group) group.name = args.p_name;
+      else { group = { id: `g${nextId++}`, company_id: args.p_company_id, name: args.p_name, created_by: args.p_actor_id }; tables.company_groups.push(group); }
+      const before = tables.company_group_members.filter(member => member.group_id === group.id).map(member => member.user_id);
+      tables.company_group_members = tables.company_group_members.filter(member => member.group_id !== group.id);
+      tables.company_group_members.push(...ids.map(user_id => ({ group_id: group.id, user_id })));
+      return { data: { id: group.id, added: ids.filter(id => !before.includes(id)) }, error: null };
+    },
     from(name) {
       const filters = [];
       let action = 'select', payload = null;
@@ -65,8 +82,10 @@ test('crea un grupo con personas de la empresa y les asigna enseguida los cursos
   const group = await createCompanyGroupService(db).create(actor, { name: ' Recursos Humanos ', userIds: ['ana', 'ana', 'luis'] });
   assert.equal(group.name, 'Recursos Humanos');
   assert.deepEqual(group.member_ids.sort(), ['ana', 'luis']);
-  assert.deepEqual(db.rpcCalls.map(call => call.args.p_user_id).sort(), ['ana', 'luis']);
-  assert.ok(db.rpcCalls.every(call => call.name === 'sync_mandatory_courses' && call.args.p_company_id === 'company'));
+  const syncs = db.rpcCalls.filter(call => call.name !== 'save_company_group');
+  assert.equal(db.rpcCalls.filter(call => call.name === 'save_company_group').length, 1, 'el grupo y sus miembros se guardan en una sola llamada');
+  assert.deepEqual(syncs.map(call => call.args.p_user_id).sort(), ['ana', 'luis']);
+  assert.ok(syncs.every(call => call.name === 'sync_mandatory_courses' && call.args.p_company_id === 'company'));
 });
 
 test('no acepta personas de otra empresa ni nombres repetidos', async () => {
@@ -84,7 +103,7 @@ test('editar cambia nombre e integrantes; solo quien entra recibe los cursos; bo
   const updated = await service.update(actor, id, { name: 'Talento', userIds: ['luis'] });
   assert.equal(updated.name, 'Talento');
   assert.deepEqual(updated.member_ids, ['luis']);
-  assert.deepEqual(db.rpcCalls.map(call => call.args.p_user_id), ['luis']);
+  assert.deepEqual(db.rpcCalls.filter(call => call.name === 'sync_mandatory_courses').map(call => call.args.p_user_id), ['luis']);
   await service.remove(actor, id);
   assert.deepEqual((await service.list(actor)).groups, []);
 });
