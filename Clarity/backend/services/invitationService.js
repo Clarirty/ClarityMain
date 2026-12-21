@@ -252,6 +252,19 @@ export async function inviteUser(input, adminUser, company) {
   const existingMembers = await listCompanyMembers(organizationId);
   const alreadyMember = existingMembers.some((member) => member.email.toLowerCase() === email && member.status === 'active');
 
+  // La nómina va ANTES de mandar el correo: si no se pudiera guardar, no se invita a alguien que quedaría sin cédula
+  // ni cargo registrados (y con un conflicto de cargo al entrar). Mismos datos que el cargue masivo (bulkInvitationService.js).
+  const { error: rosterError } = await supabase
+    .from('company_roster')
+    .upsert(
+      { company_id: companyId, email, national_id: cedula, full_name: name, position_id: positionId },
+      { onConflict: 'company_id,email' }
+    );
+  if (rosterError) {
+    console.error('No se pudieron guardar los datos del empleado:', rosterError);
+    return { ok: false, error: 'No pudimos guardar los datos de la persona. Inténtalo nuevamente.' };
+  }
+
   await expireStaleInvitations(organizationId);
   if (!alreadyMember) {
     const issued = await issueInvitation({
@@ -265,17 +278,6 @@ export async function inviteUser(input, adminUser, company) {
       return { ok: false, error: invitationErrorMessage(issued) };
     }
   }
-
-  // Mismos datos que guarda el cargue masivo (ver bulkInvitationService.js),
-  // para que una invitación individual no quede con menos información que
-  // una por Excel.
-  const { error: rosterError } = await supabase
-    .from('company_roster')
-    .upsert(
-      { company_id: companyId, email, national_id: cedula, full_name: name, position_id: positionId },
-      { onConflict: 'company_id,email' }
-    );
-  if (rosterError) console.error('No se pudieron guardar los datos del empleado:', rosterError);
 
   if (alreadyMember) await syncMemberCargo(companyId, email, positionId);
   invalidateCompanyInvitations(organizationId);
