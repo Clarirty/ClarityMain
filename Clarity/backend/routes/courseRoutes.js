@@ -59,9 +59,9 @@ const importSchema = z.object({
 router.post('/import/preview', requireTeam, validateBody(importSchema), handleTeam(req => imports.preview(req.courseActor, req.body.files)));
 router.post('/import', requireTeam, validateBody(importSchema), handleTeam(req => imports.run(req.courseActor, req.body.files)));
 
-router.patch('/:id/review', requireTeam, validateBody(courseReviewSchema), handleTeam(req => decideCourse(reviewActorFrom(req.auth, req.courseActor), req.params.id, req.body.decision, req.body.notes)));
-router.post('/:id/claim', requireTeam, handleTeam(req => claimReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
-router.post('/:id/release', requireTeam, handleTeam(req => releaseReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
+router.patch('/:id/review', requireTeam, requireClarityAdmin, validateBody(courseReviewSchema), handleTeam(req => decideCourse(reviewActorFrom(req.auth, req.courseActor), req.params.id, req.body.decision, req.body.notes)));
+router.post('/:id/claim', requireTeam, requireClarityAdmin, handleTeam(req => claimReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
+router.post('/:id/release', requireTeam, requireClarityAdmin, handleTeam(req => releaseReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
 router.get('/:id/reviews', requireTeam, handleTeam(req => listReviewEvents(req.params.id)));
 
 // Cursos de proveedor: Developer puede gestionarlos en cualquier estado; el proveedor conserva su revisión.
