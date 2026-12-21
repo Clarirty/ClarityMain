@@ -42,7 +42,7 @@ export function getClarityOrganizationId() {
  *
  * Se excluye la Organization interna de Clarity (WORKOS_CLARITY_ORGANIZATION_ID):
  * esa representa al equipo admin, no a una empresa cliente. Y las de los
- * proveedores de cursos (clarity_auth.providers): tampoco son empresas
+ * proveedores de cursos (tabla `providers`): tampoco son empresas
  * clientes, y si no se sacan aparecerían en Empresas y Usuarios.
  *
  * Invalidar con `invalidateOrganizationsCache()` al crear una empresa.
