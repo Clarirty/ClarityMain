@@ -41,7 +41,7 @@ Volumen de referencia: 25–50 empleados por empresa → ~5–10 cargos → ~10�
 
 | Pieza | Archivo | Se reutiliza para |
 |---|---|---|
-| Catálogo de cargos por empresa | `services/positionService.js`, `clarity_auth.company_positions` | Cargo canónico |
+| Catálogo de cargos por empresa | `services/positionService.js`, `company_positions` | Cargo canónico |
 | Cargo del empleado + estado `confirmed/mismatch/pending` | `services/onboardingService.js`, `identityService.js` | Disparador de la asignación |
 | Contexto de empresa + perfil estructurado | `services/companyContextService.js`, `gemini/prompts/companyProfile.js` | Brief diagnóstico |
 | Generación con validadores | `gemini/diagnosticExamGenerator.js` (`validateCompetencyQuestions`, `shuffleOptions`) | Generación de variantes |
@@ -49,7 +49,7 @@ Volumen de referencia: 25–50 empleados por empresa → ~5–10 cargos → ~10�
 | Cliente Gemini con pausa por cuota | `gemini/geminiClient.js` (`GeminiUnavailableError.retryAfterSeconds`) | Freno de cola |
 | Protección contra inyección en prompts | `utils/promptData.js` (`asPromptData`) | Datos de empresa como dato |
 | Antiduplicados HTTP | `middleware/idempotency.js` | Primera barrera (la definitiva es la base de datos) |
-| Auditoría HTTP | `middleware/auditTrail.js` → `clarity_auth.audit_log` | Complementa, no reemplaza, la nueva trazabilidad |
+| Auditoría HTTP | `middleware/auditTrail.js` → `request_log` | Complementa, no reemplaza, la nueva trazabilidad |
 
 ### Brechas que el diseño corrige
 

@@ -43,7 +43,7 @@ export function getAllMemberships(req) {
 }
 
 /**
- * Invitaciones pendientes de todo el entorno. Vienen de `clarity_auth` (no
+ * Invitaciones pendientes de todo el entorno. Vienen de `user_invitations` (no
  * de WorkOS) — son propias (ver routes/invitationRoutes.js), se mandan por
  * Resend en vez del correo automático de WorkOS. Deduplicada por request por
  * la misma razón que `getAllMemberships`.

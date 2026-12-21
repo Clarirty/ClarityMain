@@ -83,6 +83,8 @@ export function createTicketService(db = supabase, { notify = notifyTicketEvent 
     const ticket = await load(actor, id);
     ticket.ticket_activity = [...(ticket.ticket_activity || [])].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
     if (ticket.attachment_path) ticket.attachment_url = await readTicketAttachment(db, ticket.attachment_path);
+    // La ruta interna del almacenamiento no sirve de nada fuera del servidor: se entrega solo el enlace firmado.
+    delete ticket.attachment_path;
     return ticket;
   }
 

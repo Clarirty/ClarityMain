@@ -13,7 +13,7 @@ Se actualiza al cerrar cada fase. **La ronda más reciente es la Ronda 4 (al fin
 ## Para ti (acciones fuera del código)
 
 - [x] Ejecutado en Supabase: 0013 (más el cierre de la vista `skills_taxonomy_flat`), 0015 (8 índices únicos, sin duplicados previos), 0016 (registro de auditoría) y 0014 (columna `users.password` borrada, sin copia de seguridad por decisión del dueño). Las consultas de comprobación dieron 0 en tablas sin RLS, permisos públicos y políticas abiertas.
-- [x] `public` y `clarity_auth` deben estar en "Exposed schemas" (el backend usa ambos); la seguridad la dan el RLS y la ausencia de permisos públicos, ya comprobados.
+- [x] *(obsoleto: el rediseño de la base eliminó `clarity_auth`; el backend usa solo `public`)* `public` y `clarity_auth` deben estar en "Exposed schemas"; la seguridad la dan el RLS y la ausencia de permisos públicos, ya comprobados.
 - [ ] Probar a mano lo que las pruebas automáticas no cubren: login con Google, borrar una empresa de prueba, suspender a un miembro, revocar una invitación, crear un ticket como Developer y como admin de empresa.
 - [ ] Probar a mano la Fase 5: abrir un curso existente con imágenes, cajas de idea clave, código y texto alineado, en el visor y en el editor, y comprobar que se ve igual que antes. Abrir la vista previa de una plantilla de correo.
 - [ ] Merge de `audit/ronda3` a `master` al final (ya incluye `audit/hardening`).
@@ -308,3 +308,28 @@ Ocho auditorías de código en paralelo (una por rol: visitante, Developer, admi
 - Quedan en dev datos de las pruebas: dos tickets y un curso archivado `[QA-TEST]`. Puede haber salido algún correo a direcciones `@clarity-dev.test` y a `CLARITY_NOTIFICATIONS_EMAIL`.
 
 **Estado al cerrar esta ronda:** eslint 0 errores y 0 avisos; frontend 96 archivos y 636 pruebas; backend 649 (vitest, incluye `tests/sql` sobre PGlite) + 622 (`node --test`); build correcto. Las pruebas en vivo fueron solo contra la API: no se abrió ninguna pantalla en un navegador, así que contraste real, responsive y el aspecto visual no se comprobaron.
+
+## Ronda 5 (decisiones de producto y pendientes de código de la Ronda 4, rama `integration/ronda-5`)
+
+Cierra lo que la Ronda 4 dejó abierto con las decisiones del dueño (recomendaciones aceptadas) y el código que no necesitaba decisión. Cada tema fue una rama desde `dev`, con prueba que falla sin el arreglo.
+
+**Hecho**
+- [x] `fix/member-permisos-revision` **Roles del `member` del equipo:** reclamar, soltar, aprobar y rechazar un curso de proveedor (aprobar lo publica para todas las empresas) y reactivar a un miembro de empresa son solo del rol `admin` (`requireClarityAdmin`). La interfaz ya no ofrece Aprobar, Rechazar ni Tomar revisión a un `member`. `clarityRole.js` se movió a `src/auth/` porque ahora lo usa una funcionalidad compartida.
+- [x] `fix/producto-tope-titulo-limite` **Tope del título:** 100 caracteres también en el esquema del equipo (antes 200; el formulario y el esquema de empresa ya eran 100). **DAT-08:** el perfil de la empresa ya no muestra «N / límite» ni «Usuarios permitidos: Por definir», que nadie aplica; plan y renovación solo aparecen si alguien los definió. Las columnas siguen en la base.
+- [x] `fix/producto-adm-privacidad-alertas` **ADM-03:** el contexto de una persona en el laboratorio de la empresa ya no trae su objetivo personal de aprendizaje (el examen lo sigue usando para generarse; el Developer lo sigue viendo). **ADM-17:** se mantienen los umbrales; Seguimiento muestra qué competencias están bajo el 70 % y con qué puntaje, y el texto de la sección ya no omite ese criterio.
+- [x] `fix/limites-publicos-y-paginacion` el límite de 5 solicitudes por hora de `POST /api/access-requests` solo cuenta lo aceptado (`skipFailedRequests`); `/api/taxonomy`, `/api/provider/taxonomy` y `/api/laboratory` piden sesión antes de leer 2 MB (con `auditTrail` antes, para que un intento sin sesión siga quedando en `request_log`); `GET /api/courses` y `GET /api/tickets` aceptan `?limit=` (1 a 500) y `?offset=` (sin ellos devuelven todo, como antes; con ellos una página y `X-Total-Count`); `GET /api/tickets/:id` ya no expone `attachment_path`.
+- [x] `fix/limpieza-clarity-auth` comentarios y documentos que nombraban el schema `clarity_auth` (ya no existe) ahora citan `user_invitations`, `providers`, `request_log`, `company_positions` y `company_profiles`. Se cierra el punto de «Higiene» de la Ronda 4.
+- [x] **Datos de prueba en dev:** se borró el curso archivado `[QA-TEST] Curso uno`. No quedan tickets de las cuentas QA (la tabla está vacía). Siguen las siete cuentas `@clarity-dev.test` y sus organizaciones, que hacen falta para probar.
+
+**Decidido sin cambio de código**
+- Portada de curso: se entrega con la versión reducida (960 px, JPEG 82 %). Mover las portadas a un bucket privado con URLs firmadas queda para después de la entrega; en dev falta el bucket `course-images`, hay que revisar si existe en producción.
+
+**Sigue pendiente**
+- [ ] **VIS-07:** páginas legales como borrador; faltan razón social, NIT y domicilio. Bloqueante si el producto sale al público.
+- [ ] **ADV-03 (infraestructura):** límite de peticiones del formulario público de Vercel.
+- [ ] Promover a alguien del equipo a `admin` y exigir que siempre quede uno (DEV-02 de la revisión por código); botones de retirar administradores y eliminar cursos que un `member` todavía ve (el servidor responde 403); menú móvil sin foco atrapado; filas del proveedor sin enlace real; contraste medido en el navegador.
+- [ ] La paginación es del servidor: el frontend sigue pidiendo todo. Usarla en la interfaz (cargar más) es trabajo aparte. El corte es en memoria, no en la consulta SQL.
+- [ ] Deuda de diseño (DIS-08 a DIS-14) y mejoras sueltas de las listas DAT-12 a 21, ADV-11 y 14, ADM, PRV, EMP y VIS.
+- [ ] El título del curso a 100 caracteres rechaza al guardar un curso que ya tuviera 101 a 200 (la base aún admite 200). Revisar si existe alguno antes de desplegar.
+
+**Estado al cerrar esta ronda:** eslint 0 errores; frontend 98 archivos y 643 pruebas; backend 674 (vitest, con `tests/sql` sobre PGlite) y 624 (`node --test`); build correcto. No hay migraciones nuevas: el script `0001_revision_final.sql` sigue siendo el único y ya está en dev.

@@ -34,6 +34,11 @@ const DESTRUCTIVE = [
   ['post', '/api/admin/admins/invitations'],
   ['delete', `/api/courses/${COURSE}`],
   ['put', `/api/courses/companies/${COMPANY}/limit`],
+  // Aprobar o rechazar un curso de proveedor lo publica para todas las empresas.
+  ['patch', `/api/courses/${COURSE}/review`],
+  ['post', `/api/courses/${COURSE}/claim`],
+  ['post', `/api/courses/${COURSE}/release`],
+  ['patch', '/api/admin/companies/org_client/members/om_c/reactivate'],
 ];
 
 beforeEach(() => {

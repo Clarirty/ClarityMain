@@ -5,7 +5,7 @@ import { ConfirmActionModal, useToast } from "@/components/feedback";
 import { Input } from "@/components/form";
 import { useInFlight } from "@/hooks/useInFlight";
 import { useAuth } from "@/auth/useAuth";
-import { canRunTeamActions } from "../../../clarityRole";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
 import { usePagedList } from "../../hooks/usePagedList";
 import { COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from "@/features/people/status";

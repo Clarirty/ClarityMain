@@ -4,7 +4,7 @@ import { ActionMenu, Badge, Card, DataTable, DataToolbar, EmptyState } from "@/c
 import { Input, Select } from "@/components/form";
 import { useConfirm, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
-import { canRunTeamActions } from "../../../clarityRole";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import InviteAdminDialog from "../InviteAdminDialog/InviteAdminDialog";
 import MembershipActions from "../MembershipActions/MembershipActions";
 import { deleteAdminAccess, reactivateAdminAccess, revokeAdminAccess, revokeAdminInvitation } from "../../services/adminService";

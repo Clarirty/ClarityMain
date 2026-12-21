@@ -79,14 +79,15 @@ app.use('/api', sameOriginWrites(authEnv.APP_URL));
 // Esos cuerpos grandes (imágenes en base64) solo se leen de quien ya tiene sesión válida: sin sesión, 401 antes de
 // gastar memoria y CPU en 10 MB. `requireAuth` no repite el trabajo cuando se vuelve a montar más abajo.
 app.use(['/api/courses', '/api/provider/courses', '/api/tickets'], requireAuth, express.json({ limit: '10mb' }));
-app.use(['/api/taxonomy', '/api/provider/taxonomy', '/api/laboratory'], express.json({ limit: '2mb' }));
+// `auditTrail` va primero para que un intento sin sesión (401) también quede en el registro; no se duplica más abajo.
+app.use(['/api/taxonomy', '/api/provider/taxonomy', '/api/laboratory'], auditTrail, requireAuth, express.json({ limit: '2mb' }));
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/api', apiLimiter, userLimiter);
 // Una misma escritura repetida (doble clic, reintento) no se aplica dos veces. El login no entra: sus rutas son redirecciones.
 app.use('/api', (req, res, next) => (req.path.startsWith('/auth') ? next() : idempotency(req, res, next)));
 
-// Constancia de quién modificó qué (clarity_auth.audit_log) en las rutas que escriben datos.
+// Constancia de quién modificó qué (tabla `request_log`) en las rutas que escriben datos.
 app.use(
   [
     '/api/admin', '/api/courses', '/api/provider', '/api/taxonomy', '/api/templates', '/api/laboratory', '/api/tickets', '/api/company-context',

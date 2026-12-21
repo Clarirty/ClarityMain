@@ -4,7 +4,7 @@ import { ActionMenu, Avatar, Badge, Button, InlineEmpty, PanelSection, SlideOver
 import { Select, Switch } from "@/components/form";
 import { useInFlight } from "@/hooks/useInFlight";
 import { useAuth } from "@/auth/useAuth";
-import { canRunTeamActions } from "../../../clarityRole";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import { ConfirmActionModal, Spinner, useToast } from "@/components/feedback";
 import InviteUserForm from "../InviteUserDialog/InviteUserForm";
 import UploadEmployeesForm from "../UploadEmployeesDialog/UploadEmployeesForm";

@@ -15,6 +15,7 @@ import { createCourseImportService, IMPORT_MAX_FILES } from '../services/courses
 import { updateCourseStatus } from '../services/courses/courseStatus.js';
 import { courseContentSchema, courseReviewSchema, courseSchema, courseStatusSchema, uploadImageSchema } from '../validations/course.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
+import { paginate } from '../utils/pagination.js';
 
 const router = safeRouter();
 const courses = createCourseManagementService();
@@ -59,9 +60,9 @@ const importSchema = z.object({
 router.post('/import/preview', requireTeam, validateBody(importSchema), handleTeam(req => imports.preview(req.courseActor, req.body.files)));
 router.post('/import', requireTeam, validateBody(importSchema), handleTeam(req => imports.run(req.courseActor, req.body.files)));
 
-router.patch('/:id/review', requireTeam, validateBody(courseReviewSchema), handleTeam(req => decideCourse(reviewActorFrom(req.auth, req.courseActor), req.params.id, req.body.decision, req.body.notes)));
-router.post('/:id/claim', requireTeam, handleTeam(req => claimReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
-router.post('/:id/release', requireTeam, handleTeam(req => releaseReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
+router.patch('/:id/review', requireTeam, requireClarityAdmin, validateBody(courseReviewSchema), handleTeam(req => decideCourse(reviewActorFrom(req.auth, req.courseActor), req.params.id, req.body.decision, req.body.notes)));
+router.post('/:id/claim', requireTeam, requireClarityAdmin, handleTeam(req => claimReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
+router.post('/:id/release', requireTeam, requireClarityAdmin, handleTeam(req => releaseReview(reviewActorFrom(req.auth, req.courseActor), req.params.id)));
 router.get('/:id/reviews', requireTeam, handleTeam(req => listReviewEvents(req.params.id)));
 
 // Cursos de proveedor: Developer puede gestionarlos en cualquier estado; el proveedor conserva su revisión.
@@ -83,7 +84,7 @@ router.get('/companies/lookup', handle(async (req, res) => {
 }));
 router.get('/taxonomy', handle(() => courses.taxonomy()));
 router.get('/content-needs', handle(async (req, res) => res.json(await courses.listContentNeeds(req.courseActor))));
-router.get('/', handle(async (req, res) => res.json(await courses.list(req.courseActor))));
+router.get('/', handle(async (req, res) => res.json(paginate(req, res, await courses.list(req.courseActor)))));
 router.get('/:id', handle(req => courses.viewCourse(req.courseActor, req.params.id)));
 // Antes de confirmar un borrado: cuántas personas tienen el curso (su avance se borra con él).
 router.get('/:id/deletion-impact', handle(req => courses.deletionImpact(req.courseActor, req.params.id)));

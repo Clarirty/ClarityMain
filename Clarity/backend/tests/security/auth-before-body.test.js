@@ -29,3 +29,19 @@ describe('la sesión se comprueba antes de leer cuerpos grandes', () => {
     expect(res.status).not.toBe(413);
   });
 });
+
+describe('las rutas de taxonomía y laboratorio (límite de 2 MB) también piden sesión antes de leer el cuerpo', () => {
+  const big = JSON.stringify({ items: 'A'.repeat(3_000_000) });
+  const sendBig = (path) => request(app).post(path).set('Content-Type', 'application/json').send(big);
+  const outcomeBig = (path) => sendBig(path).then((res) => res.status, (error) => error.code);
+
+  it.each(['/api/taxonomy/bulk-delete', '/api/provider/taxonomy', '/api/laboratory/approve-skills'])('%s sin sesión responde 401 o corta la conexión, nunca 413', async (path) => {
+    state.auth = null;
+    expect([401, 'ECONNRESET', 'EPIPE']).toContain(await outcomeBig(path));
+  });
+
+  it('con sesión, el cuerpo de 3 MB se lee y se rechaza por exceder 2 MB (413)', async () => {
+    authAs.admin();
+    expect((await sendBig('/api/taxonomy/bulk-delete')).status).toBe(413);
+  });
+});
