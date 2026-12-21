@@ -72,7 +72,7 @@ router.patch('/:membershipId/deactivate', requireClarityAdmin, async (req, res) 
 // PATCH /api/admin/admins/:membershipId/reactivate
 router.patch('/:membershipId/reactivate', requireClarityAdmin, async (req, res) => {
   const result = await reactivateAdminAccess(req.params.membershipId);
-  if (!result.ok) return sendError(res, 500, result.error);
+  if (!result.ok) return sendError(res, result.status ?? 500, result.error);
   sendOk(res, result.data);
 });
 

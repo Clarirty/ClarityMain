@@ -2,6 +2,7 @@ import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { notifyingWriteLimiter, ticketReplyLimiter } from '../middleware/rateLimits.js';
+import { requireAdmin, requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { validateBody } from '../middleware/validateBody.js';
 import { createTicketService } from '../services/ticketService.js';
 import { createTicketSchema, ticketActivitySchema, ticketStatusSchema } from '../validations/ticket.js';
@@ -29,6 +30,7 @@ router.get('/:id', handle(req => tickets.get(req.ticketActor, req.params.id)));
 router.post('/', notifyingWriteLimiter, validateBody(createTicketSchema), handle(async (req, res) => { res.status(201); return tickets.create(req.ticketActor, req.body || {}); }));
 router.post('/:id/activity', ticketReplyLimiter, validateBody(ticketActivitySchema), handle(async (req, res) => { res.status(201); return tickets.addActivity(req.ticketActor, req.params.id, req.body || {}); }));
 router.patch('/:id/status', ticketReplyLimiter, validateBody(ticketStatusSchema), handle(req => tickets.setStatus(req.ticketActor, req.params.id, req.body?.status)));
-router.delete('/:id', handle(req => tickets.remove(req.ticketActor, req.params.id)));
+// Borrar un ticket destruye datos: solo el rol `admin` del equipo de Clarity (un `member` no).
+router.delete('/:id', requireAdmin, requireClarityAdmin, handle(req => tickets.remove(req.ticketActor, req.params.id)));
 
 export default router;

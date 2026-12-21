@@ -73,3 +73,43 @@ describe('proveedor: invitar a un instructor con un correo larguísimo', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('DEV-02: «no existe» responde 404 y no 500', () => {
+  beforeEach(() => { authAs.admin(); });
+
+  it('cambiar el estado de un proveedor que no existe', async () => {
+    state.tables.providers = { data: null, error: null };
+    const res = await request(app).patch('/api/admin/providers/00000000-0000-4000-8000-000000000999/status').send({ status: 'active' });
+    expect(res.status).toBe(404);
+  });
+
+  it('un fallo real de la base sigue siendo 500', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    state.tables.providers = { data: null, error: { code: 'XX000', message: 'caída' } };
+    const res = await request(app).patch('/api/admin/providers/00000000-0000-4000-8000-000000000998/status').send({ status: 'active' });
+    expect(res.status).toBe(500);
+    log.mockRestore();
+  });
+
+  it('reactivar a un administrador que no existe', async () => {
+    const res = await request(app).patch('/api/admin/admins/om_no_existe/reactivate');
+    expect(res.status).toBe(404);
+  });
+});
+
+describe('DEV-07: mensajes en español y topes iguales entre esquema y servicio', () => {
+  it('los avisos de validación de un grupo salen en español', async () => {
+    authAs.companyAdmin();
+    const res = await request(app).post('/api/company-profile/groups').send({ name: '', userIds: ['zzz'] });
+    expect(res.status).toBe(400);
+    const text = JSON.stringify(res.body.fieldErrors);
+    expect(text).not.toMatch(/expected|Too small|Invalid UUID/);
+    expect(text).toMatch(/Demasiado|Inválido|obligatorio|requerid/i);
+  });
+
+  it('un comentario de más de 2000 caracteres se rechaza ya en el esquema (400), como el servicio', async () => {
+    authAs.employee();
+    const res = await request(app).post('/api/tickets/00000000-0000-4000-8000-00000000a001/activity').send({ content: 'a'.repeat(2001) });
+    expect(res.status).toBe(400);
+  });
+});

@@ -22,7 +22,8 @@ export const createTicketSchema = z.object({
 });
 
 export const ticketActivitySchema = z.object({
-  content: z.string().trim().min(1, 'El mensaje es obligatorio.').max(5000, 'El mensaje es muy largo.'),
+  // 2000, igual que el servicio y el formulario (antes el esquema admitía 5000 y el servicio lo rechazaba).
+  content: z.string().trim().min(1, 'El mensaje es obligatorio.').max(2000, 'El mensaje es muy largo.'),
   type: z.string().trim().max(30).optional(),
   user_id: z.string().trim().max(64).optional(),
 });

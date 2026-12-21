@@ -195,8 +195,10 @@ export async function inviteProviderMember({ organizationId, providerName, email
 
 export async function setProviderStatus(providerId, status) {
   const { data, error } = await providers().update({ status }).eq('id', providerId).select('workos_organization_id').maybeSingle();
-  if (error || !data) {
-    if (error) console.error('No se pudo actualizar el estado del proveedor:', error);
+  // Sin error y sin fila: el proveedor no existe (404), no es un fallo de la base.
+  if (!error && !data) return { ok: false, status: 404, error: 'No encontramos ese proveedor.' };
+  if (error) {
+    console.error('No se pudo actualizar el estado del proveedor:', error);
     return { ok: false, error: 'No pudimos actualizar el estado del proveedor.' };
   }
   invalidateProviderCache(data.workos_organization_id);

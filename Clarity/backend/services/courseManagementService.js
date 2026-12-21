@@ -159,7 +159,9 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
   async function save(actor, rawInput, id) {
     let previous;
     if (id) previous = await readCourse(actor, id, { manage: true });
-    const parsed = courseInputSchema.safeParse(rawInput);
+    // Editar sin mandar estado, duración, plazo o audiencia los conserva (el esquema los reiniciaba: un curso publicado volvía a borrador).
+    const keep = previous ? { status: previous.status, duration_hours: Number(previous.duration_hours) || 0, due_days: previous.due_days ?? null, audience_company_ids: previous.audience_company_ids ?? [] } : {};
+    const parsed = courseInputSchema.safeParse({ ...keep, ...rawInput });
     if (!parsed.success) throw statusError(400, 'INVALID_COURSE', 'Revisa título, descripción, competencias y contenido del curso.');
     const input = validatePublication(actor, parsed.data, { previous });
     // El texto enriquecido se sanea al guardar, igual que en el resto de rutas de cursos.
