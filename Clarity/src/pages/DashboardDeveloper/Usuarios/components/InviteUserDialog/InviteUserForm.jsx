@@ -83,8 +83,8 @@ const InviteUserForm = ({ companies: companiesProp, fixedOrganizationId, fixedEm
       <p style={{ margin: 0, color: "var(--clr-text-muted)", fontSize: "0.85rem" }}>
         Se enviará un correo de invitación para unirse a la empresa seleccionada.
       </p>
-      <Input label="Cédula" required autoFocus fullWidth placeholder="1234567890" value={cedula} onChange={(e) => setCedula(e.target.value)} error={fieldErrors.cedula} />
-      <Input label="Nombre" required fullWidth placeholder="Nombre y apellido" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} />
+      <Input label="Cédula" required autoFocus fullWidth maxLength={40} placeholder="1234567890" value={cedula} onChange={(e) => setCedula(e.target.value)} error={fieldErrors.cedula} />
+      <Input label="Nombre" required fullWidth maxLength={200} placeholder="Nombre y apellido" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} />
       {!fixedOrganizationId && (
         <Select
           label="Empresa"
@@ -109,6 +109,7 @@ const InviteUserForm = ({ companies: companiesProp, fixedOrganizationId, fixedEm
         fullWidth
         readOnly={Boolean(fixedEmail)}
         placeholder="usuario@empresa.com"
+        maxLength={320}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         error={fieldErrors.email}
