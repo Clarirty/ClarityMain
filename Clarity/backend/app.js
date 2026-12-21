@@ -17,6 +17,8 @@ import providerCourseRoutes from './routes/providerCourseRoutes.js';
 import providerTaxonomyRoutes from './routes/providerTaxonomyRoutes.js';
 import providerTeamRoutes from './routes/providerTeamRoutes.js';
 import adminProviderRoutes from './routes/adminProviderRoutes.js';
+import devAuthRoutes from './routes/devAuthRoutes.js';
+import { isDevLoginEnabled } from './config/devLogin.js';
 import authRoutes from './routes/authRoutes.js';
 import onboardingRoutes from './routes/onboardingRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -93,6 +95,11 @@ app.use(
 
 // Rutas de la API
 app.use(['/api/auth/login', '/api/auth/callback', '/api/auth/accept-invite'], publicAuthLimiter);
+// Login de desarrollo: solo se monta con todas las guardas de config/devLogin.js; en cualquier otro caso la ruta no existe.
+if (isDevLoginEnabled()) {
+  console.warn('[dev-login] ACTIVO: POST /api/auth/dev-login permite entrar como usuarios [QA]. Solo para desarrollo.');
+  app.use('/api/auth', devAuthRoutes);
+}
 app.use('/api/auth', authRoutes);
 app.use('/api/auth', onboardingRoutes);
 // Formulario de la landing: público (sin sesión), con su propio tope por IP.
