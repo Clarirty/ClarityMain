@@ -96,6 +96,7 @@ export async function inviteInstructor(scope, { name, email }, invitedById) {
     name,
     role: 'instructor',
     invitedById,
+    external: true,
   });
   if (!added.ok) throw new ProviderCourseError(422, added.error);
   return { accessGranted: Boolean(added.accessGranted) };
