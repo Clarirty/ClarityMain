@@ -142,11 +142,12 @@ const Onboarding = () => {
               placeholder="Ana"
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
+              maxLength={100}
               required
               fullWidth
               autoFocus
             />
-            <Input label="Apellido" placeholder="Gómez" value={lastName} onChange={(e) => setLastName(e.target.value)} fullWidth />
+            <Input label="Apellido" placeholder="Gómez" value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={100} fullWidth />
           </div>
 
           <Button type="submit" variant="primary" size="lg" fullWidth loading={isAdmin && isSubmitting}>

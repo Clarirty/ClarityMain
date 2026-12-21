@@ -15,10 +15,14 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
  * `onboarding_completed: false` y el nombre que puso quien la invitó, o el correo si no había nada).
  * Nombre y apellido llegan por separado para no tener que adivinar dónde cortar un apellido de dos palabras.
  */
+const MAX_NAME_PART_LENGTH = 100;
+
 export async function saveOnboardingName(identity, auth, input, { db = supabase, workos = getWorkosClient } = {}) {
   const firstName = typeof input?.firstName === 'string' ? input.firstName.trim() : '';
   const lastName = typeof input?.lastName === 'string' ? input.lastName.trim() : '';
   if (!firstName) throw fail(400, 'El nombre es requerido.');
+  // Juntos caben en users.full_name (200): sin tope, la base respondía un 500 genérico y WorkOS recibía el valor sin acotar.
+  if (firstName.length > MAX_NAME_PART_LENGTH || lastName.length > MAX_NAME_PART_LENGTH) throw fail(400, `El nombre y el apellido admiten hasta ${MAX_NAME_PART_LENGTH} caracteres cada uno.`);
   if (!identity?.id) throw fail(400, 'Esta cuenta no tiene un perfil que completar.');
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
 
@@ -55,6 +59,9 @@ export async function confirmOnboardingCargo(identity, input, { db = supabase, p
   if (!typedCargo) throw fail(400, 'El cargo es requerido.');
   if (typedCargo.length > MAX_POSITION_NAME_LENGTH) throw fail(400, `El cargo admite hasta ${MAX_POSITION_NAME_LENGTH} caracteres.`);
   if (!identity?.id || !identity.email || !identity.company_id) throw fail(400, 'Esta cuenta no tiene un perfil que completar.');
+  // El onboarding es de una sola vez: con el cargo ya confirmado, cambiarlo se hace por la empresa. Si no, cualquiera
+  // podía repetir esta llamada para reasignarse el examen o forzar un conflicto de cargo (y gastar el correo de aviso).
+  if (identity.onboardingCompleted === true && identity.cargoStatus === 'confirmed') throw fail(409, 'Tu cargo ya está confirmado. Si necesitas cambiarlo, pídeselo a tu administrador.');
 
   const selected = findPosition(await positions(identity.companyOrganizationId), typedCargo);
   if (!selected) throw fail(400, 'Elige un cargo de la lista de tu empresa.');
