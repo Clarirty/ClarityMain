@@ -4,10 +4,11 @@ import { createLearningInsightsService } from '../services/learningInsightsServi
 
 const admin = { id: 'a0', role: 'Admin', company_id: 'acme' };
 const rows = {
+  companies: [{ id: 'acme', admins_train: false }],
   users: [
-    { id: 'u1', full_name: 'Ana', email: 'ana@x.co', cargo: 'Analista' },
-    { id: 'u2', full_name: 'Luis', email: 'luis@x.co', cargo: 'Analista' },
-    { id: 'u3', full_name: 'Sin examen', email: 'z@x.co', cargo: null },
+    { id: 'u1', full_name: 'Ana', email: 'ana@x.co', cargo: 'Analista', role: 'Usuario' },
+    { id: 'u2', full_name: 'Luis', email: 'luis@x.co', cargo: 'Analista', role: 'Usuario' },
+    { id: 'u3', full_name: 'Sin examen', email: 'z@x.co', cargo: null, role: 'Usuario' },
   ],
   diagnostic_exams: [
     { id: 'e1', user_id: 'u1', version: 1, status: 'approved', completed_at: '2026-01-01', correct_count: 1, total_count: 2 },
@@ -39,6 +40,7 @@ function fakeDb() {
       let list = rows[table];
       const query = {
         select: () => query, eq: () => query, order: () => query,
+        maybeSingle: () => Promise.resolve({ data: list[0] ?? null, error: null }),
         in: (column, values) => { list = list.filter(row => values.includes(row[column])); return query; },
         range: (from, to) => Promise.resolve({ data: list.slice(from, to + 1), error: null }),
         then: resolve => resolve({ data: list, error: null }),

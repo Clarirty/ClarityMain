@@ -76,6 +76,15 @@ test('el perfil cuenta personas activas, cursos propios y cargos en uso, sin ped
   assert.ok(!db.selects.some(([table, columns]) => table === 'companies' && columns.includes('workos_organization_id')));
 });
 
+test('el equipo informa si la empresa capacita a sus administradores', async () => {
+  const off = await createCompanyProfileService(fakeDb(tables())).team(actor);
+  assert.equal(off.adminsTrain, false);
+  const data = tables();
+  data.companies[0].admins_train = true;
+  const on = await createCompanyProfileService(fakeDb(data)).team(actor);
+  assert.equal(on.adminsTrain, true);
+});
+
 test('el resumen del equipo calcula plazos vencidos, diagnóstico pendiente, puntaje y brechas por persona', async () => {
   const { members } = await createCompanyProfileService(fakeDb(tables())).team(actor);
   const byId = Object.fromEntries(members.map(member => [member.id, member]));

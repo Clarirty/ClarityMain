@@ -21,9 +21,9 @@ let root;
 let container;
 const team = [member("u1", "Ana Pérez"), member("a1", "Jefa Admin", "Admin"), member("u3", "Inactivo Gómez", "Usuario", "inactive")];
 
-const mountTeam = async (members = team) => {
+const mountTeam = async (members = team, adminsTrain = false) => {
   apiRequest.mockImplementation(async path => {
-    if (path === "/company-profile/team") return { members };
+    if (path === "/company-profile/team") return { members, adminsTrain };
     if (path === "/company-profile/assignable-courses") return { courses: [{ id: "c1", title: "Excel", dueDays: 30 }] };
     if (path === "/company-profile/assignments") return { summary: { assigned: 1 }, results: [] };
     if (path === "/company-profile/positions") return { positions: [] };
@@ -46,6 +46,14 @@ describe("Equipo: asignar cursos", () => {
     await act(async () => {});
     const names = [...document.body.querySelectorAll(".assign-course__list .assign-course__row strong")].map(item => item.textContent);
     expect(names).toEqual(["Ana Pérez"]);
+  });
+
+  it("si la empresa capacita a sus administradores, el Admin activo también aparece para asignarle un curso", async () => {
+    await mountTeam(team, true);
+    await act(async () => buttonByText("Asignar curso").click());
+    await act(async () => {});
+    const names = [...document.body.querySelectorAll(".assign-course__list .assign-course__row strong")].map(item => item.textContent);
+    expect(names).toEqual(["Ana Pérez", "Jefa Admin"]);
   });
 
   it("sin personas asignables el botón queda deshabilitado", async () => {
