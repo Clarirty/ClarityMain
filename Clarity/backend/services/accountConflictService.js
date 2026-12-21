@@ -162,7 +162,7 @@ export function findEmailConflict({ email, organizationId, toProvider, ignoreInv
 export async function resolveProviderMemberPath({ email, organizationId, providerId }) {
   const normalized = email.trim().toLowerCase();
   const workos = getWorkosClient();
-  const blocked = (kind) => ({ mode: 'blocked', message: MESSAGES[kind] });
+  const blocked = (kind) => ({ mode: 'blocked', kind, message: MESSAGES[kind] });
 
   const users = await workos.userManagement.listUsers({ email: normalized, limit: 1 });
   const user = users.data[0];
