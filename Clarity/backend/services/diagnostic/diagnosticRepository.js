@@ -95,6 +95,20 @@ export function createSupabaseDiagnosticRepository(db = supabase) {
       return unwrap(await query.select(EXAM_COLUMNS).maybeSingle());
     },
 
+    /**
+     * Marca el examen como completado y guarda las respuestas en una sola transacción (submit_diagnostic_exam,
+     * script 0001). Devuelve false si el examen ya estaba enviado (o no es de esa persona).
+     */
+    async submitExam(examId, userId, { correct, total }, perQuestion) {
+      const { error } = await db.rpc('submit_diagnostic_exam', {
+        p_exam_id: examId, p_user_id: userId, p_correct: correct, p_total: total,
+        p_answers: perQuestion.map(item => ({ question_id: item.question_id, answer_index: item.answer_index, is_correct: item.is_correct })),
+      });
+      if (error?.message?.includes('ALREADY_SUBMITTED')) return false;
+      if (error) throw error;
+      return true;
+    },
+
     async insertQuestions(rows) {
       unwrap(await db.from('diagnostic_exam_questions').insert(rows));
     },

@@ -11,6 +11,9 @@ export function createCompanyGroupService(db = supabase) {
 
   function translate(error) {
     if (error.code === '23505') return fail(409, 'GROUP_NAME_TAKEN', 'Ya existe un grupo con ese nombre.');
+    // Excepciones de save_company_group (script 0001).
+    if (error.message?.includes('GROUP_INVALID_MEMBERS')) return fail(400, 'GROUP_INVALID_MEMBERS', 'Una de las personas elegidas ya no está activa en la empresa.');
+    if (error.message?.includes('GROUP_NOT_FOUND')) return fail(404, 'GROUP_NOT_FOUND', 'Ese grupo ya no existe.');
     return error;
   }
 
@@ -27,15 +30,6 @@ export function createCompanyGroupService(db = supabase) {
     if (!data) throw fail(404, 'GROUP_NOT_FOUND', 'Ese grupo ya no existe.');
   }
 
-  /** Solo personas activas de la empresa (sin cuentas de Developer). */
-  async function checkMembers(actor, userIds) {
-    if (!userIds.length) return;
-    const { data, error } = await db.from('users').select('id').in('id', userIds)
-      .eq('company_id', actor.company_id).eq('status', 'active').in('role', ['Usuario', 'Admin']);
-    if (error) throw error;
-    if ((data || []).length !== userIds.length) throw fail(400, 'GROUP_INVALID_MEMBERS', 'Una de las personas elegidas ya no está activa en la empresa.');
-  }
-
   // Quienes entran al grupo reciben ya los cursos no listados que comparte. Si falla, igual los reciben al abrir
   // su catálogo: no se pierde el grupo guardado.
   async function syncCourses(actor, userIds) {
@@ -45,42 +39,22 @@ export function createCompanyGroupService(db = supabase) {
     }
   }
 
-  async function setMembers(actor, groupId, userIds) {
-    const { data: current, error } = await db.from('company_group_members').select('user_id').eq('group_id', groupId);
+  /**
+   * Crear o editar el grupo y reemplazar sus miembros ocurre en una sola transacción (save_company_group): si algo
+   * falla no queda un grupo vacío, y dos ediciones a la vez no mezclan miembros. La función también valida que las
+   * personas sean activas y de la empresa.
+   */
+  async function save(actor, groupId, { name, userIds }) {
+    const { data, error } = await db.rpc('save_company_group', {
+      p_company_id: actor.company_id, p_group_id: groupId, p_name: name.trim(), p_user_ids: [...new Set(userIds)], p_actor_id: actor.id,
+    });
     if (error) throw translate(error);
-    const before = new Set((current || []).map(member => member.user_id));
-    const wanted = new Set(userIds);
-    const removed = [...before].filter(id => !wanted.has(id));
-    const added = userIds.filter(id => !before.has(id));
-    if (removed.length) {
-      const { error: deleteError } = await db.from('company_group_members').delete().eq('group_id', groupId).in('user_id', removed);
-      if (deleteError) throw translate(deleteError);
-    }
-    if (added.length) {
-      const { error: insertError } = await db.from('company_group_members').insert(added.map(user_id => ({ group_id: groupId, user_id })));
-      if (insertError) throw translate(insertError);
-    }
-    await syncCourses(actor, added);
-  }
-
-  async function create(actor, { name, userIds }) {
-    const members = [...new Set(userIds)];
-    await checkMembers(actor, members);
-    const { data, error } = await db.from('company_groups').insert({ company_id: actor.company_id, name: name.trim(), created_by: actor.id }).select('id').single();
-    if (error) throw translate(error);
-    await setMembers(actor, data.id, members);
+    await syncCourses(actor, data.added);
     return (await list(actor)).groups.find(group => group.id === data.id);
   }
 
-  async function update(actor, id, { name, userIds }) {
-    await ownGroup(actor, id);
-    const members = [...new Set(userIds)];
-    await checkMembers(actor, members);
-    const { error } = await db.from('company_groups').update({ name: name.trim(), updated_at: new Date().toISOString() }).eq('id', id).eq('company_id', actor.company_id);
-    if (error) throw translate(error);
-    await setMembers(actor, id, members);
-    return (await list(actor)).groups.find(group => group.id === id);
-  }
+  const create = (actor, input) => save(actor, null, input);
+  const update = (actor, id, input) => save(actor, id, input);
 
   /** Borrar un grupo no quita los cursos ya asignados: cada persona conserva su avance. */
   async function remove(actor, id) {

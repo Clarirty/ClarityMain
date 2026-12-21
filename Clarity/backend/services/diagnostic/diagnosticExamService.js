@@ -85,15 +85,10 @@ export function createDiagnosticExamService(repo, { assign = null, audit = null,
       answers,
     );
 
-    // Se reclama el envío antes de guardar respuestas: si dos envíos llegan a la vez, solo uno pasa de approved a completed.
-    const claimed = await repo.updateExam(exam.id, { status: 'completed', completed_at: new Date().toISOString(), correct_count: graded.correct, total_count: graded.total }, { whereStatus: 'approved' });
-    if (!claimed) throw diagnosticError(409, 'ALREADY_SUBMITTED', 'Ya enviaste este examen.');
-    try {
-      await repo.setAnswers(exam.id, graded.perQuestion);
-    } catch (error) {
-      await repo.updateExam(exam.id, { status: 'approved', completed_at: null, correct_count: null, total_count: null });
-      throw error;
-    }
+    // Un solo paso atómico: si dos envíos llegan a la vez solo uno pasa de approved a completed, y el examen
+    // nunca queda completado sin sus respuestas.
+    const saved = await repo.submitExam(exam.id, userId, { correct: graded.correct, total: graded.total }, graded.perQuestion);
+    if (!saved) throw diagnosticError(409, 'ALREADY_SUBMITTED', 'Ya enviaste este examen.');
 
     await trace({ actorId: userId, companyId, subjectId: exam.id, action: 'exam_submitted', details: { question_count: graded.total } });
     const skills = await repo.getSkills(graded.bySkill.map(skill => skill.skill_id));
