@@ -30,7 +30,7 @@ export function invalidateProviderMembership() {
 
 /**
  * Exige sesión válida de un proveedor: rol `provider_*` en el token, la
- * organización registrada y activa en `clarity_auth.providers`, y membresía
+ * organización registrada y activa en `providers`, y membresía
  * vigente. Deja en `req.provider` el alcance de esta persona:
  * `{ providerId, providerRole: 'owner' | 'instructor', userId }`.
  *

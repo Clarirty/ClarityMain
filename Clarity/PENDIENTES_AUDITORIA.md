@@ -13,7 +13,7 @@ Se actualiza al cerrar cada fase. **La ronda más reciente es la Ronda 4 (al fin
 ## Para ti (acciones fuera del código)
 
 - [x] Ejecutado en Supabase: 0013 (más el cierre de la vista `skills_taxonomy_flat`), 0015 (8 índices únicos, sin duplicados previos), 0016 (registro de auditoría) y 0014 (columna `users.password` borrada, sin copia de seguridad por decisión del dueño). Las consultas de comprobación dieron 0 en tablas sin RLS, permisos públicos y políticas abiertas.
-- [x] `public` y `clarity_auth` deben estar en "Exposed schemas" (el backend usa ambos); la seguridad la dan el RLS y la ausencia de permisos públicos, ya comprobados.
+- [x] *(obsoleto: el rediseño de la base eliminó `clarity_auth`; el backend usa solo `public`)* `public` y `clarity_auth` deben estar en "Exposed schemas"; la seguridad la dan el RLS y la ausencia de permisos públicos, ya comprobados.
 - [ ] Probar a mano lo que las pruebas automáticas no cubren: login con Google, borrar una empresa de prueba, suspender a un miembro, revocar una invitación, crear un ticket como Developer y como admin de empresa.
 - [ ] Probar a mano la Fase 5: abrir un curso existente con imágenes, cajas de idea clave, código y texto alineado, en el visor y en el editor, y comprobar que se ve igual que antes. Abrir la vista previa de una plantilla de correo.
 - [ ] Merge de `audit/ronda3` a `master` al final (ya incluye `audit/hardening`).

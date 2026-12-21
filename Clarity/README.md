@@ -30,17 +30,17 @@ Esto levanta el frontend en `http://localhost:5173` y el backend en `http://loca
   contraseña (`public.users.password`) mientras se termina de migrar a los dos
   únicos usuarios reales que quedan con ese camino (Fase 6 del plan).
 - **Base de datos**: Supabase (Postgres) — schema `public` (datos del LMS:
-  usuarios, empresas, cursos, tickets, taxonomía...) y schema `clarity_auth`
+  usuarios, empresas, cursos, tickets, taxonomía...), todo en el schema `public`
   (empresas/invitaciones/registros de empleados propios de la capa de identidad).
 - **IA**: Google Gemini (matching de habilidades por cargo y generación de preguntas situacionales en el Laboratorio, y reescritura formal y objetiva de las respuestas del cuestionario de empresa). Sin streaming; la clave va en un header.
-- **Email**: Resend (invitaciones propias —token en `clarity_auth.invitations`, incluida la del responsable de una empresa nueva, con rol `admin`—, aviso de conflicto de cargo y enlaces de creación de contraseña del login heredado). La clave sale solo de `RESEND_API_KEY`.
+- **Email**: Resend (invitaciones propias —token en `user_invitations`, incluida la del responsable de una empresa nueva, con rol `admin`—, aviso de conflicto de cargo y enlaces de creación de contraseña del login heredado). La clave sale solo de `RESEND_API_KEY`.
 
 ## Estructura de carpetas
 
 ```
 Clarity/
 ├── backend/
-│   ├── config/                # Supabase (public + clarity_auth), WorkOS, validación de env
+│   ├── config/                # Supabase (schema `public`), WorkOS, validación de env
 │   ├── middleware/             # session.js, requireAuth.js, requireAdmin.js
 │   ├── routes/                 # Endpoints por dominio (auth, admin/*, cursos, usuarios, tickets, taxonomía, laboratorio...)
 │   ├── services/                # Lógica de negocio y acceso a Supabase/WorkOS
@@ -63,7 +63,7 @@ Clarity/
 ## Requisitos previos
 
 - Node.js 18+
-- Un proyecto de Supabase con las tablas usadas por `backend/services/*.js` (usuarios, empresas, cursos, tickets, taxonomía de habilidades, exámenes diagnósticos, etc.) más el schema `clarity_auth` (empresas/invitaciones/registros de empleados).
+- Un proyecto de Supabase con las tablas usadas por `backend/services/*.js` (usuarios, empresas, cursos, tickets, taxonomía de habilidades, exámenes diagnósticos, etc.). El esquema completo está en `backend/db/schema/`; el antiguo schema `clarity_auth` ya no existe.
 - Un proyecto de [WorkOS](https://workos.com) con **User Management** habilitado, una Organization creada para el equipo interno de Clarity y el redirect de callback registrado (ver más abajo). Sin esto el backend no arranca.
 - (Opcional pero recomendado) una API key de Google Gemini y de Resend
 
@@ -148,7 +148,7 @@ archivos numerados (`0001_...`) son migraciones para correr tal cual, en
 orden, en el SQL Editor de Supabase.
 
 La `0005_company_context.sql` agrega `invitations.role_slug` y la tabla
-`clarity_auth.company_context` (respuestas del cuestionario: por pregunta se
+`company_profiles` (respuestas del cuestionario: por pregunta se
 guarda el texto `original` y el `final` aprobado). **Hay que correrla antes de
 desplegar el backend**: sin la columna, las invitaciones fallan.
 
