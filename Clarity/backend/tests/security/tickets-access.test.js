@@ -77,22 +77,22 @@ describe('H-04 creación de tickets', () => {
     authAs.employee();
     const res = await request(app)
       .post('/api/tickets')
-      .send({ ...body, user_id: 'u_victim', company_id: 'c2', status: 'resolved' });
+      .send({ ...body, user_id: 'u_victim', company_id: '00000000-0000-4000-8000-0000000000c2', status: 'resolved' });
     expect(res.status).toBe(201);
     expect(insertedPayload('support_tickets')).toMatchObject({ user_id: 'u_emp', company_id: 'c1', status: 'pending', title: body.title });
   });
 
   it('el admin de empresa tampoco puede elegir otra empresa', async () => {
     authAs.companyAdmin();
-    await request(app).post('/api/tickets').send({ ...body, company_id: 'c2' });
+    await request(app).post('/api/tickets').send({ ...body, company_id: '00000000-0000-4000-8000-0000000000c2' });
     expect(insertedPayload('support_tickets')).toMatchObject({ user_id: 'u_adm', company_id: 'c1' });
   });
 
   it('el equipo de Clarity sí elige la empresa afectada', async () => {
     authAs.admin();
-    const res = await request(app).post('/api/tickets').send({ ...body, company_id: 'c9' });
+    const res = await request(app).post('/api/tickets').send({ ...body, company_id: '00000000-0000-4000-8000-0000000000c9' });
     expect(res.status).toBe(201);
-    expect(insertedPayload('support_tickets')).toMatchObject({ user_id: 'u_dev', company_id: 'c9' });
+    expect(insertedPayload('support_tickets')).toMatchObject({ user_id: 'u_dev', company_id: '00000000-0000-4000-8000-0000000000c9' });
   });
 
   it.each([
