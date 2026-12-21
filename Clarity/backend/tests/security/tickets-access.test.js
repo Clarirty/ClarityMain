@@ -90,9 +90,11 @@ describe('H-04 creación de tickets', () => {
 
   it('el equipo de Clarity sí elige la empresa afectada', async () => {
     authAs.admin();
-    const res = await request(app).post('/api/tickets').send({ ...body, company_id: '00000000-0000-4000-8000-0000000000c9' });
+    const company = '00000000-0000-4000-8000-0000000000c9';
+    state.tables.companies = { data: { id: company }, error: null };
+    const res = await request(app).post('/api/tickets').send({ ...body, company_id: company });
     expect(res.status).toBe(201);
-    expect(insertedPayload('support_tickets')).toMatchObject({ user_id: 'u_dev', company_id: '00000000-0000-4000-8000-0000000000c9' });
+    expect(insertedPayload('support_tickets')).toMatchObject({ user_id: 'u_dev', company_id: company });
   });
 
   it.each([

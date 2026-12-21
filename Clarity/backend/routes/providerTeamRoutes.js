@@ -18,7 +18,7 @@ router.use((req, res, next) => {
 
 const inviteInstructorSchema = z.object({
   name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres').max(120, 'El nombre es demasiado largo'),
-  email: z.string().trim().toLowerCase().email('Ingresa un correo válido'),
+  email: z.string().trim().toLowerCase().max(254, 'El correo es demasiado largo').email('Ingresa un correo válido'),
 });
 
 // Solo se muestran los errores propios del módulo; cualquier otro (WorkOS, base de datos) es interno.

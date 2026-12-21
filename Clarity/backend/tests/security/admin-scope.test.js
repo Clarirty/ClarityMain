@@ -77,24 +77,24 @@ describe('H-02 las membresías deben pertenecer a la empresa de la URL', () => {
 describe('H-02 cargos e invitaciones se filtran por empresa', () => {
   it('eliminar un cargo exige que sea de la empresa de la URL', async () => {
     state.tables.companies = { data: { id: 'co_client' }, error: null };
-    const res = await request(app).delete(`/api/admin/companies/${CLIENT}/positions/pos_1`);
+    const res = await request(app).delete(`/api/admin/companies/${CLIENT}/positions/00000000-0000-4000-8000-0000000000a2`);
     expect(res.status).toBe(200);
     expect(queriesOn('companies', 'select').some((lookup) => hasFilter(lookup, 'workos_organization_id', CLIENT))).toBe(true);
     const [query] = queriesOn('company_positions', 'delete');
-    expect(hasFilter(query, 'id', 'pos_1')).toBe(true);
+    expect(hasFilter(query, 'id', '00000000-0000-4000-8000-0000000000a2')).toBe(true);
     expect(hasFilter(query, 'company_id', 'co_client')).toBe(true);
   });
 
   it('revocar una invitación exige que sea de la empresa de la URL', async () => {
-    const res = await request(app).delete(`/api/admin/companies/${CLIENT}/invitations/inv_1`);
+    const res = await request(app).delete(`/api/admin/companies/${CLIENT}/invitations/00000000-0000-4000-8000-0000000000a1`);
     expect(res.status).toBe(200);
     const [query] = queriesOn('user_invitations', 'update');
-    expect(hasFilter(query, 'id', 'inv_1')).toBe(true);
+    expect(hasFilter(query, 'id', '00000000-0000-4000-8000-0000000000a1')).toBe(true);
     expect(hasFilter(query, 'workos_organization_id', CLIENT)).toBe(true);
   });
 
   it('revocar una invitación del equipo interno solo alcanza invitaciones de esa organización', async () => {
-    const res = await request(app).delete('/api/admin/admins/invitations/inv_1');
+    const res = await request(app).delete('/api/admin/admins/invitations/00000000-0000-4000-8000-0000000000a1');
     expect(res.status).toBe(200);
     const [query] = queriesOn('user_invitations', 'update');
     expect(hasFilter(query, 'workos_organization_id', 'org_internal')).toBe(true);

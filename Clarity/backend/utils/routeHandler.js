@@ -32,5 +32,6 @@ export const routeHandler = (onError) => (action, status) => async (req, res) =>
  */
 export function sendStatusError(res, error, { label, fallback }) {
   if (!error.status) console.error(`[${label}]`, error);
-  return res.status(error.status || 500).json({ error: error.status ? error.message : fallback, code: error.code });
+  // El código solo se envía si el error es propio: el de una base de datos (p. ej. 23503) es interno.
+  return res.status(error.status || 500).json({ error: error.status ? error.message : fallback, ...(error.status ? { code: error.code } : {}) });
 }

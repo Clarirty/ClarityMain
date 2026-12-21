@@ -14,7 +14,9 @@ import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { inviteAdminSchema } from '../validations/invitation.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
+import { uuidParams } from '../utils/uuidParam.js';
 const router = safeRouter();
+uuidParams(router, ['invitationId'], 'No encontramos esa invitación.');
 
 // GET /api/admin/admins — equipo interno de Clarity Learning
 router.get('/', async (req, res) => {
