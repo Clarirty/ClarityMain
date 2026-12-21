@@ -77,6 +77,8 @@ const Navbar = ({ variant = "default", collapsed, onToggleCollapse, onLogout, da
               className="navbar__sidebar-toggle"
               onClick={onToggleCollapse}
               aria-label={isSidebarOpen ? "Colapsar menú" : "Expandir menú"}
+              aria-expanded={Boolean(isSidebarOpen)}
+              aria-controls="app-sidebar"
               title={isSidebarOpen ? "Colapsar menú" : "Expandir menú"}
             >
               {isSidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}

@@ -55,6 +55,16 @@ const Sidebar = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
+  // En la franja móvil «colapsado» significa que el cajón está ABIERTO: Escape lo cierra, como cualquier panel superpuesto.
+  useEffect(() => {
+    if (!collapsed) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape" && window.matchMedia?.("(max-width: 1024px)").matches) onToggleCollapse?.();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [collapsed, onToggleCollapse]);
+
   // Cierra el menú de usuario al hacer click afuera o con Escape — mismo
   // patrón que UserMenu en ClarityAuth.
   useEffect(() => {
@@ -93,14 +103,14 @@ const Sidebar = ({
     <>
       {/* Solo se ve/tiene efecto en la franja mobile (ver Sidebar.css) —
           cierra el cajón al tocar afuera. */}
-      {collapsed && <div className="sidebar-backdrop" onClick={onToggleCollapse} />}
+      {collapsed && <button type="button" className="sidebar-backdrop" aria-label="Cerrar menú" tabIndex={-1} onClick={onToggleCollapse} />}
 
-      <aside className={`sidebar ${collapsed ? "sidebar--collapsed" : ""}`}>
+      <aside id="app-sidebar" className={`sidebar ${collapsed ? "sidebar--collapsed" : ""}`}>
       <div className="sidebar__inner">
         {/* El botón de colapso vive en el Navbar de arriba, no acá — ver
             Navbar.jsx. Dejaba una barra vacía dentro del sidebar sin nada
             más que ese botón. */}
-        <nav className="sidebar__nav sidebar__scroll-content">
+        <nav className="sidebar__nav sidebar__scroll-content" aria-label="Menú principal">
           {menuItems.map((item) => item.type === "section" ? (
             <SidebarSection key={item.id} label={item.label} collapsed={collapsed} />
           ) : (

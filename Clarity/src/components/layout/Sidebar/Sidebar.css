@@ -25,6 +25,9 @@
    contenido, así que nunca hace falta. */
 .sidebar-backdrop {
   display: none;
+  border: 0;
+  padding: 0;
+  cursor: default;
 }
 
 .sidebar__inner {
@@ -303,6 +306,18 @@
   .sidebar--collapsed {
     width: 250px;
     transform: translateX(0);
+  }
+
+  /* Cerrado, el cajón sale de pantalla pero sus enlaces seguían en el orden de Tab (el foco se perdía fuera de la vista)
+     y los lectores de pantalla los leían. `visibility` los quita de ambos; se retrasa el cambio para no cortar la animación. */
+  .sidebar {
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+  }
+
+  .sidebar--collapsed {
+    visibility: visible;
+    transition: transform 0.25s ease, visibility 0s;
   }
 
   /* Deshace el modo riel (ícono solo) para esta franja — acá "colapsado"

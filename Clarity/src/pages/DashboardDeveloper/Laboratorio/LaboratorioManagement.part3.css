@@ -74,7 +74,7 @@
 .btn-remove-skill {
   background: transparent;
   border: none;
-  color: var(--ink-400);
+  color: var(--text-muted);
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
   width: 26px;

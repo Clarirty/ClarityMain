@@ -37,7 +37,7 @@
 .q-textarea-input:focus {
   outline: none;
   border-color: var(--blue-600);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-hover) 12%, transparent);
+  box-shadow: var(--glow-cyan);
 }
 
 .opt-textarea-input {
@@ -58,7 +58,7 @@
 .opt-textarea-input:focus {
   outline: none;
   border-color: var(--blue-600);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-hover) 12%, transparent);
+  box-shadow: var(--glow-cyan);
 }
 
 .q-skill-select-inline {
