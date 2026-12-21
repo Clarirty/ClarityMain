@@ -294,7 +294,7 @@ Ocho auditorías de código en paralelo (una por rol: visitante, Developer, admi
 - [ ] Tope del título de curso: 100 en el esquema de empresa y 200 en el de equipo (recomendación: 100).
 
 **Pendiente (código, sin decisión)**
-- [ ] **ADV-03 (infraestructura):** el formulario público de Vercel (`api/`) no tiene límite de peticiones.
+- [x] **ADV-03:** el formulario público de Vercel (`api/access-requests.js`) ya tiene límite: 5 envíos aceptados por hora y por IP en cada instancia de la función (`utils/windowLimiter.js`, responde 429 con `Retry-After`) y un tope total de 30 solicitudes nuevas por hora contra la base, que sí vale para todas las instancias (`accessRequestService`, también para la ruta de Express). Los envíos inválidos o fallidos no gastan cupo. Ver «Ronda 6».
 - [ ] El límite de 5 solicitudes por hora de `POST /api/access-requests` cuenta también las inválidas (`skipFailedRequests`), y `/api/taxonomy`, `/api/provider/taxonomy` y `/api/laboratory` leen hasta 2 MB de JSON antes de exigir sesión (`app.js`).
 - [ ] `GET /api/courses` y `GET /api/tickets` no paginan; `limit` y `offset` se ignoran. `GET /api/tickets/:id` expone `attachment_path`.
 - [ ] Accesibilidad que no se cubrió: el menú móvil abierto no atrapa el foco; las filas del panel de proveedor no son enlaces reales; quedan reglas de contraste con el gris claro en placeholders y textos sobre fondo oscuro. No se midió en el navegador.
@@ -326,10 +326,20 @@ Cierra lo que la Ronda 4 dejó abierto con las decisiones del dueño (recomendac
 
 **Sigue pendiente**
 - [ ] **VIS-07:** páginas legales como borrador; faltan razón social, NIT y domicilio. Bloqueante si el producto sale al público.
-- [ ] **ADV-03 (infraestructura):** límite de peticiones del formulario público de Vercel.
+- [x] **ADV-03:** resuelto en la Ronda 6.
 - [ ] Promover a alguien del equipo a `admin` y exigir que siempre quede uno (DEV-02 de la revisión por código); botones de retirar administradores y eliminar cursos que un `member` todavía ve (el servidor responde 403); menú móvil sin foco atrapado; filas del proveedor sin enlace real; contraste medido en el navegador.
 - [ ] La paginación es del servidor: el frontend sigue pidiendo todo. Usarla en la interfaz (cargar más) es trabajo aparte. El corte es en memoria, no en la consulta SQL.
 - [ ] Deuda de diseño (DIS-08 a DIS-14) y mejoras sueltas de las listas DAT-12 a 21, ADV-11 y 14, ADM, PRV, EMP y VIS.
 - [ ] El título del curso a 100 caracteres rechaza al guardar un curso que ya tuviera 101 a 200 (la base aún admite 200). Revisar si existe alguno antes de desplegar.
 
 **Estado al cerrar esta ronda:** eslint 0 errores; frontend 98 archivos y 643 pruebas; backend 674 (vitest, con `tests/sql` sobre PGlite) y 624 (`node --test`); build correcto. No hay migraciones nuevas: el script `0001_revision_final.sql` sigue siendo el único y ya está en dev.
+
+## Ronda 6 (ADV-03: límite del formulario público en Vercel, rama `fix/adv-03-vercel-limite`)
+
+**Hecho**
+- [x] **Por IP, por instancia:** `api/access-requests.js` usa `createWindowLimiter` (5 por hora y por IP, la misma regla de la ruta de Express). Responde 429 con `Retry-After`. Solo cuenta lo aceptado (201); un formulario inválido o un fallo interno no gastan el cupo. La IP sale de `x-vercel-forwarded-for`, luego `x-forwarded-for` (la primera) y luego el socket.
+- [x] **Total por hora, para todas las instancias:** `accessRequestService` rechaza con 429 (`ACCESS_REQUESTS_BUSY`) cuando ya hay 30 solicitudes en la última hora (`HOURLY_LIMIT`), sin importar quién las envíe. Una función de Vercel no comparte memoria entre instancias, así que el tope por IP por sí solo se evade con envíos desde varias IPs o contra varias instancias; este es el que acota el daño. No necesita migración: cuenta filas de `access_requests`.
+
+**Límites que quedan**
+- [ ] El tope por IP es por instancia caliente y se reinicia cuando Vercel recicla la función; no es una garantía global. Si hiciera falta un tope exacto por IP, hay que guardar un hash de la IP en `access_requests` (migración) o usar un almacén compartido (Upstash/Vercel KV) o el firewall de Vercel.
+- [ ] Si llegaran 30 solicitudes legítimas en una hora, la 31 recibe 429 hasta que pase la hora. Con una landing es improbable; si hace falta, sube `HOURLY_LIMIT`.
