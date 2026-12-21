@@ -21,6 +21,12 @@ import { requireAuth } from './requireAuth.js';
 const MEMBERSHIP_TTL_MS = 60_000;
 const membershipCache = new Map();
 
+/** Rol (`admin` | `member` | null) de la persona en la Organization interna de Clarity. */
+export async function getClarityRole(userId) {
+  const membership = await getClarityMembership(userId);
+  return membership?.role?.slug ?? null;
+}
+
 export function invalidateAdminMembership(userId) {
   if (userId) membershipCache.delete(userId);
   else membershipCache.clear();

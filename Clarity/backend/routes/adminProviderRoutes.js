@@ -6,6 +6,7 @@ import {
   resendProviderOwnerInvitation,
   setProviderStatus,
 } from '../services/providerAdminService.js';
+import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { createCompanySchema } from '../validations/company.js';
 
@@ -40,7 +41,7 @@ router.post('/', async (req, res) => {
 });
 
 // PATCH /api/admin/providers/:id/status  { status: "active" | "inactive" }
-router.patch('/:id/status', async (req, res) => {
+router.patch('/:id/status', requireClarityAdmin, async (req, res) => {
   const { status } = req.body;
   if (status !== 'active' && status !== 'inactive') {
     return sendError(res, 400, 'Estado inválido.');

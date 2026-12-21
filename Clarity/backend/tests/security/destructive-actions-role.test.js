@@ -6,6 +6,8 @@ import { authAs, state, workosSpies } from '../helpers/fakes.js';
 
 const EXAM = '33333333-3333-4333-8333-333333333333';
 const TEMPLATE = '44444444-4444-4444-8444-444444444444';
+const COURSE = '55555555-5555-4555-8555-555555555555';
+const COMPANY = '66666666-6666-4666-8666-666666666666';
 
 // Acciones que destruyen o quitan acceso: solo las puede hacer el rol `admin` del equipo de Clarity.
 const DESTRUCTIVE = [
@@ -24,6 +26,12 @@ const DESTRUCTIVE = [
   ['post', '/api/taxonomy/replace'],
   ['delete', '/api/admin/admins/invitations/inv_1'],
   ['patch', '/api/admin/admins/om_other/reactivate'],
+  ['patch', '/api/admin/companies/org_client/status'],
+  ['patch', '/api/admin/companies/org_client/members/om_c/deactivate'],
+  ['patch', '/api/admin/providers/prov_1/status'],
+  ['post', '/api/admin/admins/invitations'],
+  ['delete', `/api/courses/${COURSE}`],
+  ['put', `/api/courses/companies/${COMPANY}/limit`],
 ];
 
 beforeEach(() => {

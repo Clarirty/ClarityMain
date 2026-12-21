@@ -1,5 +1,6 @@
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { getWorkosClient } from '../config/workos.js';
+import { getClarityRole } from './requireAdmin.js';
 
 export async function requireCourseManager(req, res, next) {
   try {
@@ -16,6 +17,7 @@ export async function requireCourseManager(req, res, next) {
     if (req.auth.kind === 'workos' && actor.role === 'Developer' && !actor.isClarityTeam) {
       return res.status(403).json({ error: 'Tu acceso al equipo de Clarity ya no está activo.' });
     }
+    if (actor.role === 'Developer') req.auth.clarityRole = await getClarityRole(req.auth.userId);
     if (req.auth.kind === 'workos' && actor.role === 'Admin') {
       if (!actor.companyOrganizationId) return res.status(403).json({ error: 'Tu empresa necesita estar vinculada para gestionar cursos.' });
       const memberships = await getWorkosClient().userManagement.listOrganizationMemberships({
