@@ -1,14 +1,21 @@
 import { z } from 'zod';
 
 export const COURSE_STATUSES = ['draft', 'published', 'archived'];
+export const COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'];
 
-// Los campos extra (level, version, etc.) pasan tal cual: el servicio decide
-// cuáles guarda. Acá solo se acotan los que pueden romper algo.
+// Los campos que no se listan aquí pasan tal cual: el servicio decide cuáles guarda.
+// Acá se acotan los que pueden romper algo.
 export const courseSchema = z
   .object({
     title: z.string().trim().min(1, 'El título es obligatorio.').max(200),
     description: z.string().trim().max(300, 'La descripción admite hasta 300 caracteres.').nullish(),
     status: z.enum(COURSE_STATUSES).optional(),
+    // Mismos límites que las columnas de `courses` (db/schema/05_courses.sql): antes pasaban sin validar y un valor
+    // fuera de rango llegaba a la base y volvía como un 500 genérico.
+    level: z.union([z.enum(COURSE_LEVELS), z.literal('')]).nullish(),
+    version: z.string().trim().max(20, 'La versión admite hasta 20 caracteres.').nullish(),
+    duration_hours: z.coerce.number().finite().min(0, 'La duración no puede ser negativa.').max(9999.99, 'La duración máxima es 9999.99 horas.').nullish(),
+    thumbnail_url: z.string().max(7_000_000, 'La portada es demasiado grande.').nullish(),
     competencies: z.array(z.string().trim().min(1).max(120)).max(3).optional(),
     content_blocks: z.array(z.object({}).passthrough()).max(500).optional(),
     // Plazo para completarlo desde que se asigna (lo define quien crea el curso). null = no vence. Script 0037.
