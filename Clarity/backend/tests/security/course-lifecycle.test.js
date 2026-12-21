@@ -161,9 +161,9 @@ describe('H-14 quizzes y habilidades no se pierden en silencio', () => {
   });
 
   it('un curso que se queda sin pruebas también las reemplaza (se borran las que tenía)', async () => {
-    const res = await request(app).put(`/api/courses/${COURSE_ID}`).send({ title: 'x', content_blocks: [{ type: 'text' }] });
+    const res = await request(app).put(`/api/courses/${COURSE_ID}`).send({ title: 'x', content_blocks: [{ type: 'rich_text', data: { text: 'hola' } }] });
     expect(res.status).toBe(200);
-    expect(quizCalls()[0].args.p_blocks).toEqual([{ type: 'text' }]);
+    expect(quizCalls()[0].args.p_blocks).toEqual([{ type: 'rich_text', data: { text: 'hola' } }]);
   });
 
   it('editar sin tocar el contenido no reemplaza las pruebas', async () => {

@@ -7,18 +7,27 @@ const quizQuestion = z.object({
   options: z.array(z.string().max(2000)).min(2).max(10),
   correctIndex: z.number().int().nonnegative(),
 }).refine(question => question.correctIndex < question.options.length);
-const courseBlock = z.object({
+const blockShape = z.object({
   id: z.union([z.string(), z.number()]).optional(),
   type: z.enum(['rich_text', 'video', 'quiz']),
   title: z.string().max(300).optional(),
   order: z.number().int().nonnegative().optional(),
   data: z.record(z.string(), z.unknown()),
-}).superRefine((block, context) => {
+});
+const checkBlock = (block, context) => {
   if (block.type === 'quiz' && !z.array(quizQuestion).max(100).safeParse(block.data.questions).success) {
     context.addIssue({ code: 'custom', message: 'Revisa las preguntas y las opciones de los quizzes.' });
   }
   if (block.type === 'rich_text' && typeof block.data.text !== 'string') context.addIssue({ code: 'custom', message: 'La lectura debe contener texto.' });
-});
+  // Un video sin enlace es un borrador; con enlace, tiene que ser http(s): el visor lo abre tal cual.
+  const url = block.data.url;
+  if (block.type === 'video' && url !== undefined && url !== null && url !== '' && !(typeof url === 'string' && /^https?:\/\/\S+$/i.test(url.trim()))) {
+    context.addIssue({ code: 'custom', message: 'El enlace del video debe empezar por http:// o https://.' });
+  }
+};
+const courseBlock = blockShape.superRefine(checkBlock);
+/** Mismas reglas, pero conserva los campos extra del bloque: lo usan los cursos de proveedor y del equipo. */
+export const looseCourseBlock = blockShape.passthrough().superRefine(checkBlock);
 
 export const courseInputSchema = z.object({
   creation_key: uuidSchema.optional(),
