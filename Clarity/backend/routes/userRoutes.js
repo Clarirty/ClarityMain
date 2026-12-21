@@ -1,8 +1,8 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { getUsers, getRoles, getCompanies } from '../services/userService.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // Listados de solo lectura para los selectores de Tickets y Laboratorio, que
 // usa únicamente el equipo de Clarity: devuelven datos de todas las empresas.

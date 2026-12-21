@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { validateBody } from '../middleware/validateBody.js';
 import { describeEmails, previewCatalogEmail, requireCatalogEntry, sendCatalogTestEmail, validateEmailTexts } from '../services/email/emailCatalog.js';
 import { deleteEmailOverride, loadEmailOverrides, saveEmailOverride } from '../services/email/emailOverrides.js';
@@ -6,7 +6,7 @@ import { sendRouteError } from '../utils/httpErrors.js';
 import { emailDraftSchema, emailTextsSchema, testEmailSchema } from '../validations/emailTemplate.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // Si no se pueden leer los textos editados, los correos se muestran con sus textos originales.
 const readOverrides = async () => {

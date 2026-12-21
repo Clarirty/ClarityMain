@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { validateBody } from '../middleware/validateBody.js';
 import { sendRouteError } from '../utils/httpErrors.js';
 import {
@@ -11,7 +11,7 @@ import { getTaxonomy, createTaxonomyItem, updateTaxonomyItem, deleteTaxonomyItem
 import { applyTaxonomyReplacement, previewTaxonomyReplacement } from '../services/taxonomy/taxonomyReplacement.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // GET /api/taxonomy
 router.get('/', async (req, res) => {

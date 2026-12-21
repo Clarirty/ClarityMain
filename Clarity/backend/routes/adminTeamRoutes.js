@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { getClarityOrganizationId } from '../config/workos.js';
 import {
@@ -14,7 +14,7 @@ import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { inviteAdminSchema } from '../validations/invitation.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // GET /api/admin/admins — equipo interno de Clarity Learning
 router.get('/', async (req, res) => {

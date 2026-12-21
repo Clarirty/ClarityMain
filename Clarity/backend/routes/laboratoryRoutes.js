@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import {
   getSkillsForJobTitle,
   approveJobTitleSkills,
@@ -20,7 +20,7 @@ import { routeHandler } from '../utils/routeHandler.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import bankRoutes from './laboratoryBankRoutes.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // Bancos de preguntas por empresa y cargo (pestaña "Por cargo").
 router.use('/banks', bankRoutes);

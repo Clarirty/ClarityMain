@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { notifyingWriteLimiter } from '../middleware/rateLimits.js';
 import { requireCourseManager } from '../middleware/requireCourseManager.js';
@@ -15,7 +15,7 @@ import { updateCourseStatus } from '../services/courses/courseStatus.js';
 import { courseContentSchema, courseReviewSchema, courseSchema, courseStatusSchema, uploadImageSchema } from '../validations/course.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
-const router = express.Router();
+const router = safeRouter();
 const courses = createCourseManagementService();
 const imports = createCourseImportService(undefined, { save: courses.save });
 router.use(requireCourseManager);

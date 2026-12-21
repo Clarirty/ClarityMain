@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { createStreakService } from '../services/streakService.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 import { statusError } from '../utils/httpErrors.js';
@@ -12,7 +12,7 @@ const handle = routeHandler((res, cause) => sendStatusError(res, cause, { label:
  * La racha de práctica (/api/streak): la de la persona y, para la administración de su empresa, la del equipo
  * (/team) y el calendario de cada persona (/team/:id). El servicio comprueba el rol y la empresa.
  */
-const router = express.Router();
+const router = safeRouter();
 router.use(requireLearner);
 router.get('/', handle(async (req, res) => res.json(await streaks.read(req.learner))));
 router.get('/team', handle(async (req, res) => res.json(await streaks.team(req.learner))));

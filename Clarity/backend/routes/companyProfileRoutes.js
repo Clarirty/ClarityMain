@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { createCompanyProfileService } from '../services/companyProfileService.js';
 import { createCourseAssignmentService } from '../services/courseAssignmentService.js';
@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { validateBody } from '../middleware/validateBody.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
-const router = express.Router();
+const router = safeRouter();
 const profile = createCompanyProfileService();
 const courseAssignments = createCourseAssignmentService();
 const assignments = createCompanyAssignmentService();

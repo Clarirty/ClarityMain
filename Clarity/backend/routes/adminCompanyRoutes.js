@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import multer from 'multer';
 
 import {
@@ -36,7 +36,7 @@ import { inviteUserSchema } from '../validations/invitation.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { cleanPositionName } from '../utils/positionKey.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // Todo lo que cuelga de `/:id` opera sobre una empresa cliente. Sin esta
 // guarda, el id de la Organization interna o de un proveedor pasaba tal cual
@@ -241,7 +241,7 @@ router.patch('/:id/members/:email/cargo', async (req, res) => {
   if (!cargo) return sendError(res, 400, 'El cargo es requerido.');
   if (cargo.length > MAX_POSITION_NAME_LENGTH) return sendError(res, 400, `El cargo admite hasta ${MAX_POSITION_NAME_LENGTH} caracteres.`);
 
-  const result = await updateEmployeeCargo(req.params.id, decodeURIComponent(req.params.email), cargo);
+  const result = await updateEmployeeCargo(req.params.id, req.params.email, cargo);
   if (!result.ok) return sendError(res, 500, result.error);
   sendOk(res, result.data);
 });

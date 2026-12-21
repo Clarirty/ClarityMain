@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import {
   createProvider,
@@ -10,7 +10,7 @@ import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { createCompanySchema } from '../validations/company.js';
 
 // Se monta detrás de `requireAdmin`: solo el equipo interno de Clarity.
-const router = express.Router();
+const router = safeRouter();
 
 // GET /api/admin/providers
 router.get('/', async (req, res) => {

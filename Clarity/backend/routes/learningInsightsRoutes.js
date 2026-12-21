@@ -1,11 +1,11 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { createLearningInsightsService } from '../services/learningInsightsService.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 import { uuidSchema } from '../validations/ids.js';
 import { statusError } from '../utils/httpErrors.js';
 
-const router = express.Router();
+const router = safeRouter();
 const insights = createLearningInsightsService();
 
 router.use(async (req, res, next) => {
