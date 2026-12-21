@@ -9,6 +9,8 @@ export const courseSchema = z
     title: z.string().trim().min(1, 'El título es obligatorio.').max(200),
     description: z.string().trim().max(300, 'La descripción admite hasta 300 caracteres.').nullish(),
     status: z.enum(COURSE_STATUSES).optional(),
+    // La portada es una imagen (data:image/…) o una dirección http(s); nunca `javascript:` ni otros esquemas.
+    thumbnail_url: z.string().max(3_000_000).refine(v => v === '' || /^(https?:\/\/|data:image\/)/i.test(v), 'La portada debe ser una imagen o una dirección http(s).').nullish(),
     competencies: z.array(z.string().trim().min(1).max(120)).max(3).optional(),
     content_blocks: z.array(z.object({}).passthrough()).max(500).optional(),
     // Plazo para completarlo desde que se asigna (lo define quien crea el curso). null = no vence. Script 0037.

@@ -145,6 +145,9 @@ app.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'Backend running' });
 });
 
+// Una ruta de la API que no existe responde JSON, igual que el resto de errores (antes salía una página HTML).
+app.use('/api', (req, res) => res.status(404).json({ error: 'Esa ruta no existe.', code: 'ROUTE_NOT_FOUND' }));
+
 app.use(errorHandler);
 
 export default app;
