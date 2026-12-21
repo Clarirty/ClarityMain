@@ -84,9 +84,10 @@ export function createCompanyProfileService(db = supabase, {
     const readAll = async (message, makeQuery) => {
       try { return await fetchAllPages(makeQuery); } catch { throw fail(500, message); }
     };
-    const [users, enrollments] = await Promise.all([
+    const [users, enrollments, { data: company }] = await Promise.all([
       readAll('No pudimos cargar los datos del equipo.', () => db.from('users').select(`id,full_name,email,role,status,${CARGO_COLUMN}`).eq('company_id', companyId).order('full_name').order('id')),
       readAll('No pudimos cargar los datos del equipo.', () => db.from('learning_enrollments').select('user_id,origin,status,due_at,courses(title)').eq('company_id', companyId).order('id')),
+      db.from('companies').select('admins_train').eq('id', companyId).maybeSingle(),
     ]);
 
     const userIds = users.map(user => user.id);
@@ -130,7 +131,7 @@ export function createCompanyProfileService(db = supabase, {
         needsAttention: overdue > 0 || pendingDiagnostic || gaps.length > 0,
       };
     });
-    return { members };
+    return { members, adminsTrain: Boolean(company?.admins_train) };
   }
 
   // Laboratorio de la empresa: el administrador consulta las tarjetas y resultados ya creados para su

@@ -38,6 +38,8 @@ const reasonFor = member => {
 export default function EquipoManagement() {
   const toast = useToast();
   const [members, setMembers] = useState(null);
+  // Si la empresa capacita también a sus administradores, ellos reciben cursos como cualquier otra persona.
+  const [adminsTrain, setAdminsTrain] = useState(false);
   // La racha de cada persona (user_id → racha). Es un extra: si no carga, la columna muestra "—".
   const [streaks, setStreaks] = useState(null);
   const [error, setError] = useState(null);
@@ -59,7 +61,7 @@ export default function EquipoManagement() {
   useEffect(() => {
     const controller = new AbortController();
     apiRequest('/company-profile/team', { signal: controller.signal })
-      .then(data => setMembers(data.members || []))
+      .then(data => { setMembers(data.members || []); setAdminsTrain(Boolean(data.adminsTrain)); })
       .catch(cause => { if (cause.name !== 'AbortError') setError(cause); });
     return () => controller.abort();
   }, [reloadKey]);
@@ -82,8 +84,9 @@ export default function EquipoManagement() {
     .filter(member => `${member.name} ${member.email} ${member.cargo}`.toLocaleLowerCase('es').includes(query.trim().toLocaleLowerCase('es'))),
   [workers, activeFilter, query]);
 
-  // Solo las personas activas con rol Usuario reciben cursos asignados.
-  const assignable = workers.filter(member => member.status === 'active' && member.role === 'Usuario');
+  // Reciben cursos las personas activas con rol Usuario y, si la empresa lo decide, también los Admin.
+  const canTrain = member => member.status === 'active' && (member.role === 'Usuario' || (adminsTrain && member.role === 'Admin'));
+  const assignable = workers.filter(canTrain);
   const handleAssigned = result => {
     const { text, ok } = describeAssignment(result.summary);
     (ok ? toast.success : toast.error)(text);
@@ -132,7 +135,7 @@ export default function EquipoManagement() {
       {selectedMember && <div className="team-profile">
         <div className="team-profile__summary"><span className="team-member__avatar">{selectedMember.name.slice(0, 2).toUpperCase()}</span><div><strong>{selectedMember.email}</strong><span>{reasonFor(selectedMember)}</span></div></div>
         <Card><h3>Datos del perfil</h3><form className="team-profile__cargo" onSubmit={saveCargo}><Select label="Cargo" value={positions.some(position => position.name === cargoDraft) ? cargoDraft : ''} onChange={setCargoDraft} placeholder="Selecciona un cargo" options={positions.map(position => ({ value: position.name, label: position.name }))} disabled={isSavingCargo || positionsError} /><p>{positionsError ? 'No pudimos cargar los cargos. Vuelve a abrir Equipo.' : 'Elige un cargo del catálogo aprobado para tu empresa.'}</p><div className="team-profile__cargo-actions"><button type="submit" disabled={isSavingCargo || !positions.some(position => position.name === cargoDraft) || cargoDraft === selectedMember.cargo}>{isSavingCargo ? 'Guardando…' : 'Guardar cargo'}</button><button type="button" className="is-secondary" onClick={() => setRequestPosition(true)}>Solicitar otro cargo</button></div></form>{selectedMember.diagnostic.reassessmentRequired && <p className="team-profile__reassessment">El diagnóstico anterior corresponde a otro cargo. Se necesita una nueva evaluación de habilidades.</p>}</Card>
-        <Card><h3>Actividad de aprendizaje</h3>{selectedMember.role === 'Usuario' && selectedMember.status === 'active' && <Button variant="outline" size="sm" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([selectedMember.id])}>Asignarle un curso</Button>}<dl><div><dt>Cursos completados</dt><dd>{selectedMember.courses.completed}/{selectedMember.courses.total}</dd></div><div><dt>En curso</dt><dd>{selectedMember.courses.active}</dd></div><div><dt>Vencidos</dt><dd>{selectedMember.courses.overdue}</dd></div><div><dt>Diagnóstico</dt><dd>{selectedMember.diagnostic.pending ? 'Pendiente' : selectedMember.diagnostic.score === null ? 'Sin resultado' : `${selectedMember.diagnostic.score}%`}</dd></div></dl></Card>
+        <Card><h3>Actividad de aprendizaje</h3>{canTrain(selectedMember) && <Button variant="outline" size="sm" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([selectedMember.id])}>Asignarle un curso</Button>}<dl><div><dt>Cursos completados</dt><dd>{selectedMember.courses.completed}/{selectedMember.courses.total}</dd></div><div><dt>En curso</dt><dd>{selectedMember.courses.active}</dd></div><div><dt>Vencidos</dt><dd>{selectedMember.courses.overdue}</dd></div><div><dt>Diagnóstico</dt><dd>{selectedMember.diagnostic.pending ? 'Pendiente' : selectedMember.diagnostic.score === null ? 'Sin resultado' : `${selectedMember.diagnostic.score}%`}</dd></div></dl></Card>
         <Card><h3>Competencias a reforzar</h3>{selectedMember.gaps?.length ? <div className="team-profile__skills">{selectedMember.gaps.map(skill => <span key={skill.id}>{skill.name}<b>{skill.score}%</b></span>)}</div> : <p>Con la información diagnóstica disponible, no hay competencias por debajo del umbral de refuerzo.</p>}</Card>
         <MemberStreakCard memberId={selectedMember.id} />
       </div>}
