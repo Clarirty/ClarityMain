@@ -79,7 +79,7 @@ app.use('/api', sameOriginWrites(authEnv.APP_URL));
 // Esos cuerpos grandes (imágenes en base64) solo se leen de quien ya tiene sesión válida: sin sesión, 401 antes de
 // gastar memoria y CPU en 10 MB. `requireAuth` no repite el trabajo cuando se vuelve a montar más abajo.
 app.use(['/api/courses', '/api/provider/courses', '/api/tickets'], requireAuth, express.json({ limit: '10mb' }));
-app.use(['/api/taxonomy', '/api/provider/taxonomy', '/api/laboratory'], express.json({ limit: '2mb' }));
+app.use(['/api/taxonomy', '/api/provider/taxonomy', '/api/laboratory'], requireAuth, express.json({ limit: '2mb' }));
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/api', apiLimiter, userLimiter);
