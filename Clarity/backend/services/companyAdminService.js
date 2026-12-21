@@ -229,10 +229,11 @@ export async function setAdminsTrain(organizationId, enabled) {
 
 /** Activa o suspende una empresa dentro de Clarity Learning (no en WorkOS). */
 export async function setCompanyStatus(organizationId, status) {
-  const { error } = await supabase.from('companies').update({ status }).eq('workos_organization_id', organizationId);
+  const { data, error } = await supabase.from('companies').update({ status }).eq('workos_organization_id', organizationId).select('id').maybeSingle();
 
-  if (error) {
-    console.error('No se pudo actualizar el estado de la empresa:', error);
+  // Sin fila no hay cambio: antes se respondía «ok» aunque la empresa no existiera en el LMS.
+  if (error || !data) {
+    if (error) console.error('No se pudo actualizar el estado de la empresa:', error);
     return { ok: false, error: 'No pudimos actualizar el estado de la empresa.' };
   }
 
