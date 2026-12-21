@@ -16,6 +16,7 @@ import Login from "./pages/Login/Login";
 import AcceptInvite from "./pages/AcceptInvite/AcceptInvite";
 import AcceptInviteSuccess from "./pages/AcceptInviteSuccess/AcceptInviteSuccess";
 import NotFound from "./pages/NotFound/NotFound";
+import { canEnterEmployeePanel } from "./auth/panelAccess";
 import Forbidden from "./pages/Forbidden/Forbidden";
 import SessionExpired from "./pages/SessionExpired/SessionExpired";
 import ServerError from "./pages/ServerError/ServerError";
@@ -165,8 +166,8 @@ const LayoutManager = () => {
           </Route>
           </Route>
 
-          {/* Rutas de DashboardEmployee — todos los roles de empresa, pero no los proveedores. */}
-          <Route element={<ProtectedRoute allow={["Usuario", "Admin", "Developer"]} />}>
+          {/* Rutas de DashboardEmployee — quien se capacita: empleados y administradores cuya empresa lo activó. Mismo criterio que el menú. */}
+          <Route element={<ProtectedRoute allow={["Usuario", "Admin"]} canEnter={canEnterEmployeePanel} />}>
           <Route path="/employee" element={<DashboardEmployeeLayout />}>
             <Route path="dashboard" element={<DashboardEmployee />} />
             <Route path="cursos" element={<ExplorarCursos />} />
