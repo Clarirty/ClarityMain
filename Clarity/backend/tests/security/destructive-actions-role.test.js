@@ -15,14 +15,14 @@ const DESTRUCTIVE = [
   ['delete', '/api/admin/admins/om_other'],
   ['delete', `/api/laboratory/exams/${EXAM}`],
   ['delete', `/api/templates/${TEMPLATE}`],
-  ['delete', '/api/admin/companies/org_client/invitations/inv_1'],
+  ['delete', '/api/admin/companies/org_client/invitations/00000000-0000-4000-8000-0000000000a1'],
   ['patch', '/api/admin/companies/org_client/members/om_c/role'],
   ['delete', '/api/admin/companies/org_client/members/om_c'],
-  ['delete', '/api/admin/companies/org_client/positions/pos_1'],
+  ['delete', '/api/admin/companies/org_client/positions/00000000-0000-4000-8000-0000000000a2'],
   ['delete', '/api/taxonomy/5'],
   ['post', '/api/taxonomy/bulk-delete'],
   ['post', '/api/taxonomy/replace'],
-  ['delete', '/api/admin/admins/invitations/inv_1'],
+  ['delete', '/api/admin/admins/invitations/00000000-0000-4000-8000-0000000000a1'],
   ['patch', '/api/admin/admins/om_other/reactivate'],
 ];
 

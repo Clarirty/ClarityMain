@@ -93,6 +93,16 @@ export function createTicketService(db = supabase, { notify = notifyTicketEvent 
     if (!CATEGORIES.includes(category)) throw ticketError(400, 'INVALID_TICKET', 'Elige una categoría válida.');
     if (!PRIORITIES.includes(priority)) throw ticketError(400, 'INVALID_TICKET', 'Elige una prioridad válida.');
 
+    // Developer puede elegir la empresa: si no existe, 404 claro en vez de un error de llave foránea de la base.
+    if (isTeam(actor) && input.company_id) {
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.company_id);
+      const { data: company, error: companyError } = isUuid
+        ? await db.from('companies').select('id').eq('id', input.company_id).maybeSingle()
+        : { data: null, error: null };
+      if (companyError) throw companyError;
+      if (!company) throw ticketError(404, 'COMPANY_NOT_FOUND', 'Esa empresa no existe.');
+    }
+
     const payload = {
       user_id: actor.id,
       // Developer puede abrir un ticket a nombre de una empresa; los demás, solo de la suya.

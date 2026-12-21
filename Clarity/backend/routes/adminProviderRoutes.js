@@ -10,7 +10,9 @@ import { sendError, sendOk, zodFieldErrors } from '../utils/actionResult.js';
 import { createCompanySchema } from '../validations/company.js';
 
 // Se monta detrás de `requireAdmin`: solo el equipo interno de Clarity.
+import { uuidParams } from '../utils/uuidParam.js';
 const router = express.Router();
+uuidParams(router, ['id'], 'No encontramos ese proveedor.');
 
 // GET /api/admin/providers
 router.get('/', async (req, res) => {

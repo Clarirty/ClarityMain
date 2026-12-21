@@ -36,7 +36,10 @@ import { inviteUserSchema } from '../validations/invitation.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { cleanPositionName } from '../utils/positionKey.js';
 
+import { uuidParams } from '../utils/uuidParam.js';
 const router = express.Router();
+// OJO: aquí `:id` es el id de organización de WorkOS (org_…), no un uuid; solo se validan los de la base.
+uuidParams(router, ['invitationId', 'positionId'], 'No encontramos lo que buscas en esta empresa.');
 
 // Todo lo que cuelga de `/:id` opera sobre una empresa cliente. Sin esta
 // guarda, el id de la Organization interna o de un proveedor pasaba tal cual
