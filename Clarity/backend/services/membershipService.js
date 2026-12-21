@@ -139,6 +139,9 @@ export async function deleteMembership(membershipId, organizationId) {
             position_status: 'pending',
             position_id: null,
             selected_position_id: null,
+            // Sin ninguna membresía ya no pertenece a esa empresa: si no se suelta, al invitarla a otra seguiría
+            // atada a la anterior (la empresa vieja la vería en su equipo y la cuenta quedaría bloqueada en la nueva).
+            company_id: null,
             full_name: row.email,
           })
           .eq('id', row.id);

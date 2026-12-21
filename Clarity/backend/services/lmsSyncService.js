@@ -57,13 +57,17 @@ export async function linkLmsUser({ email, fullName, workosUserId, workosOrganiz
   }
 
   if (existing) {
-    // Solo se completa la empresa si la fila no tenía ninguna: sin ella la
-    // persona queda sin organización y las rutas de empresa la rechazan.
+    // Se completa la empresa si la fila no tenía ninguna (sin ella las rutas de empresa la rechazan) y se cambia si
+    // la persona fue invitada a otra: queda en la nueva, con el cargo y el onboarding por rehacer (el cargo de la
+    // empresa anterior no sirve en la nueva; la llave compuesta (cargo, empresa) lo rechazaría).
+    const changesCompany = Boolean(company?.id) && existing.company_id !== company.id;
     const { error } = await supabase
       .from('users')
       .update({
         workos_user_id: workosUserId,
-        ...(!existing.company_id && company?.id ? { company_id: company.id } : {}),
+        ...(changesCompany && existing.company_id
+          ? { company_id: company.id, position_id: null, selected_position_id: null, position_status: 'pending', onboarding_completed: false }
+          : changesCompany ? { company_id: company.id } : {}),
       })
       .eq('id', existing.id);
     if (error) console.error('No se pudo vincular el usuario existente con WorkOS:', error);
