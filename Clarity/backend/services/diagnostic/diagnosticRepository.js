@@ -140,7 +140,7 @@ export function createSupabaseDiagnosticRepository(db = supabase) {
     },
 
     async upsertJobTitleSkills(jobTitle, skillIds) {
-      unwrap(await db.from('job_title_skills').upsert({ job_title: jobTitle, skill_ids: skillIds, source: 'manual', updated_at: new Date().toISOString() }, { onConflict: 'job_title' }));
+      unwrap(await db.from('job_title_skills').upsert({ job_title: jobTitle.trim().toLowerCase(), skill_ids: skillIds, source: 'manual', updated_at: new Date().toISOString() }, { onConflict: 'job_title' }));
     },
 
     async getEnrollmentsForUser(userId) {

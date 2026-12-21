@@ -190,10 +190,17 @@ export async function createProviderCourseVersion(scope, courseId, actor) {
     throw new ProviderCourseError(409, 'Ya hay una versión nueva de este curso en preparación o en revisión.');
   }
 
-  const created = await createCourse(
-    { ...source, version: nextVersion(source.version), status: 'draft' },
-    { provider_id: scope.providerId, created_by: scope.lmsUserId, review_status: 'draft', parent_course_id: courseId }
-  );
+  let created;
+  try {
+    created = await createCourse(
+      { ...source, version: nextVersion(source.version), status: 'draft' },
+      { provider_id: scope.providerId, created_by: scope.lmsUserId, review_status: 'draft', parent_course_id: courseId }
+    );
+  } catch (error) {
+    // Dos peticiones a la vez pasan la revisión de arriba; el índice único (script 0001) deja pasar solo una.
+    if (error?.code === '23505') throw new ProviderCourseError(409, 'Ya hay una versión nueva de este curso en preparación o en revisión.');
+    throw error;
+  }
 
   await logReviewEvent(created.id, 'version_created', actor, `Basada en la versión ${source.version ?? '1.0'}`);
   return created;
