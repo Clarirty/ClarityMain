@@ -1,3 +1,4 @@
+import { denyUnlessClarityAdmin } from './routeGuards.js';
 import { uuidSchema } from '../validations/ids.js';
 
 /**
@@ -6,8 +7,10 @@ import { uuidSchema } from '../validations/ids.js';
  */
 export function uuidParams(router, names, message = 'No encontramos lo que buscas.') {
   for (const name of names) {
-    router.param(name, (req, res, next, value) => (
-      uuidSchema.safeParse(value).success ? next() : res.status(404).json({ error: message, code: 'NOT_FOUND' })
-    ));
+    router.param(name, (req, res, next, value) => {
+      if (uuidSchema.safeParse(value).success) return next();
+      if (denyUnlessClarityAdmin(req, res)) return undefined; // un `member` recibe 403, no 404, en acciones solo-admin
+      return res.status(404).json({ error: message, code: 'NOT_FOUND' });
+    });
   }
 }

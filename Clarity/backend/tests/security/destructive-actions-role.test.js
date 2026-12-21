@@ -90,3 +90,13 @@ describe('DEV-06: un miembro sin rol admin no averigua qué empresas existen', (
     expect((await request(app).get('/api/admin/companies/org_NOEXISTE/members')).status).toBe(404);
   });
 });
+
+describe('ids mal formados y rol: el 403 va antes que el 404', () => {
+  it('un miembro recibe 403 (y el admin 404) en una acción solo-admin con un id que no es uuid', async () => {
+    state.adminMemberships = [{ id: 'om_member', role: { slug: 'member' } }];
+    expect((await request(app).patch('/api/admin/providers/zzz/status').send({ status: 'active' })).status).toBe(403);
+    invalidateAdminMembership();
+    state.adminMemberships = [{ id: 'om_admin', role: { slug: 'admin' } }];
+    expect((await request(app).patch('/api/admin/providers/zzz/status').send({ status: 'active' })).status).toBe(404);
+  });
+});

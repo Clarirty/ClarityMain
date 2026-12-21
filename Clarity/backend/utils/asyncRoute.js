@@ -5,8 +5,10 @@ import express from 'express';
  * queda sin manejar y puede tumbar el proceso. Este envoltorio los manda al
  * manejador central de errores.
  */
-export const asyncRoute = (handler) => (req, res, next) => {
-  Promise.resolve(handler(req, res, next)).catch(next);
+export const asyncRoute = (handler) => {
+  const wrapped = (req, res, next) => { Promise.resolve(handler(req, res, next)).catch(next); };
+  wrapped.wrapped = handler; // para que una guarda pueda reconocer el middleware original (ver routeGuards.js)
+  return wrapped;
 };
 
 const METHODS = ['all', 'get', 'post', 'put', 'patch', 'delete'];

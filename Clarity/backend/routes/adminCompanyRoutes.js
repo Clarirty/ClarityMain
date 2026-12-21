@@ -37,6 +37,7 @@ import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 import { cleanPositionName } from '../utils/positionKey.js';
 
 import { uuidParams } from '../utils/uuidParam.js';
+import { denyUnlessClarityAdmin } from '../utils/routeGuards.js';
 const router = safeRouter();
 // OJO: aquí `:id` es el id de organización de WorkOS (org_…), no un uuid; solo se validan los de la base.
 uuidParams(router, ['invitationId', 'positionId'], 'No encontramos lo que buscas en esta empresa.');
@@ -48,8 +49,7 @@ router.param('id', async (req, res, next, id) => {
   try {
     // Esta guarda corre antes que la de cada ruta: sin esto, un `member` recibía 404 ("no existe") en una acción
     // solo-admin sobre una empresa inexistente, y 403 sobre una real, y así sabía cuáles existen.
-    const adminOnly = req.route?.stack?.some(layer => layer.handle === requireClarityAdmin);
-    if (adminOnly && req.auth?.clarityRole !== 'admin') return requireClarityAdmin(req, res, next);
+    if (denyUnlessClarityAdmin(req, res)) return undefined;
     if (!(await isClientOrganization(id))) return sendError(res, 404, 'No encontramos esa empresa.');
     next();
   } catch (error) {

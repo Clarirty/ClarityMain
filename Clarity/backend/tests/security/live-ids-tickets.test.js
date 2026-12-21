@@ -46,9 +46,9 @@ describe('tickets: empresa inexistente y errores internos', () => {
     expect(res.body.code).toBe('COMPANY_NOT_FOUND');
   });
 
-  it('un company_id que no es uuid responde 404 sin consultar la base', async () => {
+  it('un company_id que no es uuid se rechaza (400) sin consultar la base', async () => {
     const res = await request(app).post('/api/tickets').send({ ...body, company_id: 'no-es-uuid' });
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(400);
   });
 
   it('un error interno de la base no muestra su código de Postgres', async () => {

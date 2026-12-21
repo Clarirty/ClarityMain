@@ -9,7 +9,6 @@ import { CHALLENGES } from './challenges/challengeCatalog.js';
 import { CARGO_COLUMN } from './people/userPosition.js';
 
 const mandatoryOrigins = new Set(['diagnostic', 'company']);
-const safeArray = value => Array.isArray(value) ? value : [];
 
 function readableOrigin(origin) {
   return ({ diagnostic: 'Diagnóstico', company: 'Empresa', assistant: 'Asistente', self: 'Iniciativa propia' })[origin] || 'Asignación';
