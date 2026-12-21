@@ -11,6 +11,9 @@ const MAX_PATH_LENGTH = 300;
  */
 export function auditTrail(req, res, next) {
   if (!MUTATING_METHODS.has(req.method)) return next();
+  // Algunas rutas lo montan antes de exigir sesión para que un intento sin sesión también quede registrado: no se repite.
+  if (req.auditTrailAttached) return next();
+  req.auditTrailAttached = true;
 
   res.on('finish', () => {
     const path = req.originalUrl.split('?')[0].slice(0, MAX_PATH_LENGTH);

@@ -14,7 +14,7 @@ import CourseImportActions from "./components/CourseImport/CourseImportPanel";
 import { useCourseCatalog } from "./hooks/useCourseCatalog";
 import { useCourseActions } from "./hooks/useCourseActions";
 import { useAuth } from "@/auth/useAuth";
-import { canRunTeamActions } from "@/pages/DashboardDeveloper/clarityRole";
+import { canRunTeamActions } from "@/auth/clarityRole";
 import { useInFlight } from "@/hooks/useInFlight";
 import { developerApi } from "./services/courseService";
 import "./CursosManagement.css";
