@@ -146,3 +146,26 @@ test('al confirmar el cargo se dispara la entrega del examen con el id de la per
   } finally { console.error = silent; }
   assert.equal(delivered.length, 2);
 });
+
+test('una persona de empresa sin cargo no puede dar por terminado el onboarding', async () => {
+  const db = fakeUsersDb();
+  const who = { ...identity, role: 'Usuario', company_id: 'c1', cargo: null };
+  await assert.rejects(
+    saveOnboardingName(who, { kind: 'workos', userId: 'w' }, { firstName: 'Ana' }, { db, workos: fakeWorkos().get, positions: async () => [{ id: 'p1', name: 'Analista' }] }),
+    { status: 400 },
+  );
+  assert.equal(db.updates.length, 0);
+});
+
+test('con cargo, sin catálogo o siendo el responsable de la empresa, el nombre sí cierra el onboarding', async () => {
+  const withCatalog = async () => [{ id: 'p1', name: 'Analista' }];
+  for (const [who, positions] of [
+    [{ ...identity, role: 'Usuario', company_id: 'c1', cargo: 'Analista' }, withCatalog],
+    [{ ...identity, role: 'Usuario', company_id: 'c1', cargo: null }, async () => []],
+    [{ ...identity, role: 'Admin', company_id: 'c1', cargo: null }, withCatalog],
+  ]) {
+    const db = fakeUsersDb();
+    await saveOnboardingName(who, { kind: 'workos', userId: 'w' }, { firstName: 'Ana' }, { db, workos: fakeWorkos().get, positions });
+    assert.equal(db.updates.length, 1);
+  }
+});

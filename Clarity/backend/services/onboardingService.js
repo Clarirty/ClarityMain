@@ -15,12 +15,18 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
  * `onboarding_completed: false` y el nombre que puso quien la invitó, o el correo si no había nada).
  * Nombre y apellido llegan por separado para no tener que adivinar dónde cortar un apellido de dos palabras.
  */
-export async function saveOnboardingName(identity, auth, input, { db = supabase, workos = getWorkosClient } = {}) {
+export async function saveOnboardingName(identity, auth, input, { db = supabase, workos = getWorkosClient, positions = listCompanyPositions } = {}) {
   const firstName = typeof input?.firstName === 'string' ? input.firstName.trim() : '';
   const lastName = typeof input?.lastName === 'string' ? input.lastName.trim() : '';
   if (!firstName) throw fail(400, 'El nombre es requerido.');
   if (!identity?.id) throw fail(400, 'Esta cuenta no tiene un perfil que completar.');
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
+
+  // Este paso marca el onboarding como terminado: una persona de empresa no lo cierra sin cargo (si falló el paso del
+  // cargo, quedaría sin cargo, sin examen y sin pantalla para elegirlo). Si la empresa aún no tiene cargos, no hay qué elegir.
+  if (identity.role === 'Usuario' && identity.company_id && !identity.cargo && (await positions(identity.companyOrganizationId)).length > 0) {
+    throw fail(400, 'Elige tu cargo para terminar.');
+  }
 
   const { error } = await db.from('users').update({ full_name: fullName, onboarding_completed: true }).eq('id', identity.id);
   if (error) {
