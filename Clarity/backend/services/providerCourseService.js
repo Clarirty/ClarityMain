@@ -171,7 +171,7 @@ export async function createProviderCourseVersion(scope, courseId, actor) {
 
   const { data: source, error } = await supabase
     .from('course_catalog')
-    .select('title, description, level, version, content_blocks, competencies, thumbnail_url, duration_hours, status, review_status')
+    .select('title, description, level, version, content_blocks, competencies, thumbnail_url, duration_hours, due_days, status, review_status')
     .eq('id', courseId)
     .maybeSingle();
   if (error || !source) throw NOT_FOUND();

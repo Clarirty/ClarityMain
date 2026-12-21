@@ -135,6 +135,12 @@ describe("rutas cargadas bajo demanda", { timeout: 20000 }, () => {
     expect(page.querySelector(".site-footer")).not.toBeNull();
   });
 
+  it("un profesor del proveedor que escribe /provider/equipo vuelve al panel", async () => {
+    stubApi({ ...USERS.Provider, providerRole: "instructor" });
+    await visit("/provider/equipo");
+    expect(window.location.pathname).toBe("/provider/dashboard");
+  });
+
   it("un rol sin permiso para el panel va a la pantalla de acceso denegado", async () => {
     stubApi(USERS.Usuario);
     const page = await visit("/developer/dashboard");
