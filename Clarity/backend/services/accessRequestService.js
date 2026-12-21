@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabase.js';
 import { inBackground } from '../utils/background.js';
 import { notifyAccessRequest } from './accessRequestNotifier.js';
+import { statusError } from '../utils/httpErrors.js';
 
 /**
  * Versión del texto de autorización de datos del formulario (src/features/leads, InterestStep).
@@ -9,6 +10,14 @@ import { notifyAccessRequest } from './accessRequestNotifier.js';
 export const CONSENT_VERSION = 'landing-2026-12';
 
 const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Tope total de solicitudes nuevas por hora, sin importar quién las envíe. Una landing recibe un puñado al día: esto no
+ * molesta a nadie real y acota el daño de un envío masivo con correos distintos, que ningún tope por IP detiene del todo
+ * (en Vercel cada instancia lleva su propia cuenta).
+ */
+export const HOURLY_LIMIT = 30;
+const HOUR_MS = 60 * 60 * 1000;
 
 const formatDate = (date) =>
   date.toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' });
@@ -28,10 +37,18 @@ export function createAccessRequestService({ db = supabase, notify = notifyAcces
     return data.length > 0;
   }
 
+  async function isOverHourlyLimit(at) {
+    const since = new Date(at.getTime() - HOUR_MS).toISOString();
+    const { data, error } = await db.from('access_requests').select('id').gte('created_at', since).limit(HOURLY_LIMIT);
+    if (error) throw error;
+    return data.length >= HOURLY_LIMIT;
+  }
+
   async function submit({ website, consent: _consent, ...request }) {
     if (website) return;
     const at = now();
     if (await isRepeated(request.email, at)) return;
+    if (await isOverHourlyLimit(at)) throw statusError(429, 'ACCESS_REQUESTS_BUSY', 'Recibimos muchas solicitudes en poco tiempo. Intente de nuevo en un rato.');
 
     const { error } = await db.from('access_requests').insert({
       name: request.name,
