@@ -238,6 +238,22 @@ describe('H-16 cierre de sesión', () => {
     expect(workosSpies.revokeSession).toHaveBeenCalledWith({ sessionId: 'sess_1' });
   });
 
+  it('una cuenta suspendida o de empresa inactiva también puede cerrar sesión', async () => {
+    authAs.employee();
+    state.identity = { ...state.identity, accountStatus: 'suspended' };
+    state.auth = { ...state.auth, sessionId: 'sess_2' };
+    expect((await request(app).get('/api/tickets')).status).toBe(403);
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(200);
+    expect(workosSpies.revokeSession).toHaveBeenCalledWith({ sessionId: 'sess_2' });
+  });
+
+  it('sin sesión el cierre no falla: solo deja la cookie limpia', async () => {
+    state.auth = null;
+    const res = await request(app).post('/api/auth/logout');
+    expect(res.status).toBe(200);
+  });
+
   it('si WorkOS falla al revocar, igual cierra la sesión local', async () => {
     authAs.employee();
     state.auth = { ...state.auth, sessionId: 'sess_1' };

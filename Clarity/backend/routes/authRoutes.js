@@ -1,7 +1,7 @@
 
 import { getAuthEnv } from '../config/env.js';
 import { ensureWorkosUser, getCachedOrganizations, getClarityOrganizationId, getWorkosClient } from '../config/workos.js';
-import { requireAuth } from '../middleware/requireAuth.js';
+import { attachAuth } from '../middleware/requireAuth.js';
 import { consumeOAuthNonce, createOAuthState, isInvitationToken, parseOAuthState, sanitizeReturnTo } from '../middleware/oauthState.js';
 import { destroySession, saveWorkosSession } from '../middleware/session.js';
 import { acceptInvitation, fetchInvitation } from '../services/invitationAcceptanceService.js';
@@ -218,11 +218,13 @@ router.get('/accept-invite/:token', asyncRoute(async (req, res) => {
  * manda `prompt: 'select_account'`, así que fuerza el selector de cuenta de
  * Google sin importar qué sesión haya quedado viva.
  */
-router.post('/logout', requireAuth, asyncRoute(async (req, res) => {
+// `attachAuth` y no `requireAuth`: una cuenta suspendida o de empresa inactiva tiene sesión válida pero `requireAuth` le
+// responde 403, y entonces no podría cerrarla ni entrar con otra cuenta. Cerrar sesión debe funcionar siempre (y sin sesión también).
+router.post('/logout', attachAuth, asyncRoute(async (req, res) => {
   // Revoca la sesión en WorkOS para que una cookie copiada deje de servir. Es
   // una llamada a la API (no la página de logout de arriba) y no bloquea: si
   // falla, igual se cierra la sesión local.
-  if (req.auth.sessionId) {
+  if (req.auth?.sessionId) {
     try {
       await getWorkosClient().userManagement.revokeSession({ sessionId: req.auth.sessionId });
     } catch (error) {
