@@ -1,11 +1,11 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { validateBody } from '../middleware/validateBody.js';
 import { createAccessRequestService } from '../services/accessRequestService.js';
 import { accessRequestSchema } from '../validations/accessRequest.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
 /** Formulario público de la landing: sin sesión. El tope por IP se monta en app.js. */
-const router = express.Router();
+const router = safeRouter();
 const accessRequests = createAccessRequestService();
 
 const handle = routeHandler((res, error) =>

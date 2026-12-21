@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { challengeActionLimiter } from '../middleware/rateLimits.js';
 import { requireCourseManager } from '../middleware/requireCourseManager.js';
@@ -26,7 +26,7 @@ export async function requireLearner(req, res, next) {
   } catch (error) { next(error); }
 }
 
-export const learnerRouter = express.Router();
+export const learnerRouter = safeRouter();
 learnerRouter.use(requireLearner);
 learnerRouter.param('id', checkId);
 
@@ -48,7 +48,7 @@ learnerRouter.post('/:id/restart', challengeActionLimiter, handle(async (req, re
 }));
 
 /** Gestión de desafíos, solo para el equipo de Clarity (/api/challenge-admin). */
-export const adminRouter = express.Router();
+export const adminRouter = safeRouter();
 adminRouter.use(requireCourseManager);
 adminRouter.use((req, res, next) => (req.courseActor.role === 'Developer' ? next() : res.status(403).json({ error: 'Esta acción es del equipo de Clarity.' })));
 adminRouter.param('id', checkId);

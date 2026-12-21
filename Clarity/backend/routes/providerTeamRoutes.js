@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 
 import { validateBody } from '../middleware/validateBody.js';
@@ -7,7 +7,7 @@ import { inviteInstructor, listProviderTeam, removeTeamMember, revokeTeamInvitat
 import { routeHandler } from '../utils/routeHandler.js';
 
 // Se monta detrás de `requireProvider`; además, todo el equipo es solo del jefe.
-const router = express.Router();
+const router = safeRouter();
 
 router.use((req, res, next) => {
   if (req.provider.providerRole !== 'owner') {

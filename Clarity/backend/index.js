@@ -30,3 +30,8 @@ const shutdown = (signal) => {
 };
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
+
+// Una promesa rechazada sin manejar mata el proceso en Node 15+: se registra y el servidor sigue atendiendo a todos.
+process.on('unhandledRejection', (reason) => {
+  console.error('[BACKEND] unhandledRejection:', reason instanceof Error ? reason.stack : reason);
+});

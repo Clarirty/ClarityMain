@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { resolveLmsIdentity } from '../services/identityService.js';
 import { notifyingWriteLimiter, ticketReplyLimiter } from '../middleware/rateLimits.js';
@@ -7,7 +7,7 @@ import { createTicketService } from '../services/ticketService.js';
 import { createTicketSchema, ticketActivitySchema, ticketStatusSchema } from '../validations/ticket.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
-const router = express.Router();
+const router = safeRouter();
 const tickets = createTicketService();
 
 router.use(async (req, res, next) => {

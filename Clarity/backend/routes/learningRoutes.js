@@ -1,4 +1,4 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 import { z } from 'zod';
 import { notifyingWriteLimiter, quizAttemptLimiter } from '../middleware/rateLimits.js';
 import { resolveLmsIdentity } from '../services/identityService.js';
@@ -10,7 +10,7 @@ import { createLearningService } from '../services/learningService.js';
 import { matchesLearningScope } from '../services/learningPolicy.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
 
-const router = express.Router();
+const router = safeRouter();
 const learning = createLearningService();
 const progress = createLearningProgressService();
 router.use(async (req, res, next) => {

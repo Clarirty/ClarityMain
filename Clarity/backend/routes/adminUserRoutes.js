@@ -1,10 +1,10 @@
-import express from 'express';
+import { safeRouter } from '../utils/asyncRoute.js';
 
 import { deleteUserAccount, getUser, listUsers } from '../services/adminUserService.js';
 import { sendError, sendOk } from '../utils/actionResult.js';
 import { requireClarityAdmin } from '../middleware/requireAdmin.js';
 
-const router = express.Router();
+const router = safeRouter();
 
 // GET /api/admin/users
 router.get('/', async (req, res) => {

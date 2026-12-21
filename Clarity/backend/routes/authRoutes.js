@@ -1,4 +1,3 @@
-import express from 'express';
 
 import { getAuthEnv } from '../config/env.js';
 import { ensureWorkosUser, getCachedOrganizations, getClarityOrganizationId, getWorkosClient } from '../config/workos.js';
@@ -6,11 +5,11 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { consumeOAuthNonce, createOAuthState, isInvitationToken, parseOAuthState, sanitizeReturnTo } from '../middleware/oauthState.js';
 import { destroySession, saveWorkosSession } from '../middleware/session.js';
 import { acceptInvitation, fetchInvitation } from '../services/invitationAcceptanceService.js';
-import { asyncRoute } from '../utils/asyncRoute.js';
+import { asyncRoute, safeRouter } from '../utils/asyncRoute.js';
 
 // Inicio de sesión con Google (WorkOS), invitaciones y cierre de sesión. La identidad y el
 // onboarding están en onboardingRoutes.js.
-const router = express.Router();
+const router = safeRouter();
 
 /**
  * Login propio contra WorkOS (no la pantalla hospedada de AuthKit).
