@@ -73,17 +73,19 @@ export async function findLmsUser(auth, db = supabase) {
   return withPositionNames(byEmail.data) ?? null;
 }
 
-async function isClarityTeamMember(userId) {
+/** Membresía interna de Clarity: `{ role }` (slug en WorkOS: 'admin' | 'member') o `null` si no es del equipo. */
+async function clarityTeamMembership(userId) {
   try {
     const memberships = await getWorkosClient().userManagement.listOrganizationMemberships({
       userId,
       organizationId: getClarityOrganizationId(),
       statuses: ['active'],
     });
-    return memberships.data.length > 0;
+    const membership = memberships.data[0];
+    return membership ? { role: membership.role?.slug ?? null } : null;
   } catch (error) {
     console.error('[identity] No se pudo consultar la membresía interna:', error.message);
-    return false;
+    return null;
   }
 }
 
@@ -212,15 +214,16 @@ async function reconcileCargoStatus(lmsUser) {
 }
 
 export async function resolveLmsIdentity(auth) {
-  let [lmsUser, isTeam, provider, tableAccess] = await Promise.all([
+  let [lmsUser, teamMembership, provider, tableAccess] = await Promise.all([
     findLmsUser(auth),
     // Una sesión heredada no tiene usuario de WorkOS al que consultarle
     // membresías: su rol sale exclusivamente de public.users.
-    auth.kind === 'workos' ? isClarityTeamMember(auth.userId) : Promise.resolve(false),
+    auth.kind === 'workos' ? clarityTeamMembership(auth.userId) : Promise.resolve(null),
     resolveProviderContext(auth),
     resolveProviderTableAccess(auth),
   ]);
   lmsUser = await reconcileCargoStatus(lmsUser);
+  const isTeam = Boolean(teamMembership);
 
   if (!lmsUser && (isTeam || provider)) lmsUser = await ensureLmsUser(auth, isTeam ? 'Developer' : 'Provider');
 
@@ -280,6 +283,8 @@ export async function resolveLmsIdentity(auth) {
     // entró por WorkOS pero nadie la dio de alta en el LMS.
     linkedToLms: Boolean(lmsUser),
     isClarityTeam: isTeam,
+    // 'admin' | 'member' | null. El 'member' no puede ejecutar acciones destructivas (ver requireClarityAdmin).
+    clarityRole: teamMembership?.role ?? null,
     // Solo para `Provider`: a qué corporación pertenece y su nivel dentro de
     // ella ('owner' jefe | 'instructor' profesor).
     providerId: provider?.providerId ?? null,

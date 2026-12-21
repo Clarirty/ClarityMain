@@ -112,6 +112,16 @@ describe("useCourseActions: una acción de cada tipo a la vez", () => {
   });
 });
 
+describe("useCourseActions: error al eliminar", () => {
+  it("si el servidor rechaza el borrado, el diálogo conserva el curso para reintentar", async () => {
+    api.deleteCourse.mockRejectedValueOnce(new Error("Solo un administrador de Clarity puede eliminar cursos."));
+    await act(async () => actions.courseHandlers.onDelete(course));
+    await act(async () => actions.dialogs.onConfirmDelete());
+    expect(actions.dialogs.deleteOpen).toBe(true);
+    expect(actions.dialogs.courseToDelete).toEqual(course);
+  });
+});
+
 describe("useCourseActions: antes de borrar dice qué se pierde", () => {
   it("al pedir borrar consulta cuántas personas tienen el curso", async () => {
     api.getDeletionImpact.mockResolvedValue({ status: "published", enrollments: 3, completed: 1, inProgress: 2 });
