@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, BookOpen, CheckCircle2, Clock, Plus, Send } from "lucide-react";
 import { SectionHeader } from "@/components/layout";
-import { Spinner, useToast } from "@/components/feedback";
+import { Alert, Spinner, useToast } from "@/components/feedback";
 import { Badge, Button, EmptyState, StatCard } from "@/components/ui";
 import { useAuth } from "@/auth/useAuth";
 import { lessonCount } from "@/lib/courseContent";
@@ -64,16 +64,22 @@ const DashboardProveedor = () => {
 
   const [courses, setCourses] = useState(null);
   const [team, setTeam] = useState(null);
+  // Un fallo de carga no es «no tienes cursos»: se muestra el error con «Reintentar» y no el aviso de «crea tu primer curso».
+  const [loadError, setLoadError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
     providerCourseApi
       .getCourses()
-      .then(setCourses)
+      .then((list) => { if (active) { setCourses(list); setLoadError(false); } })
       .catch(() => {
+        if (!active) return;
         toast.error("No pudimos cargar tus cursos.");
-        setCourses([]);
+        setLoadError(true);
       });
-  }, [toast]);
+    return () => { active = false; };
+  }, [toast, attempt]);
 
   useEffect(() => {
     if (!isOwner) return;
@@ -98,6 +104,15 @@ const DashboardProveedor = () => {
 
   const goToCourses = () => navigate("/provider/cursos");
   const providerName = user?.providerName ?? user?.providerAccess?.providerName;
+
+  if (courses === null && loadError) {
+    return (
+      <Alert variant="danger" title="No pudimos cargar tus cursos">
+        Revisa tu conexión e inténtalo de nuevo.
+        <Button variant="outline" onClick={() => { setLoadError(false); setAttempt((n) => n + 1); }}>Reintentar</Button>
+      </Alert>
+    );
+  }
 
   if (courses === null) {
     return (
