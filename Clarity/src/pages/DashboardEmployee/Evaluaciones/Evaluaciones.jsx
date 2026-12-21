@@ -67,7 +67,7 @@ const Evaluaciones = () => {
     return (
       <div className="evaluaciones-container">
         <SectionHeader title="Evaluación diagnóstica" subtitle="Elige la mejor respuesta para cada situación. Puedes salir y retomarla después." />
-        <ExamPlayer exam={pendingExam} onFinished={closePlayer} onCancel={() => setTakingExam(false)} />
+        <ExamPlayer exam={pendingExam} onFinished={closePlayer} onCancel={closePlayer} />
       </div>
     );
   }

@@ -23,13 +23,9 @@ import "./QuizPlayer.css";
 const PASS_PERCENT = 70;
 
 const QuizPlayer = ({ quizData = {}, onComplete, onGrade }) => {
-  const questions = quizData.questions || [
-    {
-      question: "¿Cuál es el objetivo principal de este módulo?",
-      options: ["Comprender la arquitectura", "Aprender buenas prácticas", "Implementar la solución", "Todas las anteriores"],
-      correctIndex: 3
-    }
-  ];
+  // Sin preguntas no hay nada que evaluar: antes se mostraba una pregunta de ejemplo escrita en el código (que se
+  // calificaba como si fuera del curso) o, con una lista vacía, la pantalla se rompía.
+  const questions = Array.isArray(quizData.questions) ? quizData.questions : [];
 
   const [gameStarted, setGameStarted] = useState(false);
   const [currentQIndex, setCurrentQIndex] = useState(0);
@@ -42,6 +38,14 @@ const QuizPlayer = ({ quizData = {}, onComplete, onGrade }) => {
 
   const currentQ = questions[currentQIndex] || questions[0];
   const totalQuestions = questions.length;
+
+  if (totalQuestions === 0) {
+    return (
+      <Alert variant="info" title="Este cuestionario aún no tiene preguntas">
+        Quien creó el curso todavía no las agregó. Puedes continuar con el resto del contenido.
+      </Alert>
+    );
+  }
 
   const handleStartGame = () => {
     setGameStarted(true);

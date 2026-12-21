@@ -8,6 +8,9 @@ import React, { useCallback, useRef, useEffect } from "react";
  * @param {Object} videoData - Datos del video { provider, url }
  * @param {Function} onProgressUpdate - Callback (progressPercentage, isCompleted)
  */
+// Archivos de video que el navegador reproduce directamente (se ignora la consulta de la URL, p. ej. enlaces firmados).
+const DIRECT_VIDEO = /\.(mp4|webm|ogg)(\?.*)?$/i;
+
 const VideoPlayer = ({ videoData, onProgressUpdate }) => {
   const videoRef = useRef(null);
   const ytPlayerRef = useRef(null);
@@ -23,7 +26,7 @@ const VideoPlayer = ({ videoData, onProgressUpdate }) => {
   // Extraer ID de YouTube si aplica
   const getYouTubeId = (urlStr) => {
     if (!urlStr) return null;
-    const match = urlStr.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^&?/\s]{11})/);
+    const match = urlStr.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})/);
     return match ? match[1] : null;
   };
 
@@ -34,10 +37,6 @@ const VideoPlayer = ({ videoData, onProgressUpdate }) => {
 
     if (intervalRef.current) clearInterval(intervalRef.current);
 
-    // Si el video no es de YouTube ni MP4 HTML5 directo (ej: iframe genérico), notificar desbloqueo para no congelar la app
-    if (videoUrl && !ytVideoId && !videoUrl.match(/\.(mp4|webm|ogg)$/i)) {
-      progressRef.current?.(100, true);
-    }
   }, [videoUrl, ytVideoId]);
 
   const stopYTTracking = useCallback(() => {
@@ -178,7 +177,23 @@ const VideoPlayer = ({ videoData, onProgressUpdate }) => {
     );
   }
 
-  // RENDER PARA VIDEO DIRECTO (MP4) O EMBEDS
+  // Ni YouTube ni un archivo de video: no hay forma de saber cuánto se vio. Antes se daba por visto al instante, sin
+  // que se reprodujera nada; ahora la persona lo abre y confirma ella que lo vio.
+  if (videoUrl && !DIRECT_VIDEO.test(videoUrl)) {
+    return (
+      <div className="course-video-wrapper-clean">
+        <p>Este video se reproduce en otra página, por eso no podemos seguir tu avance.</p>
+        <p>
+          <a href={videoUrl} target="_blank" rel="noopener noreferrer">Abrir el video</a>
+        </p>
+        <button type="button" className="btn btn--primary" onClick={() => progressRef.current?.(100, true)}>
+          Ya lo vi, continuar
+        </button>
+      </div>
+    );
+  }
+
+  // RENDER PARA VIDEO DIRECTO (MP4)
   return (
     <div className="course-video-wrapper-clean">
       <div className="course-viewer-page__video-wrapper">
