@@ -8,7 +8,7 @@ export const COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'];
 // Acá se acotan los que pueden romper algo.
 export const courseSchema = z
   .object({
-    title: z.string().trim().min(1, 'El título es obligatorio.').max(200),
+    title: z.string().trim().min(1, 'El título es obligatorio.').max(100, 'El título admite hasta 100 caracteres.'),
     description: z.string().trim().max(300, 'La descripción admite hasta 300 caracteres.').nullish(),
     status: z.enum(COURSE_STATUSES).optional(),
     // Mismos límites que las columnas de `courses` (db/schema/05_courses.sql): antes pasaban sin validar y un valor
