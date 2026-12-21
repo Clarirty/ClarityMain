@@ -9,6 +9,7 @@ import {
   updateCourse,
   updateCourseContent,
 } from './courseService.js';
+import { hasIncompleteBlocks } from './coursePolicy.js';
 import { uploadCourseImage } from './courses/courseImages.js';
 import { COURSE_LIST_COLUMNS } from './courses/courseColumns.js';
 
@@ -100,6 +101,10 @@ export async function submitProviderCourseForReview(scope, courseId, actor) {
   const course = await findEditableCourse(scope, courseId);
   if (!Array.isArray(course.content_blocks) || course.content_blocks.length === 0) {
     throw new ProviderCourseError(400, 'Agrega contenido al curso antes de enviarlo a revisión.');
+  }
+  // Un borrador puede tener bloques a medias; lo que llega a revisión, no (una lectura vacía o un quiz sin preguntas).
+  if (hasIncompleteBlocks(course.content_blocks)) {
+    throw new ProviderCourseError(400, 'Completa las lecturas, videos y preguntas antes de enviarlo a revisión. Puedes guardar el borrador mientras los preparas.');
   }
   // Como todo curso publicado, necesita plazo para completarlo (lo usan las empresas al asignarlo).
   if (!course.due_days) {

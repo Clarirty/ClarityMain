@@ -29,6 +29,18 @@ const courseBlock = blockShape.superRefine(checkBlock);
 /** Mismas reglas, pero conserva los campos extra del bloque: lo usan los cursos de proveedor y del equipo. */
 export const looseCourseBlock = blockShape.passthrough().superRefine(checkBlock);
 
+/**
+ * ¿Algún bloque está a medias? Lectura sin texto (ni imagen), quiz sin preguntas o con preguntas/opciones vacías,
+ * video sin enlace http(s). Un borrador puede tenerlos; publicar o enviar a revisión, no.
+ */
+export const hasIncompleteBlocks = blocks => (blocks || []).some(block => {
+  const data = block?.data ?? {};
+  if (block?.type === 'rich_text') return !String(data.text ?? '').replace(/<[^>]*>/g, '').trim() && !/<img\s/i.test(data.text || '');
+  if (block?.type === 'quiz') return !data.questions?.length || data.questions.some(question => !question.question?.trim() || question.options?.some(option => !option?.trim()));
+  if (block?.type === 'video') { try { return !['https:', 'http:'].includes(new URL(data.url).protocol); } catch { return true; } }
+  return true;
+});
+
 export const courseInputSchema = z.object({
   creation_key: uuidSchema.optional(),
   title: z.string().trim().min(1).max(100),
@@ -96,12 +108,7 @@ export function validatePublication(actor, input, { previous = null } = {}) {
   if (input.status === 'published' && !input.content_blocks.length) {
     throw statusError(400, 'CONTENT_REQUIRED', 'Añade contenido antes de publicar el curso.');
   }
-  if (input.status === 'published' && input.content_blocks.some(block => {
-    if (block.type === 'rich_text') return !block.data.text?.replace(/<[^>]*>/g, '').trim() && !/<img\s/i.test(block.data.text || '');
-    if (block.type === 'quiz') return !block.data.questions.length || block.data.questions.some(question => !question.question.trim() || question.options.some(option => !option.trim()));
-    if (block.type === 'video') { try { return !['https:', 'http:'].includes(new URL(block.data.url).protocol); } catch { return true; } }
-    return true;
-  })) throw statusError(400, 'INCOMPLETE_CONTENT', 'Completa las lecturas, videos y preguntas antes de publicar. Puedes guardar un borrador mientras los preparas.');
+  if (input.status === 'published' && hasIncompleteBlocks(input.content_blocks)) throw statusError(400, 'INCOMPLETE_CONTENT', 'Completa las lecturas, videos y preguntas antes de publicar. Puedes guardar un borrador mientras los preparas.');
   // Todo curso publicado lleva plazo, sea sugerencia u obligatorio: es lo que se da al asignarlo. El borrador puede no tenerlo.
   if (input.status === 'published' && !input.due_days) {
     throw statusError(400, 'DUE_DAYS_REQUIRED', 'Define el plazo para completar el curso (de 1 a 365 días) antes de publicarlo.');
