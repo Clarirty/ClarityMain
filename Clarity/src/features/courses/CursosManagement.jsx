@@ -14,6 +14,7 @@ import CourseImportActions from "./components/CourseImport/CourseImportPanel";
 import { useCourseCatalog } from "./hooks/useCourseCatalog";
 import { useCourseActions } from "./hooks/useCourseActions";
 import { useAuth } from "@/auth/useAuth";
+import { canRunTeamActions } from "@/pages/DashboardDeveloper/clarityRole";
 import { useInFlight } from "@/hooks/useInFlight";
 import { developerApi } from "./services/courseService";
 import "./CursosManagement.css";
@@ -88,6 +89,12 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
     openEditWizard,
   });
 
+  // Aprobar, rechazar y tomar una revisión publican o bloquean un curso de proveedor: el servidor las limita al rol
+  // `admin` del equipo, así que a un `member` no se le ofrecen.
+  const courseHandlers = canRunTeamActions(user)
+    ? actions.courseHandlers
+    : { ...actions.courseHandlers, onReview: undefined, onClaim: undefined, onRelease: undefined };
+
   const versionsFamily = catalog.families.find((family) => family.key === actions.versionsFamilyKey) ?? null;
 
   /* ── RENDERIZADO POR VISTAS ── */
@@ -155,7 +162,7 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
           canCreateVersion={catalog.canCreateVersion}
           currentReviewerId={myReviewerId}
           reviewMode={reviewMode}
-          {...actions.courseHandlers}
+          {...courseHandlers}
           onAccess={companyAccess ? setAccessCourse : undefined}
         />
       )}
@@ -166,7 +173,7 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         versionsFamily={versionsFamily}
         canCreateVersion={catalog.canCreateVersion}
         currentReviewerId={myReviewerId}
-        courseHandlers={actions.courseHandlers}
+        courseHandlers={courseHandlers}
         loadReviewEvents={api.getCourseReviews}
       />
     </div>
