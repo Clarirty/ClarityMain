@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { looseCourseBlock } from '../services/coursePolicy.js';
 
 export const COURSE_STATUSES = ['draft', 'published', 'archived'];
 
@@ -10,7 +11,7 @@ export const courseSchema = z
     description: z.string().trim().max(300, 'La descripción admite hasta 300 caracteres.').nullish(),
     status: z.enum(COURSE_STATUSES).optional(),
     competencies: z.array(z.string().trim().min(1).max(120)).max(3).optional(),
-    content_blocks: z.array(z.object({}).passthrough()).max(500).optional(),
+    content_blocks: z.array(looseCourseBlock).max(500).optional(),
     // Plazo para completarlo desde que se asigna (lo define quien crea el curso). null = no vence. Script 0037.
     due_days: z.number().int().min(1, 'El plazo va de 1 a 365 días.').max(365, 'El plazo va de 1 a 365 días.').nullable().optional(),
   })
@@ -28,7 +29,7 @@ export const courseReviewSchema = z
     message: 'Explica el motivo del rechazo para que el proveedor pueda corregirlo.',
   });
 
-export const courseContentSchema = z.object({ content_blocks: z.array(z.object({}).passthrough()).max(500) });
+export const courseContentSchema = z.object({ content_blocks: z.array(looseCourseBlock).max(500) });
 
 const IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 
