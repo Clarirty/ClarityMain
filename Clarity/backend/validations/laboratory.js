@@ -1,7 +1,10 @@
 import { z } from 'zod';
 
+import { uuidSchema } from './ids.js';
+
 const jobTitle = z.string().trim().min(2, 'El cargo es muy corto.').max(120, 'El cargo es muy largo.');
-const id = z.string().trim().min(1).max(64);
+// Ids de usuario y habilidad: uuid. Con un texto cualquiera Postgres respondía 22P02 y la API un 500.
+const id = uuidSchema;
 const skillIds = z.array(id).min(1, 'Selecciona al menos una habilidad.').max(50);
 
 export const resolveSkillsSchema = z.object({ jobTitle });

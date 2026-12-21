@@ -12,7 +12,8 @@ export const createTicketSchema = z.object({
   description: z.string().trim().min(1, 'La descripción es obligatoria.').max(5000, 'La descripción es muy larga.'),
   priority: z.string().trim().max(50).optional(),
   category: z.string().trim().max(50).optional(),
-  company_id: z.string().trim().max(64).optional(),
+  // Solo el equipo de Clarity la envía; vacía significa "la de quien crea el ticket".
+  company_id: z.union([z.literal(''), z.uuid()]).optional(),
   attachment_url: z
     .string()
     .max(MAX_ATTACHMENT_LENGTH)
