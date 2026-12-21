@@ -15,6 +15,7 @@ import { createCourseImportService, IMPORT_MAX_FILES } from '../services/courses
 import { updateCourseStatus } from '../services/courses/courseStatus.js';
 import { courseContentSchema, courseReviewSchema, courseSchema, courseStatusSchema, uploadImageSchema } from '../validations/course.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
+import { paginate } from '../utils/pagination.js';
 
 const router = safeRouter();
 const courses = createCourseManagementService();
@@ -83,7 +84,7 @@ router.get('/companies/lookup', handle(async (req, res) => {
 }));
 router.get('/taxonomy', handle(() => courses.taxonomy()));
 router.get('/content-needs', handle(async (req, res) => res.json(await courses.listContentNeeds(req.courseActor))));
-router.get('/', handle(async (req, res) => res.json(await courses.list(req.courseActor))));
+router.get('/', handle(async (req, res) => res.json(paginate(req, res, await courses.list(req.courseActor)))));
 router.get('/:id', handle(req => courses.viewCourse(req.courseActor, req.params.id)));
 // Antes de confirmar un borrado: cuántas personas tienen el curso (su avance se borra con él).
 router.get('/:id/deletion-impact', handle(req => courses.deletionImpact(req.courseActor, req.params.id)));

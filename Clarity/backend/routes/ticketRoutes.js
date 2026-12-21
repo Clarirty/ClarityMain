@@ -7,6 +7,7 @@ import { validateBody } from '../middleware/validateBody.js';
 import { createTicketService } from '../services/ticketService.js';
 import { createTicketSchema, ticketActivitySchema, ticketStatusSchema } from '../validations/ticket.js';
 import { routeHandler, sendStatusError } from '../utils/routeHandler.js';
+import { paginate } from '../utils/pagination.js';
 
 const router = safeRouter();
 const tickets = createTicketService();
@@ -25,7 +26,7 @@ router.param('id', (req, res, next, id) => (idSchema.safeParse(id).success ? nex
 
 const handle = routeHandler((res, error) => sendStatusError(res, error, { label: 'tickets', fallback: 'No pudimos completar la operación con el ticket.' }));
 
-router.get('/', handle(req => tickets.list(req.ticketActor, { status: req.query.status })));
+router.get('/', handle(async (req, res) => paginate(req, res, await tickets.list(req.ticketActor, { status: req.query.status }))));
 router.get('/:id', handle(req => tickets.get(req.ticketActor, req.params.id)));
 router.post('/', notifyingWriteLimiter, validateBody(createTicketSchema), handle(async (req, res) => { res.status(201); return tickets.create(req.ticketActor, req.body || {}); }));
 router.post('/:id/activity', ticketReplyLimiter, validateBody(ticketActivitySchema), handle(async (req, res) => { res.status(201); return tickets.addActivity(req.ticketActor, req.params.id, req.body || {}); }));
