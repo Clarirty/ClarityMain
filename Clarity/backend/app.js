@@ -17,6 +17,7 @@ import providerCourseRoutes from './routes/providerCourseRoutes.js';
 import providerTaxonomyRoutes from './routes/providerTaxonomyRoutes.js';
 import providerTeamRoutes from './routes/providerTeamRoutes.js';
 import adminProviderRoutes from './routes/adminProviderRoutes.js';
+import { requireLearner } from './middleware/requireLearner.js';
 import authRoutes from './routes/authRoutes.js';
 import onboardingRoutes from './routes/onboardingRoutes.js';
 import userRoutes from './routes/userRoutes.js';
@@ -111,7 +112,7 @@ app.use('/api/dashboard', requireAdmin, dashboardRoutes);
 // Cursos: el router comprueba que sea del equipo de Clarity (Developer) o administrador activo de una empresa.
 app.use('/api/courses', requireAuth, denyProvider, courseRoutes);
 // Aprendizaje de la persona de la sesión: cada ruta se limita a su propia identidad y empresa.
-app.use('/api/learning', requireAuth, denyProvider, learningRoutes);
+app.use('/api/learning', requireAuth, denyProvider, requireLearner, learningRoutes);
 app.use('/api/learning-insights', requireAuth, denyProvider, learningInsightsRoutes);
 // Desafíos: los de la persona de la sesión, y su gestión (solo el equipo de Clarity, ver challengeRoutes).
 app.use('/api/challenges', requireAuth, denyProvider, challengeRoutes);

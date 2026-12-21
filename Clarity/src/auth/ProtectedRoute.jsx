@@ -19,8 +19,9 @@ import { useAuth } from "./useAuth";
  *
  * @param {string[]} [allow] Roles permitidos. Si se omite, basta con estar autenticado.
  * @param {boolean} [allowProviderAccess] También deja pasar a quien tiene `user.providerAccess`.
+ * @param {(user: object) => boolean} [canEnter] Condición extra además del rol (p. ej. un Admin solo entra al panel de empleado si su empresa lo capacita).
  */
-export default function ProtectedRoute({ allow, allowProviderAccess = false }) {
+export default function ProtectedRoute({ allow, allowProviderAccess = false, canEnter }) {
   const { user, isLoading, isAuthenticated, hadSession, identityError } = useAuth();
   const location = useLocation();
 
@@ -52,7 +53,7 @@ export default function ProtectedRoute({ allow, allowProviderAccess = false }) {
   // `allowProviderAccess`: además de los roles de `allow`, deja pasar a quien
   // tiene otro rol principal pero es jefe/profesor de un proveedor.
   const hasProviderAccess = allowProviderAccess && Boolean(user.providerAccess);
-  if (allow && !allow.includes(user.role) && !hasProviderAccess) {
+  if ((allow && !allow.includes(user.role) && !hasProviderAccess) || (canEnter && !canEnter(user))) {
     return <Navigate to="/forbidden" replace />;
   }
 

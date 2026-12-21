@@ -142,6 +142,21 @@ describe("rutas cargadas bajo demanda", { timeout: 20000 }, () => {
     expect(page.textContent.length).toBeGreaterThan(10);
   });
 
+  it.each([
+    ["un Developer", () => USERS.Developer],
+    ["un Admin cuya empresa no lo capacita", () => ({ ...USERS.Admin, adminsTrain: false })],
+  ])("%s no entra al panel de empleado escribiendo la URL", async (_who, makeUser) => {
+    stubApi(makeUser());
+    await visit("/employee/dashboard");
+    expect(window.location.pathname).toBe("/forbidden");
+  });
+
+  it("un Admin cuya empresa sí lo capacita entra al panel de empleado", async () => {
+    stubApi({ ...USERS.Admin, adminsTrain: true });
+    await visit("/employee/dashboard");
+    expect(window.location.pathname).toBe("/employee/dashboard");
+  });
+
   it("sin sesión, una ruta de panel lleva al login", async () => {
     stubApi(null);
     await visit("/employee/cursos");
