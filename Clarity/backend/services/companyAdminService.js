@@ -209,10 +209,11 @@ export async function deleteCompany(organizationId) {
  * capaciten: habilita en su panel el acceso a la vista de empleado, sin tocar su rol.
  */
 export async function setAdminsTrain(organizationId, enabled) {
-  const { error } = await supabase.from('companies').update({ admins_train: enabled }).eq('workos_organization_id', organizationId);
+  const { data, error } = await supabase.from('companies').update({ admins_train: enabled }).eq('workos_organization_id', organizationId).select('id').maybeSingle();
 
-  if (error) {
-    console.error('No se pudo actualizar la capacitación de administradores:', error);
+  // Sin fila no hay cambio: no se responde «ok» por una empresa que no existe en el LMS.
+  if (error || !data) {
+    if (error) console.error('No se pudo actualizar la capacitación de administradores:', error);
     return { ok: false, error: 'No pudimos guardar el cambio.' };
   }
   return { ok: true, data: undefined };
