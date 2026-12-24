@@ -14,7 +14,7 @@ import "./Select.css";
  * @param {string} placeholder - Texto por defecto cuando no hay selección
  * @param {boolean} disabled   - Deshabilita el control (no se abre ni responde al teclado)
  */
-const Select = ({ options = [], label, ariaLabel, value, onChange, placeholder = "Seleccionar...", className = "", disabled = false, ...props }) => {
+const Select = ({ options = [], label, ariaLabel, value, onChange, placeholder = "Seleccionar...", className = "", disabled = false, fullWidth: _fullWidth, ...props }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [coords, setCoords] = useState({ top: 0, left: 0, width: 0, maxHeight: 260 });

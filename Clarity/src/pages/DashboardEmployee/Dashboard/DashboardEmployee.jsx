@@ -85,7 +85,7 @@ const DashboardEmployee = () => {
   return (
     <div className="dashboard-employee-container">
       <EmployeeHeader employee={employee} />
-      {!isLoading && !error && !isEmpty && <DailyChallengeNotice />}
+      {!isLoading && !error && <DailyChallengeNotice />}
       {content}
     </div>
   );

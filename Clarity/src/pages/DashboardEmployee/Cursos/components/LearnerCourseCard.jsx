@@ -66,7 +66,7 @@ export default function LearnerCourseCard({ course, onOpen, busy = false, showRe
           </div>
         )}
         <div className="learner-card__actions">
-          <Button size="sm" variant={enrolled && !completed && percent > 0 ? 'primary' : 'outline'} onClick={() => onOpen(course)} disabled={busy} aria-label={`${action}: ${course.title}`}>{action}</Button>
+          <Button size="sm" variant={enrolled && !completed && percent > 0 ? 'primary' : 'outline'} onClick={() => { if (!busy) onOpen(course); }} aria-disabled={busy || undefined} aria-label={`${action}: ${course.title}`}>{action}</Button>
         </div>
       </div>
     </article>
