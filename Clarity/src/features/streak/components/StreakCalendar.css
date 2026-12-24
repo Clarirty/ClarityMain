@@ -2,6 +2,8 @@
 
 .streak-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-default); }
 .streak-calendar__head strong { color: var(--text-primary); font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.streak-calendar__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.streak-calendar__title span { color: var(--text-secondary); font-size: var(--text-xs); }
 .streak-calendar__navs { display: inline-flex; gap: var(--space-1); }
 
 .streak-calendar__nav { display: inline-grid; place-items: center; width: var(--control-sm); height: var(--control-sm); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-secondary); cursor: pointer; }

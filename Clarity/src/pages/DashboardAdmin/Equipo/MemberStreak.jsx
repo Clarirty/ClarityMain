@@ -54,7 +54,7 @@ export const MemberStreakCard = ({ memberId }) => {
                 <small>{statusOf(streak)} · mejor racha: {streakDays(streak.longest)}</small>
               </div>
             </div>
-            <StreakCalendar days={streak.days} goldDays={streak.gold_days} today={streak.today} />
+            <StreakCalendar days={streak.days} goldDays={streak.gold_days} today={streak.today} showSummary />
           </>}
     </Card>
   );

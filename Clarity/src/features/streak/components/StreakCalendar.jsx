@@ -30,11 +30,12 @@ const cellsOf = (month) => {
  * hizo todos los desafíos que le tocaban, y hoy con borde punteado. Se recorre mes a mes, desde el
  * primer mes con práctica hasta el actual.
  *
+ * @param {boolean}  showSummary - Cuenta del mes bajo su nombre (la usa el panel de administración)
  * @param {string[]} days     - Días AAAA-MM-DD con práctica.
  * @param {string[]} goldDays - Días dorados.
  * @param {string}   today    - Hoy, AAAA-MM-DD (de Colombia, como lo da el servidor).
  */
-const StreakCalendar = ({ days = [], goldDays = [], today }) => {
+const StreakCalendar = ({ days = [], goldDays = [], today, showSummary = false }) => {
   const current = today.slice(0, 7);
   const [month, setMonth] = useState(current);
   const practiced = useMemo(() => new Set(days), [days]);
@@ -42,12 +43,17 @@ const StreakCalendar = ({ days = [], goldDays = [], today }) => {
   const firstMonth = days.length ? [...days].sort()[0].slice(0, 7) : current;
 
   const cells = cellsOf(month);
+  const practicedCount = cells.filter((day) => day && practiced.has(day)).length;
+  const goldCount = cells.filter((day) => day && gold.has(day)).length;
   const label = capitalize(monthName.format(new Date(`${month}-01T12:00:00Z`)));
 
   return (
     <section className="streak-calendar" aria-label={`Racha de ${label}`}>
       <header className="streak-calendar__head">
-        <strong>{label}</strong>
+        <div className="streak-calendar__title">
+          <strong>{label}</strong>
+          {showSummary && <span>{practicedCount === 1 ? "1 día con práctica" : `${practicedCount} días con práctica`}{goldCount > 0 && ` · ${goldCount === 1 ? "1 dorado" : `${goldCount} dorados`}`}</span>}
+        </div>
         <span className="streak-calendar__navs">
           <button type="button" className="streak-calendar__nav" onClick={() => setMonth(shiftMonth(month, -1))} disabled={month <= firstMonth} aria-label="Mes anterior">
             <ChevronLeft size={16} aria-hidden="true" />
