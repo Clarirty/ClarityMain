@@ -117,10 +117,12 @@ describe("CursosManagement: catálogo", () => {
     expect(await menuOf('Curso de proveedor')).toContain('Eliminar');
   });
 
-  it("el panel del proveedor no muestra las estadísticas del catálogo", async () => {
+  it("el panel del proveedor resume sus cursos por estado de revisión", async () => {
     await open([DRAFT_OF_PROVIDER], { reviewMode: true });
     expect(container.textContent).toContain("Mis cursos");
-    expect(container.textContent).not.toContain("Cursos totales");
+    expect(container.textContent).toContain("Cursos totales");
+    expect(container.textContent).toContain("En revisión");
+    expect(byText("Continuar")).toHaveLength(1);
   });
 
   it("'Crear' abre el asistente de cursos", async () => {
@@ -253,7 +255,8 @@ describe("CursosManagement: revisión", () => {
 
   it("el proveedor envía un borrador a revisión tras confirmar", async () => {
     await open([DRAFT_OF_PROVIDER], { reviewMode: true });
-    await click([...cardOf("Borrador del proveedor").querySelectorAll("button")].find((button) => button.textContent.trim() === "Enviar a revisión"));
+    await menuOf("Borrador del proveedor");
+    await click([...document.body.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent.includes("Enviar a revisión")));
     expect(document.body.textContent).toContain("quedará bloqueado mientras Clarity lo revisa");
     expect(api.submitCourseForReview).not.toHaveBeenCalled();
 

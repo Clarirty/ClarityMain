@@ -3,8 +3,7 @@ import { SectionHeader } from "@/components/layout";
 import { Alert } from "@/components/feedback";
 import { Input, Select } from "@/components/form";
 import { StatCard, Button, Tabs } from "@/components/ui";
-import { Plus, Info, Clock, Search, OctagonAlert, TriangleAlert } from "lucide-react";
-import { REVIEW_STATUS } from "../../constants/courseConfig";
+import { Plus, Info, Clock, Search, OctagonAlert, TriangleAlert, LayoutGrid, List } from "lucide-react";
 import "./CourseCatalogToolbar.css";
 
 /**
@@ -25,9 +24,19 @@ const MANAGE_PILLS = [
   { value: "review:rejected", label: "Rechazado", developerOnly: true },
   { value: "status:archived", label: "Anterior" },
 ];
-const REVIEW_PILLS = [{ value: "", label: "Todos" }, ...REVIEW_STATUS.map(({ value, label }) => ({ value: `status:${value}`, label }))];
+const REVIEW_PILLS = [
+  { value: "", label: "Todos" },
+  { value: "status:draft", label: "Borrador" },
+  { value: "status:in_review", label: "En revisión" },
+  { value: "status:approved", label: "Aprobado o publicado" },
+  { value: "visibility:public", label: "Público" },
+  { value: "visibility:global", label: "Global" },
+  { value: "status:rejected", label: "Rechazado" },
+  { value: "status:archived", label: "Anterior" },
+];
+const VIEWS = [{ id: "grid", label: "Grilla", Icon: LayoutGrid }, { id: "list", label: "Lista", Icon: List }];
 
-const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActions = null, context = null, taxonomy = [], company = null }) => {
+const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActions = null, context = null, taxonomy = [], company = null, ownerName = null, view = "grid", onView }) => {
   const {
     searchQuery, setSearchQuery,
     categoryFilter, setCategoryFilter,
@@ -70,7 +79,7 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
           company
             ? `Cursos de ${company.name || "tu empresa"}`
             : reviewMode
-            ? "Crea tus cursos y envíalos a revisión. Clarity los aprueba antes de que lleguen a las empresas."
+            ? ownerName || "Crea tus cursos y envíalos a revisión. Clarity los aprueba antes de que lleguen a las empresas."
             : isCompanyAdmin
               ? "Cursos de tu empresa y los que Clarity pone a tu disposición."
               : "Cursos de Clarity, de las empresas y de los proveedores."
@@ -119,16 +128,15 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
         </Alert>
       )}
 
-      {/* Estadísticas del catálogo. El proveedor las ve en su Dashboard, no se repiten acá. */}
-      {!reviewMode && (
-        <div className={`cursos-stats-grid ${isDeveloper ? "cursos-stats-grid--5" : ""}`}>
+      {/* Estadísticas del catálogo. */}
+        <div className={`cursos-stats-grid ${isDeveloper || reviewMode ? "cursos-stats-grid--5" : ""}`}>
           <StatCard label="Cursos totales"  value={stats.total} />
           <StatCard label="Publicados"      value={stats.published} />
           <StatCard label="En borrador"     value={stats.drafts} />
           {isDeveloper && <StatCard label="En revisión" value={stats.pendingReview} />}
+          {reviewMode && <StatCard label="En revisión" value={stats.inReview} />}
           <StatCard label="Bloques creados" value={stats.totalBlocks} />
         </div>
-      )}
 
       {company && (
         <Tabs variant="line" ariaLabel="Cursos propios o disponibles" activeTab={company.scope} onChange={company.onScope}
@@ -173,6 +181,16 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
             value={sortBy}
             onChange={setSortBy}
           />
+          {onView && (
+            <div className="course-catalog__views" role="group" aria-label="Forma de ver el catálogo">
+              {VIEWS.map(({ id, label, Icon }) => (
+                <button key={id} type="button" className={`filter-pill ${view === id ? "active" : ""}`} aria-pressed={view === id} onClick={() => onView(id)}>
+                  <Icon size={14} aria-hidden="true" />
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="filter-bar__pills course-catalog__pills" role="group" aria-label="Estado del curso">
           {pills.map((pill) => (

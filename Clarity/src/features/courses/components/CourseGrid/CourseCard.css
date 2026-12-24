@@ -45,3 +45,9 @@
 .catalog-course-card__note { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
 .catalog-course-card__note--danger { padding-left: var(--space-2); border-left: 2px solid var(--danger-fg); color: var(--text-primary); }
 .catalog-course-card__actions { padding-top: var(--space-2); }
+.catalog-course-card__placeholder--none { flex-direction: column; gap: var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); }
+.catalog-course-card__thumbnail:has(.catalog-course-card__placeholder--none) { border-bottom: 1px dashed var(--border-strong); }
+.catalog-course-card__note--danger { display: flex; gap: var(--space-1); align-items: flex-start; }
+.catalog-course-card__note--danger > svg { flex: none; margin-top: 2px; color: var(--danger-fg); }
+.catalog-course-card__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.catalog-course-card__top .course-actions-trigger { margin: -4px -6px 0 0; }

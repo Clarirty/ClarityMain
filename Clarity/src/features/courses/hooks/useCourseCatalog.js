@@ -92,14 +92,17 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }
 
   /* ── Estadísticas derivadas (por curso, no por versión) ── */
   const stats = useMemo(() => {
+    // En el panel de proveedor «borrador» y «en revisión» salen del estado de revisión: el de publicación es borrador para ambos.
+    const byReview = (state) => representatives.filter((c) => c.review_status === state).length;
     return {
       total:       scoped.length,
       published:   scoped.filter((family) => family.current).length,
-      drafts:      scoped.filter((family) => !family.current && family.representative.status === "draft").length,
+      drafts:      reviewMode ? byReview("draft") : scoped.filter((family) => !family.current && family.representative.status === "draft").length,
+      inReview:    byReview("in_review"),
       totalBlocks: representatives.reduce((acc, curr) => acc + lessonCount(curr), 0),
       pendingReview: courses.filter((c) => c.provider_id && c.review_status === "in_review").length,
     };
-  }, [scoped, representatives, courses]);
+  }, [scoped, representatives, courses, reviewMode]);
 
   /* ── Lógica de Filtrado y Ordenamiento Avanzada ── */
   const filteredCourses = useMemo(() => {
@@ -112,10 +115,11 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }
         (c.competencies || []).some((comp) => comp.toLowerCase().includes(searchQuery.toLowerCase()));
 
       const matchCategory = categoryFilter === "" || categoryFilter === "Todas" || c.category_id === categoryFilter || c.category === categoryFilter;
-      const matchStatus = statusFilter === "" || (reviewMode ? c.review_status : c.status) === statusFilter;
+      const matchStatus = statusFilter === "" || (reviewMode && statusFilter !== "archived" ? c.review_status : c.status) === statusFilter;
       const matchReview = reviewMode || reviewFilter === "" || c.review_status === reviewFilter;
       const matchOwner = reviewMode || ownerFilter === "" || (ownerFilter === "own" ? !c.provider_id && !c.owner_company_id : ownerFilter === "companies" ? Boolean(c.owner_company_id) : c.provider_id === ownerFilter);
-      const matchVisibility = reviewMode || visibilityFilter === "" || (c.status === "draft" ? "draft" : c.visibility) === visibilityFilter;
+      // «Público» y «Global» solo valen para lo ya publicado (en el proveedor, el resto sigue en borrador).
+      const matchVisibility = visibilityFilter === "" || (c.status === "draft" ? "draft" : c.visibility) === visibilityFilter;
 
       return matchSearch && matchCategory && matchStatus && matchReview && matchOwner && matchVisibility;
     });
@@ -133,13 +137,24 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }
   // Solo una versión nueva en preparación a la vez (el servidor también lo exige).
   const canCreateVersion = (course) => !courses.some((c) => c.parent_course_id === course.id && c.review_status !== "approved");
 
+  const clearFilters = () => {
+    setSearchQuery("");
+    setCategoryFilter("");
+    setStatusFilter("");
+    setReviewFilter("");
+    setOwnerFilter("");
+    setVisibilityFilter("");
+  };
+
   return {
     isLoading,
+    clearFilters,
     error,
     context: management.context,
     contentNeeds: management.contentNeeds,
     taxonomy: management.taxonomy,
     loadCourses,
+    hasCourses: representatives.length > 0,
     families,
     familyByCourseId,
     filteredCourses,

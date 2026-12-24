@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Spinner, useToast } from "@/components/feedback";
+import { LoadError, RowsSkeleton, Spinner, useToast } from "@/components/feedback";
 import { EmptyState, Button, SlideOver } from "@/components/ui";
-import { Gauge, Info, RotateCcw } from "lucide-react";
+import { BookOpen, Gauge, Plus, SearchX } from "lucide-react";
 
 // Componentes del Módulo
 import CourseGrid   from "./components/CourseGrid/CourseGrid";
@@ -52,6 +52,8 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
   // Solo el admin de empresa: cursos propios o catálogo disponible, y el cajón de su cupo.
   const [scope, setScope] = useState("own");
   const [quotaOpen, setQuotaOpen] = useState(false);
+  const [view, setView] = useState("grid");
+  const providerName = reviewMode ? user?.providerName ?? user?.providerAccess?.providerName ?? null : null;
   const toast = useToast();
   const { run, busy: isOpening } = useInFlight();
 
@@ -133,6 +135,22 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
   // Carga masiva desde Markdown: solo el equipo de Clarity (el servidor también lo exige).
   // VISTA POR DEFECTO: CATÁLOGO
   const isClarity = !reviewMode && !companyAccess && catalog.context?.role === "Developer";
+  // Sin cursos todavía no es lo mismo que sin resultados para lo que se buscó.
+  const canCreate = !(catalog.context && !catalog.context.can_create) && (reviewMode || Boolean(catalog.context && catalog.taxonomy.length));
+  const emptyState = catalog.hasCourses ? (
+    <div className="course-catalog__empty">
+      <EmptyState icon={<SearchX size={24} />} title="Ningún curso coincide" description="Cambia la búsqueda o quita filtros." action={<Button variant="secondary" size="sm" onClick={catalog.clearFilters}>Limpiar filtros</Button>} />
+    </div>
+  ) : (
+    <div className="course-catalog__empty">
+      <EmptyState
+        icon={<BookOpen size={24} />}
+        title={companyAccess && scope === "catalog" ? "Aún no hay cursos disponibles" : "Aún no tienes cursos"}
+        description={companyAccess && scope === "catalog" ? "Cuando Clarity publique cursos para tu empresa, los verás aquí." : "Crea el primero: se guarda como borrador hasta que lo publiques."}
+        action={canCreate && !(companyAccess && scope === "catalog") ? <Button size="sm" iconLeft={<Plus size={14} />} onClick={openCreateWizard}>Crear el primer curso</Button> : null}
+      />
+    </div>
+  );
   return (
     <div className="cursos-management fade-in">
       <CourseCatalogToolbar
@@ -148,6 +166,9 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         ) : null}
         context={catalog.context}
         taxonomy={catalog.taxonomy}
+        ownerName={providerName}
+        view={view}
+        onView={setView}
         company={companyAccess ? { name: user?.company, scope, onScope: setScope, onQuota: () => setQuotaOpen(true) } : null}
       />
 
@@ -161,20 +182,20 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
 
       {/* Grilla de cursos */}
       {catalog.error && !catalog.isLoading ? (
-        <EmptyState
-          icon={<Info size={32} />}
-          title="No pudimos cargar el catálogo"
-          description={catalog.error.message}
-          action={<Button variant="outline" iconLeft={<RotateCcw size={16} />} onClick={catalog.loadCourses}>Reintentar</Button>}
-        />
-      ) : catalog.isLoading || isOpening ? (
+        <LoadError title="No pudimos cargar el catálogo" description={catalog.error.message} onRetry={catalog.loadCourses} />
+      ) : isOpening ? (
         <div className="cursos-loading">
           <Spinner size="lg" />
-          <p>{isOpening ? "Abriendo el curso..." : "Cargando catálogo..."}</p>
+          <p>Abriendo el curso...</p>
         </div>
+      ) : catalog.isLoading ? (
+        <RowsSkeleton label="Cargando catálogo" />
       ) : (
         <CourseGrid
           courses={catalog.filteredCourses}
+          layout={view}
+          emptyState={emptyState}
+          ownerName={providerName}
           familyOf={(course) => catalog.familyByCourseId.get(course.id)}
           canCreateVersion={catalog.canCreateVersion}
           currentReviewerId={myReviewerId}

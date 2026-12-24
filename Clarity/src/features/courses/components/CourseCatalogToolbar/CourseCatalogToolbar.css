@@ -32,3 +32,8 @@
   .course-catalog__pills { align-self: stretch; }
 }
 .course-catalog__select .select-value { font-size: var(--text-sm); }
+
+.course-catalog__views { display: flex; gap: var(--space-2); margin-left: auto; }
+.course-catalog__views .filter-pill { display: inline-flex; align-items: center; gap: var(--space-1); }
+@media (max-width: 640px) { .course-catalog__views { margin-left: 0; } }
+.course-catalog__empty { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
