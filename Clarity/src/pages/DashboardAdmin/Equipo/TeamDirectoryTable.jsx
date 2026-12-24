@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, BookOpen, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react';
 import { Badge } from '@/components/ui';
 import { StreakCell } from './MemberStreak';
-import { initials, reasonFor, statusOf } from './teamStatus';
+import { initials, needsAttention, reasonFor, statusOf } from './teamStatus';
 import './TeamDirectoryTable.css';
 
 const PAGE_SIZE = 8;
@@ -111,7 +111,7 @@ export default function TeamDirectoryTable({ members, streaks, onOpen, canSelect
               const StatusIcon = status.icon;
               const eligible = canSelect(member);
               return (
-                <tr key={member.id} tabIndex={0} className={`team-member${member.needsAttention ? ' team-member--attention' : ''}${selected.has(member.id) ? ' is-selected' : ''}`}
+                <tr key={member.id} tabIndex={0} className={`team-member${needsAttention(member) ? ' team-member--attention' : ''}${selected.has(member.id) ? ' is-selected' : ''}`}
                   onClick={() => onOpen(member)} onKeyDown={event => onRowKey(event, member)} aria-label={`Abrir el perfil de ${member.name}`} title={reasonFor(member)}>
                   <td className="team-table__col--select" onClick={stop}>
                     <input type="checkbox" aria-label={`Seleccionar a ${member.name}`} checked={selected.has(member.id)} disabled={!eligible} onChange={() => onToggle(member.id)} />

@@ -1,12 +1,24 @@
 import { AlertTriangle, CheckCircle2, CircleDashed, TrendingUp } from 'lucide-react';
+import { personStatus } from '../Dashboard/report/metrics';
 
-/** Estado de la persona como badge, igual que en la captura. */
-export const statusOf = member => {
-  if (member.courses.overdue > 0) return { label: 'Requiere atención', variant: 'danger', icon: AlertTriangle };
-  if (member.diagnostic.pending || member.diagnostic.score === null) return { label: 'Sin diagnóstico', variant: 'neutral', icon: CircleDashed };
-  if (member.gaps?.length) return { label: 'Por mejorar', variant: 'warning', icon: TrendingUp };
-  return { label: 'En meta', variant: 'success', icon: CheckCircle2 };
+const BADGES = {
+  attention: { variant: 'danger', icon: AlertTriangle },
+  none: { variant: 'neutral', icon: CircleDashed },
+  improve: { variant: 'warning', icon: TrendingUp },
+  goal: { variant: 'success', icon: CheckCircle2 },
 };
+
+/** Estado de la persona como badge, con la misma regla que el Resumen. */
+export const statusOf = member => {
+  const { key, label } = personStatus({
+    overall: member.diagnostic.pending ? null : member.diagnostic.score,
+    courses: member.courses,
+    gapsCount: member.gaps?.length || 0,
+  });
+  return { key, label, ...BADGES[key] };
+};
+
+export const needsAttention = member => statusOf(member).key === 'attention';
 
 export const reasonFor = member => {
   if (member.courses.overdue > 0) return `${member.courses.overdue} curso(s) vencido(s)`;

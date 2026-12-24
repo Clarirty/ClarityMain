@@ -8,6 +8,7 @@ import { useInFlight } from '@/hooks/useInFlight';
 import TeamGroups from './TeamGroups';
 import MemberDrawer from './MemberDrawer';
 import TeamDirectoryTable from './TeamDirectoryTable';
+import { needsAttention } from './teamStatus';
 import AssignCourseDialog from './components/AssignCourseDialog';
 import { describeAssignment } from './assignmentSummary';
 import { downloadTeamCsv } from './teamCsv';
@@ -23,7 +24,7 @@ const VIEW_PARAM = { grupos: 'groups' };
 
 const FILTERS = [
   { id: 'all', label: 'Todos', matches: () => true },
-  { id: 'attention', label: 'Requieren atención', matches: member => member.needsAttention },
+  { id: 'attention', label: 'Requieren atención', matches: needsAttention },
   { id: 'overdue', label: 'Cursos vencidos', matches: member => member.courses.overdue > 0 },
   { id: 'pending', label: 'Diagnóstico pendiente', matches: member => member.diagnostic.pending },
 ];
@@ -120,7 +121,7 @@ export default function EquipoManagement() {
     return lock(async () => {
       try {
         const updated = await apiRequest(`/company-profile/team/${selectedMember.id}/cargo`, { method: 'PATCH', body: { cargo: cargoDraft.trim() } });
-        const apply = member => ({ ...member, cargo: updated.cargo, diagnostic: updated.reassessmentRequired ? { pending: true, reassessmentRequired: true, score: null, completedAt: null } : member.diagnostic, gaps: updated.reassessmentRequired ? [] : member.gaps, needsAttention: updated.reassessmentRequired || member.needsAttention });
+        const apply = member => ({ ...member, cargo: updated.cargo, diagnostic: updated.reassessmentRequired ? { pending: true, reassessmentRequired: true, score: null, completedAt: null } : member.diagnostic, gaps: updated.reassessmentRequired ? [] : member.gaps });
         setMembers(current => current.map(member => member.id === updated.id ? apply(member) : member));
         setSelectedMember(current => apply(current));
         toast.success(updated.reassessmentRequired ? 'Cargo actualizado. Le enviaremos el diagnóstico del cargo nuevo.' : 'Cargo actualizado.');
@@ -129,7 +130,7 @@ export default function EquipoManagement() {
   };
 
   const header = actions => <header className="team-management__header">
-    <div><h1>Equipo</h1><p>{workers.filter(member => member.status === 'active').length} personas activas · {workers.filter(member => member.needsAttention).length} requieren atención</p></div>
+    <div><h1>Equipo</h1><p>{workers.filter(member => member.status === 'active').length} personas activas · {workers.filter(needsAttention).length} requieren atención</p></div>
     {actions}
   </header>;
 
