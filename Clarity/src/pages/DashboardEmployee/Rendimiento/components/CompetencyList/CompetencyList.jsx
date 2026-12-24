@@ -19,14 +19,15 @@ const Change = ({ item, hasPrevious }) => {
 
 const Row = ({ item, threshold, hasPrevious, style, selected, onToggle }) => {
   const inGoal = item.current >= threshold;
+  // Sin un segundo diagnóstico no hay gráfica: la fila es solo lectura.
+  const Tag = hasPrevious ? "button" : "div";
+  const marked = hasPrevious && selected;
   return (
     <li>
-      <button
-        type="button"
-        className={`perf-competency${selected ? " is-selected" : ""}${hasPrevious ? "" : " perf-competency--first"}`}
-        style={selected && style ? { "--series": style.color } : undefined}
-        aria-pressed={selected}
-        onClick={() => onToggle(item.skill_id)}
+      <Tag
+        className={`perf-competency${marked ? " is-selected" : ""}${hasPrevious ? "" : " perf-competency--first"}`}
+        style={marked && style ? { "--series": style.color } : undefined}
+        {...(hasPrevious ? { type: "button", "aria-pressed": selected, onClick: () => onToggle(item.skill_id) } : {})}
       >
         <span className="perf-competency__label">{item.name}</span>
         <span className="perf-competency__now" data-label="Actual"><LevelMeter score={item.current} threshold={threshold} /></span>
@@ -37,7 +38,7 @@ const Row = ({ item, threshold, hasPrevious, style, selected, onToggle }) => {
             ? <Badge variant="success" dot={false}><CircleCheck size={12} aria-hidden="true" />En meta</Badge>
             : <Badge variant="warning" dot={false}><TrendingUp size={12} aria-hidden="true" />Por reforzar</Badge>}
         </span>
-      </button>
+      </Tag>
     </li>
   );
 };
@@ -72,7 +73,7 @@ const CompetencyList = ({ competencies, hasPrevious, threshold = 70, styles, sel
       ) : <p className="perf-competencies__empty">Todavía no hay competencias evaluadas.</p>}
       <p className="perf-competencies__note">
         {hasPrevious ? "" : "Con tu próximo diagnóstico verás cuánto cambió cada una. "}
-        La meta es {threshold}%. Toca una competencia para verla en la gráfica de abajo.
+        La meta es {threshold}%.{hasPrevious ? " Toca una competencia para verla en la gráfica de abajo." : ""}
       </p>
     </SectionBlock>
   );
