@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { ClipboardList, History, FileQuestion, Hourglass, Info, RotateCcw } from "lucide-react";
+import { ClipboardList, FileQuestion, Hourglass, Info, RotateCcw } from "lucide-react";
 import { getPending, getEvaluationHistory, toExamCard } from "./services/evaluacionesService";
-import { SectionHeader } from "@/components/layout";
+import { SectionBlock } from "@/components/layout";
 import { EmptyState, Button } from "@/components/ui";
 import { LoadingState } from "@/components/feedback";
 import ExamCard from "./components/ExamCard/ExamCard";
@@ -43,16 +43,27 @@ const Evaluaciones = () => {
   const reload = () => { setIsLoading(true); setError(""); setReloadKey(key => key + 1); };
   const closePlayer = () => { setTakingExam(false); reload(); };
 
+  const pageHead = (title, subtitle) => (
+    <header className="evaluaciones-head">
+      <h1>{title}</h1>
+      <p>{subtitle}</p>
+    </header>
+  );
+  const SUBTITLE = "Diagnósticos para saber dónde estás y guiar tu plan de desarrollo. No son para calificarte.";
+
   if (isLoading) {
     return (
-      <LoadingState label="Cargando evaluaciones…" />
+      <div className="evaluaciones-container">
+        {pageHead("Evaluaciones", SUBTITLE)}
+        <LoadingState label="Cargando evaluaciones…" />
+      </div>
     );
   }
 
   if (error) {
     return (
       <div className="evaluaciones-container">
-        <SectionHeader title="Evaluaciones" subtitle="Tus evaluaciones miden las competencias definidas para tu cargo." />
+        {pageHead("Evaluaciones", SUBTITLE)}
         <EmptyState
           icon={<Info size={32} />}
           title="No pudimos cargar tus evaluaciones"
@@ -66,7 +77,7 @@ const Evaluaciones = () => {
   if (takingExam && pendingExam) {
     return (
       <div className="evaluaciones-container">
-        <SectionHeader title="Evaluación diagnóstica" subtitle="Elige la mejor respuesta para cada situación. Puedes salir y retomarla después." />
+        {pageHead("Evaluación diagnóstica", "Elige la mejor respuesta para cada situación. Puedes salir y retomarla después.")}
         <ExamPlayer exam={pendingExam} onFinished={closePlayer} onCancel={closePlayer} />
       </div>
     );
@@ -74,23 +85,9 @@ const Evaluaciones = () => {
 
   return (
     <div className="evaluaciones-container">
-      <SectionHeader
-        title="Evaluaciones"
-        subtitle="Tus evaluaciones miden las competencias definidas para tu cargo y guían tu plan de desarrollo."
-      />
+      {pageHead("Evaluaciones", SUBTITLE)}
 
-      <section className="evaluaciones-section">
-        <div className="eval-section-header">
-          <div className="section-header__title-group">
-            <span className="section-header__icon section-header__icon--purple">
-              <ClipboardList size={20} />
-            </span>
-            <div>
-              <h2 className="section-header__title">Mis Evaluaciones</h2>
-              <p className="section-header__subtitle">Evaluaciones disponibles para ti en este momento.</p>
-            </div>
-          </div>
-        </div>
+      <SectionBlock title="Mis evaluaciones">
         {pendingExam ? (
           <div className="exams-grid">
             <ExamCard exam={toExamCard(pendingExam)} onStart={() => setTakingExam(true)} />
@@ -110,23 +107,9 @@ const Evaluaciones = () => {
             description="No tienes una evaluación diagnóstica pendiente. Cuando corresponda una nueva, la verás aquí."
           />
         )}
-      </section>
+      </SectionBlock>
 
-      <div className="evaluaciones-divider" />
-
-      <section className="evaluaciones-section">
-        <div className="eval-section-header">
-          <div className="section-header__title-group">
-            <span className="section-header__icon section-header__icon--teal">
-              <History size={20} />
-            </span>
-            <div>
-              <h2 className="section-header__title">Historial de Evaluaciones</h2>
-              <p className="section-header__subtitle">Consulta tus calificaciones anteriores y tu evolución.</p>
-            </div>
-          </div>
-          <span className="section-count">{history.length} evaluaciones</span>
-        </div>
+      <SectionBlock title="Historial" action={history.length > 0 ? <span className="evaluaciones-count">{history.length} {history.length === 1 ? "evaluación" : "evaluaciones"}</span> : null}>
 
         {history.length === 0 ? (
           <EmptyState
@@ -136,7 +119,7 @@ const Evaluaciones = () => {
             description="Al completar tu primera evaluación podrás consultar sus resultados y avances."
           />
         ) : (
-          <div className="history-list">
+          <ul className="history-list">
             {history.map((evaluation, index) => (
               <HistoryCard
                 key={evaluation.id}
@@ -144,9 +127,9 @@ const Evaluaciones = () => {
                 previousScore={index < history.length - 1 ? history[index + 1].globalScore : undefined}
               />
             ))}
-          </div>
+          </ul>
         )}
-      </section>
+      </SectionBlock>
     </div>
   );
 };

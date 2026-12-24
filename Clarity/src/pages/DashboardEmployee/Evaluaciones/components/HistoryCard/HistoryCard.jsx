@@ -1,82 +1,40 @@
 import React from "react";
-import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { ArrowDown, ArrowUp, Minus } from "lucide-react";
+import { Badge } from "@/components/ui";
 import "./HistoryCard.css";
 
-/**
- * Retorna color y etiqueta según la calificación global.
- */
-const getScoreStyle = (score) => {
-  if (score >= 80) return { color: "var(--success-fg)", label: "Excelente" };
-  if (score >= 70) return { color: "var(--blue-600)", label: "Aprobado" };
-  if (score >= 50) return { color: "var(--amber-500)", label: "En desarrollo" };
-  return { color: "var(--danger-fg)", label: "Por mejorar" };
+const scoreLevel = (score) => {
+  if (score >= 80) return { variant: "success", label: "Excelente" };
+  if (score >= 70) return { variant: "info", label: "Aprobado" };
+  if (score >= 50) return { variant: "warning", label: "En desarrollo" };
+  return { variant: "danger", label: "Por mejorar" };
 };
 
-/**
- * HistoryCard — Tarjeta de una evaluación completada (Historial).
- * Muestra el título del examen, la fecha de presentación, la calificación global 
- * en un anillo de progreso (score ring) y el delta (mejora/empeoramiento) respecto a la evaluación anterior.
- *
- * @param {Object} evaluation - Objeto con datos de la evaluación completada
- * @param {number} [previousScore] - Calificación de la evaluación anterior para calcular el delta
- */
+/** Una fila del historial: fecha y examen a la izquierda; resultado, nivel y cambio frente al anterior a la derecha. */
 const HistoryCard = ({ evaluation, previousScore }) => {
-  const scoreStyle = getScoreStyle(evaluation.globalScore);
-  const improvement =
-    previousScore !== undefined ? evaluation.globalScore - previousScore : null;
+  const level = scoreLevel(evaluation.globalScore);
+  const improvement = previousScore !== undefined ? evaluation.globalScore - previousScore : null;
+  const Icon = improvement > 0 ? ArrowUp : improvement < 0 ? ArrowDown : Minus;
 
   return (
-    <div className="history-card">
-      <div className="history-card__header">
-        <div className="history-header__left">
-          {/* Score Ring */}
-          <div className="history-score-ring">
-            <svg viewBox="0 0 36 36" className="score-ring__svg">
-              <path
-                className="score-ring__bg"
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-              <path
-                className="score-ring__fill"
-                strokeDasharray={`${evaluation.globalScore}, 100`}
-                style={{ stroke: scoreStyle.color }}
-                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-              />
-            </svg>
-            <span className="score-ring__value">{evaluation.globalScore}</span>
-          </div>
-
-          <div className="history-header__info">
-            <span className="history-exam-title">{evaluation.examTitle}</span>
-            <span className="history-date">{evaluation.date}</span>
-          </div>
-        </div>
-
-        <div className="history-header__right">
-          {improvement !== null && (
-            <span
-              className="improvement-badge"
-              style={{
-                color: improvement >= 0 ? "var(--success-fg)" : "var(--danger-fg)",
-                backgroundColor: improvement >= 0 ? "var(--green-100)" : "var(--red-100)",
-              }}
-            >
-              {improvement > 0 ? (
-                <TrendingUp size={13} />
-              ) : improvement < 0 ? (
-                <TrendingDown size={13} />
-              ) : (
-                <Minus size={13} />
-              )}
+    <li className="history-row">
+      <div className="history-row__text">
+        <span className="history-row__date">{evaluation.date}</span>
+        <span className="history-row__title">{evaluation.examTitle}</span>
+      </div>
+      <div className="history-row__side">
+        <span className="history-row__score">{evaluation.globalScore}%</span>
+        <Badge variant={level.variant}>{level.label}</Badge>
+        {improvement === null
+          ? <span className="history-row__delta">Primer resultado</span>
+          : (
+            <span className={`history-row__delta history-row__delta--${improvement > 0 ? "up" : improvement < 0 ? "down" : "same"}`}>
+              <Icon size={14} aria-hidden="true" />
               {improvement > 0 ? `+${improvement}` : improvement} pts
             </span>
           )}
-          <span className="score-label" style={{ color: scoreStyle.color }}>
-            {scoreStyle.label}
-          </span>
-        </div>
       </div>
-    </div>
+    </li>
   );
 };
 
