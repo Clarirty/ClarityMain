@@ -55,3 +55,9 @@
 .desafios-admin__table td:first-child { min-width: 260px; }
 .desafios-admin__table .desafios-admin__actions .btn { height: var(--control-sm); font-size: var(--text-sm); }
 .desafios-admin__toolbar .select-control, .desafios-admin__toolbar .select-control span { font-size: var(--text-sm); }
+@media (max-width: 1100px) { .desafios-admin__table .desafios-admin__col-usage { display: none; } .desafios-admin__table td:first-child { min-width: 200px; } .desafios-admin__table .desafios-admin__actions { flex-direction: column; align-items: flex-end; } }
+@media (max-width: 800px) { .desafios-admin__table .desafios-admin__col-engine { display: none; } }
+@media (max-width: 640px) {
+  .desafios-admin__table .desafios-admin__col-competency { display: none; }
+  .desafios-admin__table td:first-child { min-width: 0; }
+}

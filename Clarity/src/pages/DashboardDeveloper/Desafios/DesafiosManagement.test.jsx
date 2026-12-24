@@ -58,10 +58,10 @@ describe("Developer › Desafíos", () => {
     expect(text()).toContain("3 lo empezaron");
     expect(text()).toContain("2 lo completaron");
 
-    await act(async () => { button("Publicar v1").click(); });
     await act(async () => { button("Publicar").click(); });
+    await act(async () => { [...document.body.querySelectorAll('[role="dialog"] button')].find((item) => item.textContent.trim() === "Publicar").click(); });
     expect(setChallengePublication).toHaveBeenCalledWith("el-informe", "published");
-    expect(text()).toContain("Publicado · versión 1");
+    expect(text()).toContain("Publicado");
     expect(toast.success).toHaveBeenCalledWith("Desafío publicado.");
 
     await act(async () => { button("Probar").click(); });

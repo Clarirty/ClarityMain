@@ -19,12 +19,15 @@ import "./DesafiosManagement.css";
  */
 const STATE_PILLS = [
   { value: "", label: "Todos" },
-  { value: "draft", label: "Sin publicar" },
+  { value: "draft", label: "Borradores" },
   { value: "published", label: "Publicados" },
   { value: "needed", label: "Con demanda" },
   { value: "outdated", label: "Versión nueva" },
   { value: "retired", label: "Retirados" },
 ];
+
+// En la tabla el estado va corto; el detalle (versión) queda en el título de la etiqueta.
+const SHORT_STATE = { published: "Publicado", draft: "Borrador", retired: "Retirado" };
 
 const DesafiosManagement = () => {
   const toast = useToast();
@@ -67,13 +70,18 @@ const DesafiosManagement = () => {
     const publishing = status === "published";
     const accepted = await confirm(publishing ? {
       title: "Publicar desafío",
-      description: `"${challenge.title}" (versión ${challenge.version}) quedará disponible en Desafíos para todas las personas.`,
+      level: 1,
+      consequences: [
+        `«${challenge.title}» (versión ${challenge.version}) aparecerá en Desafíos para todas las personas.`,
+        ...(challenge.needed > 0 ? [`${plural(challenge.needed, "persona con la competencia bajo la meta podrá verlo", "personas con la competencia bajo la meta podrán verlo")}.`] : []),
+        "Puedes despublicarlo cuando quieras.",
+      ],
       confirmLabel: "Publicar",
     } : {
-      title: "Retirar desafío",
-      description: `"${challenge.title}" dejará de verse en Desafíos. El avance y los puntajes de cada persona se conservan.`,
-      confirmLabel: "Retirar",
-      tone: "danger",
+      title: "Despublicar desafío",
+      level: 1,
+      consequences: [`«${challenge.title}» deja de verse en Desafíos.`, "El avance y los puntajes de cada persona se conservan."],
+      confirmLabel: "Despublicar",
     });
     if (!accepted) return;
     setSavingId(challenge.id);
@@ -82,7 +90,7 @@ const DesafiosManagement = () => {
       setChallenges(data.challenges);
       setCoverage(data.coverage || null);
       setDemand(data.demand || null);
-      toast.success(publishing ? "Desafío publicado." : "Desafío retirado.");
+      toast.success(publishing ? "Desafío publicado." : "Desafío despublicado.");
     } catch (cause) {
       toast.error(cause.message || "No pudimos cambiar la publicación.");
     } finally {
@@ -200,18 +208,18 @@ const DesafiosManagement = () => {
           {visible.length === 0 ? (
             <EmptyState
               icon={<Target size={32} />}
-              title="Ningún desafío coincide con los filtros"
-              description="Prueba con otra búsqueda o quita los filtros."
-              action={<Button variant="outline" onClick={clearFilters}>Quitar filtros</Button>}
+              title="Ningún desafío coincide"
+              description="Prueba otra competencia o quita los filtros."
+              action={<Button variant="secondary" size="sm" onClick={clearFilters}>Limpiar filtros</Button>}
             />
           ) : (
             <DataTable className="desafios-admin__table">
               <thead>
                 <tr>
                   <th>Desafío</th>
-                  <th>Competencia</th>
-                  <th>Motor</th>
-                  <th>Uso</th>
+                  <th className="desafios-admin__col-competency">Competencia</th>
+                  <th className="desafios-admin__col-engine">Motor</th>
+                  <th className="desafios-admin__col-usage">Uso</th>
                   <th>Estado</th>
                   <th className="col-actions">Acciones</th>
                 </tr>
@@ -233,25 +241,25 @@ const DesafiosManagement = () => {
                           </span>
                         )}
                       </td>
-                      <td>{challenge.competency}</td>
-                      <td className="desafios-admin__mono">{challenge.format}</td>
-                      <td className="desafios-admin__muted">{challenge.stats.started} lo empezaron · {challenge.stats.completed} lo completaron</td>
+                      <td className="desafios-admin__col-competency">{challenge.competency}</td>
+                      <td className="desafios-admin__mono desafios-admin__col-engine">{challenge.format}</td>
+                      <td className="desafios-admin__muted desafios-admin__col-usage">{challenge.stats.started} lo empezaron · {challenge.stats.completed} lo completaron</td>
                       <td>
                         <Badge variant={state.variant} title={state.label}>
-                          {state.key === "outdated" ? `Versión ${challenge.version} sin publicar` : state.label}
+                          {state.key === "outdated" ? `Versión ${challenge.version} sin publicar` : SHORT_STATE[state.key]}
                         </Badge>
                       </td>
                       <td className="col-actions">
                         <div className="desafios-admin__actions">
-                          <Button variant="outline" size="sm" iconLeft={<Play size={14} />} onClick={() => setPreviewId(challenge.id)}>Probar</Button>
+                          <Button variant="secondary" size="sm" iconLeft={<Play size={14} />} onClick={() => setPreviewId(challenge.id)}>Probar</Button>
                           {!challenge.visible && (
                             <Button size="sm" loading={savingId === challenge.id} onClick={() => changePublication(challenge, "published")}>
-                              Publicar v{challenge.version}
+                              Publicar
                             </Button>
                           )}
                           {challenge.publication?.status === "published" && (
                             <Button variant="ghost" size="sm" loading={savingId === challenge.id} onClick={() => changePublication(challenge, "retired")}>
-                              Retirar
+                              Despublicar
                             </Button>
                           )}
                         </div>
