@@ -66,7 +66,7 @@ const DashboardEmployee = () => {
       <Skeleton height={76} /><Skeleton height={110} /><Skeleton height={320} /><Skeleton height={180} />
     </div>
   );
-  else if (error || !data) content = <LoadError title="No pudimos cargar tu panel" description={`${error?.message || 'No se pudo conectar con el servidor.'} Lo que ya guardaste está a salvo; intenta de nuevo.`} onRetry={retry} />;
+  else if (error || !data) content = <div className="load-error-card"><LoadError title="No pudimos cargar tu panel" description={`${error?.message || 'No se pudo conectar con el servidor.'} Lo que ya guardaste está a salvo; intenta de nuevo.`} onRetry={retry} /></div>;
   else if (isEmpty) content = <div className="panel-card"><EmptyState icon={<LayoutDashboard size={24} />} title="Tu panel se llenará pronto" description="Empieza con tu diagnóstico y tu primer desafío." /></div>;
   else content = (
     <>

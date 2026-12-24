@@ -1,24 +1,26 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SectionBlock } from '@/components/layout';
 import { Badge, Button, EmptyState } from '@/components/ui';
-import { Alert, LoadingState, useToast } from '@/components/feedback';
+import { Alert, LoadError, Skeleton, useToast } from '@/components/feedback';
 import { Input } from '@/components/form';
-import { BookOpen, Info, Search, SearchX } from 'lucide-react';
+import { BookOpen, CheckCircle2, ClipboardCheck, Info, Search, SearchX, TriangleAlert } from 'lucide-react';
 import { Carousel } from '@/components/ui';
 import LearnerCourseCard from './components/LearnerCourseCard';
+import CoursePreviewDrawer from './components/CoursePreviewDrawer';
 import CourseViewer from '@/features/courses/components/CourseViewer/CourseViewer';
 import LearningContextPanel from './components/LearningContextPanel';
 import { useLearningCatalog } from './hooks/useLearningCatalog';
+import { getEmployeeDashboardData } from '../Dashboard/services/employeeDashboardService';
 import { completeLearningBlock, enrollInCourse, getLearningCourse, saveLearningPosition, submitLearningQuiz } from './services/coursesService';
 import { notifyPractice } from '@/features/streak/services/streakService';
 import '@/features/courses/components/CoursePublicationFields.css';
 import './ExplorarCursos.css';
 
 /** Sección del catálogo: título con línea y, si no hay cursos, qué falta para verlos. */
-function LearningSection({ title, courses, emptyTitle, emptyDescription, action, children, className = '' }) {
+function LearningSection({ title, courses, emptyIcon, emptyTitle, emptyDescription, action, children, className = '' }) {
   return <SectionBlock className={`learning-section ${className}`.trim()} title={title} action={action}>
-    {courses.length > 0 ? children : <div className="learning-section__empty"><strong>{emptyTitle}</strong><span>{emptyDescription}</span></div>}
+    {courses.length > 0 ? children : <div className="learning-section__empty"><EmptyState icon={emptyIcon} title={emptyTitle} description={emptyDescription} /></div>}
   </SectionBlock>;
 }
 
@@ -33,8 +35,21 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
   const toast = useToast();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
+  const [peek, setPeek] = useState(null);
   const [pendingCourse, setPendingCourse] = useState(null);
   const [actionError, setActionError] = useState('');
+  const [grid, setGrid] = useState(false);
+  // La fecha límite de cada inscripción la entrega el tablero; si no llega, las tarjetas van sin fecha.
+  const [dueDates, setDueDates] = useState({});
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve(getEmployeeDashboardData())
+      .then(dashboard => {
+        if (!cancelled && dashboard?.activeCourses) setDueDates(Object.fromEntries(dashboard.activeCourses.map(course => [course.id, course.dueAt])));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
   const courses = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('es');
     return data.courses
@@ -62,7 +77,11 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
   async function preview(course) {
     if (pendingCourse) return;
     setPendingCourse(course.id); setActionError('');
-    try { setSelected({ ...await getLearningCourse(course.id), opportunity: course.opportunity }); }
+    try {
+      const full = { ...await getLearningCourse(course.id), opportunity: course.opportunity };
+      // Sin inscripción se muestra la ficha del curso; inscrito, se abre el visor.
+      if (course.opportunity?.enrollment_id) setSelected(full); else setPeek({ ...course, ...full });
+    }
     catch (error) { setActionError(error.message); }
     finally { setPendingCourse(null); }
   }
@@ -77,7 +96,22 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
     await data.reload();
   }
 
-  const renderCard = (course, showReason = false) => <LearnerCourseCard key={course.id} course={course} onOpen={preview} busy={pendingCourse === course.id} showReason={showReason} />;
+  async function startFromPreview() {
+    if (pendingCourse || !peek) return;
+    setPendingCourse(peek.id);
+    try {
+      const saved = await enrollInCourse(peek.id, data.learner);
+      setSelected({ ...peek, opportunity: { ...peek.opportunity, enrollment_id: saved.id, enrollment_status: saved.status, progress: saved.progress } });
+      setPeek(null);
+      await data.reload();
+    } catch (error) {
+      toast.error(error.message || 'No pudimos iniciar el curso. Inténtalo de nuevo.');
+    } finally {
+      setPendingCourse(null);
+    }
+  }
+
+  const renderCard = (course, showReason = false) => <LearnerCourseCard key={course.id} course={course} onOpen={preview} busy={pendingCourse === course.id} showReason={showReason} dueAt={dueDates[course.opportunity?.enrollment_id]} />;
   const renderGrid = (items, showReason = false) => <div className="learning-grid">{items.map(course => renderCard(course, showReason))}</div>;
   const renderRow = items => <Carousel label="Todos los cursos disponibles" itemWidth={240}>{items.map(course => renderCard(course))}</Carousel>;
   const renderCompleted = items => <ul className="learning-done">{items.map(course => <li key={course.id} className="learning-done__row">
@@ -88,9 +122,8 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
 
   if (selected) {
     const enrollmentId = selected.opportunity?.enrollment_id;
-    // Sin inscripción es solo una vista previa del curso: no hay avance que registrar.
-    const study = enrollmentId ? {
-      // El estado del curso abierto se actualiza con lo que responde el servidor; el catálogo se recarga al salir.
+    // El estado del curso abierto se actualiza con lo que responde el servidor; el catálogo se recarga al salir.
+    const study = {
       onCompleteBlock: async (blockId, nextBlockId) => {
         const saved = await completeLearningBlock(enrollmentId, blockId, data.learner, nextBlockId);
         setSelected(current => current ? { ...current, opportunity: { ...current.opportunity, progress: saved.progress, enrollment_status: saved.status } } : current);
@@ -107,41 +140,35 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
         setSelected(current => current ? { ...current, opportunity: { ...current.opportunity, progress: saved.progress, enrollment_status: saved.status } } : current);
         return saved;
       },
-    } : {};
-    const startCourse = async () => {
-      if (pendingCourse) return;
-      setPendingCourse(selected.id);
-      try {
-        const saved = await enrollInCourse(selected.id, data.learner);
-        setSelected(current => current ? { ...current, opportunity: { ...current.opportunity, enrollment_id: saved.id, enrollment_status: saved.status, progress: saved.progress } } : current);
-        await data.reload();
-      } catch (error) {
-        toast.error(error.message || 'No pudimos iniciar el curso. Inténtalo de nuevo.');
-      } finally {
-        setPendingCourse(null);
-      }
     };
-    const leave = async () => { if (enrollmentId) await data.reload(); setSelected(null); };
-    return <CourseViewer key={`${selected.id}:${enrollmentId || 'preview'}`} course={selected} onBack={leave} onGoHome={() => navigate(`${basePath}/dashboard`)} onStartCourse={enrollmentId ? undefined : startCourse} isStartingCourse={pendingCourse === selected.id} learningProgress={selected.opportunity?.progress} {...study} />;
+    const leave = async () => { await data.reload(); setSelected(null); };
+    return <CourseViewer key={`${selected.id}:${enrollmentId}`} course={selected} onBack={leave} onGoHome={() => navigate(`${basePath}/dashboard`)} learningProgress={selected.opportunity?.progress} {...study} />;
   }
   return <div className="learning-explore" aria-busy={data.loading}>
     <header className="learning-explore__head">
       <h1>Cursos</h1>
-      <p>{data.hasLoaded && (inProgress > 0 || finished > 0) ? `${inProgress} en curso · ${finished} ${finished === 1 ? 'completado' : 'completados'}` : 'Retoma lo que empezaste y encuentra tu próximo curso.'}</p>
+      {data.hasLoaded && <p>{`${inProgress} en curso · ${finished} ${finished === 1 ? 'completado' : 'completados'}`}</p>}
     </header>
-    {!data.hasLoaded ? data.error ? <EmptyState icon={<Info size={32} />} title="Estamos preparando tu aprendizaje" description={data.error.message} action={<Button variant="outline" onClick={() => data.reload()}>Reintentar</Button>} /> : <LoadingState label="Cargando tus cursos y objetivos…" /> : <>
-      {data.error && <Alert variant="danger" icon={<Info size={18} />}>{data.error.message}<Button variant="ghost" onClick={() => data.reload()}>Reintentar</Button></Alert>}
+    {!data.hasLoaded ? data.error ? <div className="load-error-card"><LoadError title="No pudimos cargar tus cursos" description={`${data.error.message} Lo que ya guardaste está a salvo; intenta de nuevo.`} onRetry={() => data.reload()} /></div> : <div className="learning-grid" role="status" aria-label="Cargando tus cursos y objetivos…">{[0, 1, 2].map(key => <Skeleton key={key} height={280} />)}</div> : <>
+      {data.error && <Alert variant="warning" icon={<TriangleAlert size={18} />}><span className="learning-stale"><span><strong>No pudimos actualizar tu avance</strong>{data.error.message} Ves el último dato guardado.</span><Button size="sm" variant="outline" onClick={() => data.reload()}>Reintentar</Button></span></Alert>}
       {actionError && <Alert variant="danger" icon={<Info size={18} />}>{actionError}</Alert>}
-      {!search && sections.continuing.length > 0 && <LearningSection className="learning-section--continue" title="Continúa aprendiendo" courses={sections.continuing}>{renderGrid(sections.continuing)}</LearningSection>}
-      <div className="learning-explore__search"><Input id="learning-course-search" aria-label="Buscar cursos" placeholder="Título, tema o competencia" iconLeft={<Search size={16} aria-hidden="true" />} value={search} onChange={event => setSearch(event.target.value)} /></div>
+      {!search && (sections.continuing.length > 0 || inProgress === 0) && <LearningSection className="learning-section--continue" title="Continúa aprendiendo" courses={sections.continuing} emptyIcon={<BookOpen size={24} />} emptyTitle="Aún no empiezas un curso" emptyDescription="Elige uno de los disponibles.">{renderGrid(sections.continuing)}</LearningSection>}
+      <form className="learning-explore__search" role="search" onSubmit={event => event.preventDefault()}>
+        <Input id="learning-course-search" aria-label="Buscar cursos" placeholder="Título, tema o competencia" iconLeft={<Search size={16} aria-hidden="true" />} value={search} onChange={event => setSearch(event.target.value)} />
+        <Button type="submit" variant="outline">Buscar</Button>
+      </form>
       {search ? courses.length ? <LearningSection title="Resultados" courses={courses} action={<span className="learning-section__count">{courses.length}</span>}>{renderGrid(courses, true)}</LearningSection> : <EmptyState variant="soft" icon={<SearchX size={28} />} title="No encontramos cursos con esa búsqueda" description="Prueba otro término para seguir explorando." action={<Button variant="outline" onClick={() => setSearch('')}>Limpiar búsqueda</Button>} /> : <>
-        <LearningSection title="Asignados para ti" courses={sections.assigned} emptyTitle="No tienes cursos obligatorios ahora" emptyDescription="Cuando tu empresa o tu diagnóstico te asignen un curso, aparecerá aquí.">{renderGrid(sections.assigned, true)}</LearningSection>
-        <LearningContextPanel key={`${data.learner?.user_id}:${data.learner?.company_id}:${data.context?.version || 0}`} learner={data.learner} context={data.context} taxonomy={data.taxonomy} onSaved={contextSaved} onReload={() => data.reload()} />
-        <LearningSection title="Tu espacio personal" courses={sections.personal} emptyTitle={data.context ? 'Aún no hay cursos para esa meta' : 'Tu espacio personal está listo para empezar'} emptyDescription={data.context ? 'Prueba elegir otras áreas en tu plan personal para afinar las sugerencias.' : 'Cuéntanos en tu plan personal qué te gustaría aprender, como Excel, liderazgo o manejo de equipos.'}>{renderGrid(sections.personal, true)}</LearningSection>
-        {sections.remaining.length > 0 && <LearningSection title="Todos los cursos disponibles" courses={sections.remaining}>{renderRow(sections.remaining)}</LearningSection>}
-        {sections.completed.length > 0 && <LearningSection className="learning-section--completed" title="Completados" courses={sections.completed} action={<span className="learning-section__count">{sections.completed.length}</span>}>{renderCompleted(sections.completed)}</LearningSection>}
-        {!courses.length && <EmptyState variant="soft" icon={<BookOpen size={28} />} title="Tu catálogo está listo para empezar" description="Cuando haya cursos publicados para tu organización, los encontrarás aquí." />}
+        <LearningSection title="Asignados para ti" courses={sections.assigned} emptyIcon={<ClipboardCheck size={24} />} emptyTitle="No tienes cursos asignados" emptyDescription="Cuando tu empresa o tu diagnóstico te asignen un curso, aparecerá aquí.">{renderGrid(sections.assigned, true)}</LearningSection>
+        <SectionBlock className="learning-section" title="Tu espacio personal">
+          <div className="learning-personal">
+            <LearningContextPanel key={`${data.learner?.user_id}:${data.learner?.company_id}:${data.context?.version || 0}`} learner={data.learner} context={data.context} taxonomy={data.taxonomy} onSaved={contextSaved} onReload={() => data.reload()} />
+            {sections.personal.length > 0 ? renderGrid(sections.personal, true) : data.context && <div className="learning-section__empty"><strong>Aún no hay cursos para esa meta</strong><span>Prueba elegir otras áreas en tu plan personal para afinar las sugerencias.</span></div>}
+          </div>
+        </SectionBlock>
+        {sections.remaining.length > 0 && <LearningSection title="Todos los cursos disponibles" courses={sections.remaining} action={<Button size="sm" variant="ghost" onClick={() => setGrid(value => !value)}>{grid ? 'Ver en fila' : 'Ver en cuadrícula'}</Button>}>{grid ? renderGrid(sections.remaining) : renderRow(sections.remaining)}</LearningSection>}
+        {(sections.completed.length > 0 || (finished === 0 && inProgress === 0)) && <LearningSection className="learning-section--completed" title="Completados" courses={sections.completed} emptyIcon={<CheckCircle2 size={24} />} emptyTitle="Aún no completas cursos" emptyDescription="Aquí quedará tu historial." action={sections.completed.length > 0 && <span className="learning-section__count">{sections.completed.length}</span>}>{renderCompleted(sections.completed)}</LearningSection>}
       </>}
     </>}
+    <CoursePreviewDrawer course={peek} onClose={() => setPeek(null)} onStart={startFromPreview} busy={Boolean(pendingCourse)} />
   </div>;
 }

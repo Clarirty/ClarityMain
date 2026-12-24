@@ -1,22 +1,21 @@
 import React, { useState } from 'react';
-import { Image as ImageIcon } from 'lucide-react';
+import { CheckCircle2, Clock, Image as ImageIcon, LoaderCircle } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
+import { formatHours } from './courseHours';
 
-const formatHours = hours => {
-  const value = Number(hours) || 0;
-  if (!value) return null;
-  const whole = Math.floor(value);
-  const minutes = Math.round((value - whole) * 60);
-  if (!whole) return `${minutes} min`;
-  return minutes ? `${whole} h ${minutes} min` : `${whole} h`;
-};
+const SOON_DAYS = 7;
+const shortDate = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' }).format(new Date(value)).replace(' de ', ' ').replace('.', '');
 
-/** Estado del curso para quien aprende, con lo que trae `opportunity`. */
-function learnerStatus(opportunity = {}) {
-  if (opportunity.relationship === 'completed') return { label: 'Completado', variant: 'success' };
-  if (opportunity.enrollment_id) return { label: 'En curso', variant: 'info' };
+/** Estado del curso para quien aprende, con lo que trae `opportunity` y, si lo tiene, su fecha límite. */
+function learnerStatus(opportunity = {}, dueAt, now) {
+  if (opportunity.relationship === 'completed') return { label: 'Completado', variant: 'success', Icon: CheckCircle2 };
+  const due = dueAt ? Date.parse(dueAt) : null;
+  if (due !== null && due < now) return { label: 'Vencido', variant: 'danger', Icon: Clock, note: `Venció ${shortDate(dueAt)}` };
+  const note = due === null ? null : `Vence ${shortDate(dueAt)}`;
+  if (due !== null && due - now <= SOON_DAYS * 86400000) return { label: 'Por vencer', variant: 'warning', Icon: Clock, note };
+  if (opportunity.enrollment_id) return { label: 'En curso', variant: 'info', Icon: LoaderCircle, note };
   if (opportunity.is_reinforcement) return { label: 'Refuerzo', variant: 'warning' };
-  return null;
+  return { label: 'Nuevo', variant: 'neutral' };
 }
 
 /** Por qué le aparece el curso, en una frase. */
@@ -31,10 +30,11 @@ function learnerReason(opportunity = {}) {
  * Tarjeta de curso para quien aprende: estado, título, competencia y duración, avance y una sola acción.
  * `onOpen` abre el curso (o su vista previa si aún no está inscrito).
  */
-export default function LearnerCourseCard({ course, onOpen, busy = false, showReason = false }) {
+export default function LearnerCourseCard({ course, onOpen, busy = false, showReason = false, dueAt }) {
   const [failedImage, setFailedImage] = useState(null);
+  const [now] = useState(() => Date.now());
   const opportunity = course.opportunity || {};
-  const status = learnerStatus(opportunity);
+  const status = learnerStatus(opportunity, dueAt, now);
   const enrolled = Boolean(opportunity.enrollment_id);
   const completed = opportunity.relationship === 'completed';
   const percent = Math.max(0, Math.min(100, Number(opportunity.progress_percent) || 0));
@@ -50,7 +50,10 @@ export default function LearnerCourseCard({ course, onOpen, busy = false, showRe
           : <ImageIcon size={22} aria-hidden="true" />}
       </div>
       <div className="learner-card__body">
-        {status && <div className="learner-card__status"><Badge variant={status.variant}>{status.label}</Badge></div>}
+        <div className="learner-card__status">
+          <Badge variant={status.variant} dot={false}>{status.Icon && <status.Icon size={12} aria-hidden="true" />}{status.label}</Badge>
+          {status.note && <span className="learner-card__due">{status.note}</span>}
+        </div>
         <h3 className="learner-card__title">{course.title}</h3>
         {meta && <p className="learner-card__meta">{meta}</p>}
         {reason && <p className="learner-card__reason">{reason}</p>}
