@@ -18,6 +18,8 @@
 
 .access-form__body { flex: 1; }
 
+.access-form__progress { display: none; }
+
 /* El stepper ya está dentro de la tarjeta: sin el padding lateral propio */
 .access-form .wizard-stepper--horizontal { padding: 0 0 var(--space-5); }
 .access-form .wizard-connector { min-width: var(--space-4); }
@@ -87,8 +89,45 @@
    en una tablet la tarjeta también queda angosta. */
 .access-form { container-type: inline-size; }
 
-@media (max-width: 480px) {
-  .access-form { padding: var(--space-5); }
+/* Celular: sin círculos ni iconos; progreso en barra, campos a todo el ancho */
+@media (max-width: 640px) {
+  .access-form {
+    gap: var(--space-5);
+    min-height: 0;
+    padding: var(--space-6) var(--space-4) var(--space-4);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  .access-form .wizard-stepper { display: none; }
+  .access-form__progress { display: block; }
+
+  .access-form__title { text-align: center; }
+
+  .access-form__step {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    font: var(--type-body-sm);
+    color: var(--text-muted);
+  }
+
+  .access-form__step strong { color: var(--text-primary); }
+
+  .access-form__bar { display: flex; gap: var(--space-1); }
+  .access-form__bar span { flex: 1; height: 4px; border-radius: var(--radius-pill); background: var(--border-default); }
+  .access-form__bar span.is-done { background: var(--accent); }
+
+  .access-form .input-icon--left { display: none; }
+  .access-form .input-field--icon-left input { padding-left: var(--space-3); }
+
+  .access-form__chips { flex-direction: column; }
+  .access-form__chips > * { justify-content: center; width: 100%; min-height: 44px; }
+
+  .access-form__actions { flex-direction: column-reverse; align-items: stretch; }
+  .access-form__next { margin-left: 0; }
 }
 
 /* Tarjeta angosta: solo se lee el nombre del paso actual */

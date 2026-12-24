@@ -1,5 +1,12 @@
 .access__perks { margin-top: var(--space-6); }
 
+@media (max-width: 640px) {
+  #acceso .page-section__inner { padding-inline: var(--space-4); }
+  #acceso .section-intro { text-align: center; }
+  #acceso .viewfinder { padding: 0; }
+  #acceso .viewfinder__corner { display: none; }
+}
+
 .access__next-title {
   margin: var(--space-10) 0 var(--space-4);
   font: var(--type-label);

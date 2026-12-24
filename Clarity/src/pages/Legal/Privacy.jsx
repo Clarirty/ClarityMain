@@ -4,8 +4,8 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { PRIVACY } from "./privacyContent";
 
 const META = {
-  title: "Política de tratamiento de datos personales | Clarity Learning",
-  description: "Cómo Clarity Learning recoge, usa y protege los datos personales de quienes solicitan acceso a la plataforma.",
+  title: "Política de Tratamiento de Datos Personales | Clarity Learning",
+  description: "Política de Tratamiento de Datos Personales de CLARITY LEARNING S.A.S.",
   path: "/privacidad",
 };
 
