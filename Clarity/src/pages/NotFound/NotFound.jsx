@@ -12,7 +12,7 @@ const NotFound = () => {
       code="404"
       icon={<SearchX size={26} />}
       title="Página no encontrada"
-      description="La dirección no existe o se movió de lugar"
+      description="La dirección no existe o se movió de lugar."
       actionLabel="Ir al inicio"
       actionTo="/"
       secondaryAction={{ label: "Volver", onClick: () => navigate(-1) }}

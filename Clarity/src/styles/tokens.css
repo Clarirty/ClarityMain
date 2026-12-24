@@ -266,11 +266,12 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    7. APP AUTENTICADA (rediseño · Fase 6)
    Todo lo anterior queda igual: landing y páginas legales no cambian.
-   El layout autenticado pone <body data-ui="app" data-theme="light|dark">.
+   El layout pone <body data-ui="app" data-theme="light|dark">; una pantalla suelta (p. ej. la de error
+   fuera del Router) puede ponerlo en su propio contenedor.
    Los portales (modales, SlideOver, toasts) cuelgan de <body> y lo heredan.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-body[data-ui="app"] {
+[data-ui="app"] {
   /* ── CAMBIAN ── */
   --surface-sunken: #F1F5F9;  /* antes var(--clr-surface-2-light) */
   --border-subtle: #EDF1F6;  /* antes var(--clr-surface-2-light) */
@@ -352,7 +353,7 @@ body[data-ui="app"] {
   --control-height-lg: var(--control-lg);
 }
 
-body[data-ui="app"][data-theme="dark"] {
+[data-ui="app"][data-theme="dark"] {
   --accent: var(--clr-brand-accent);
   --accent-hover: var(--cyan-400);
   --accent-press: var(--cyan-600);
@@ -403,10 +404,10 @@ body[data-ui="app"][data-theme="dark"] {
    sm 360 · md 768 · lg 1024 · xl 1280 · 2xl 1440 */
 
 @media (prefers-contrast: more) {
-  body[data-ui="app"] { --border-default: var(--ink-400); --border-subtle: var(--ink-300); --text-muted: var(--ink-600); }
-  body[data-ui="app"][data-theme="dark"] { --border-default: rgba(255, 255, 255, 0.4); --border-subtle: rgba(255, 255, 255, 0.28); --text-muted: var(--clr-text-soft); }
+  [data-ui="app"] { --border-default: var(--ink-400); --border-subtle: var(--ink-300); --text-muted: var(--ink-600); }
+  [data-ui="app"][data-theme="dark"] { --border-default: rgba(255, 255, 255, 0.4); --border-subtle: rgba(255, 255, 255, 0.28); --text-muted: var(--clr-text-soft); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-ui="app"] { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; --transition-fast: 0ms; --transition-normal: 0ms; }
+  [data-ui="app"] { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; --transition-fast: 0ms; --transition-normal: 0ms; }
 }

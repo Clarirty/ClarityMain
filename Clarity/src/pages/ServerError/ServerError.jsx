@@ -13,7 +13,7 @@ const ServerError = () => (
     code="500"
     icon={<AlertTriangle size={26} />}
     title="Algo salió mal"
-    description="Hubo un error inesperado. Prueba recargando la página en un momento"
+    description="Hubo un error inesperado. Prueba recargando la página en un momento."
     actionLabel="Recargar"
     onAction={() => window.location.reload()}
   />
