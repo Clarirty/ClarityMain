@@ -190,11 +190,11 @@ export function createCompanyProfileService(db = supabase, {
   }
   async function laboratoryVersion(actor, examId) {
     await companyExam(actor, examId);
-    return examsService.getExamDetail(examId);
+    return examsService.getExamDetail(examId, { hidePendingAnswers: true });
   }
   async function laboratoryReport(actor, examId) {
     await companyExam(actor, examId);
-    return examsService.getExamReport(examId);
+    return examsService.getExamReport(examId, { hidePendingAnswers: true });
   }
 
   async function positions(actor) {
