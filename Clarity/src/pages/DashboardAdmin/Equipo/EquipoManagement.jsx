@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SectionHeader } from '@/components/layout';
 import { Button, Card, EmptyState, SlideOver } from '@/components/ui';
 import { LoadingState, TicketFormModal, useToast } from '@/components/feedback';
 import { Select } from '@/components/form';
@@ -109,27 +108,30 @@ export default function EquipoManagement() {
     }, 'cargo');
   };
 
-  if (error) return <EmptyState icon={<AlertCircle size={28} />} title="No pudimos cargar tu equipo" description={error.message} />;
-  if (!members) return <LoadingState label="Cargando el equipo…" />;
+  const header = actions => <header className="team-management__header">
+    <div><h1>Equipo</h1><p>{workers.filter(member => member.status === 'active').length} personas activas · {workers.filter(member => member.needsAttention).length} requieren atención</p></div>
+    {actions}
+  </header>;
+
+  if (error) return <div className="team-management">{header()}<EmptyState icon={<AlertCircle size={28} />} title="No pudimos cargar tu equipo" description={error.message} /></div>;
+  if (!members) return <div className="team-management">{header()}<LoadingState label="Cargando el equipo…" /></div>;
 
   return <div className="team-management">
-    {/* El selector de vista va a la derecha del encabezado, en el espacio libre junto al título. */}
-    <SectionHeader badge="Tu organización" title="Equipo" subtitle="Las personas de tu empresa y los grupos en que las organizas. Sus resultados están en Resumen." actions={<div className="team-management__views" role="tablist" aria-label="Vistas del equipo">
+    {header(view === 'people' && <Button variant="primary" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([])} disabled={!assignable.length}>Asignar curso</Button>)}
+    <div className="team-management__views" role="tablist" aria-label="Vistas del equipo">
       {VIEWS.map(item => <button key={item.id} type="button" role="tab" aria-selected={view === item.id} className={view === item.id ? 'is-active' : ''} onClick={() => setView(item.id)}>{item.label}</button>)}
-    </div>} />
+    </div>
 
-    {view === 'people' ? <Card className="team-management__directory">
+    {view === 'people' ? <section className="team-management__directory" aria-label="Directorio y prioridades">
       <div className="team-management__toolbar">
-        <div><h2>Directorio y prioridades</h2><p>{workers.filter(member => member.status === 'active').length} personas activas · {workers.filter(member => member.needsAttention).length} requieren atención</p></div>
-        <Button variant="primary" size="sm" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([])} disabled={!assignable.length}>Asignar curso</Button>
-        <label className="team-management__search"><Search size={17} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por nombre, correo o cargo" /></label>
-      </div>
-      <div className="team-management__filters" role="group" aria-label="Filtrar personas">
-        {FILTERS.map(item => <button type="button" key={item.id} className={filter === item.id ? 'is-active' : ''} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}<span>{workers.filter(item.matches).length}</span></button>)}
+        <label className="team-management__search"><Search size={16} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por nombre, correo o cargo" aria-label="Buscar persona" /></label>
+        <div className="team-management__filters" role="group" aria-label="Filtrar personas">
+          {FILTERS.map(item => <button type="button" key={item.id} className={filter === item.id ? 'is-active' : ''} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}<span>{workers.filter(item.matches).length}</span></button>)}
+        </div>
       </div>
       {!filtered.length ? <EmptyState variant="soft" icon={<Users size={28} />} title={query || filter !== 'all' ? 'No encontramos personas' : 'Aún no hay personas'} description={query || filter !== 'all' ? 'Prueba con otra búsqueda o filtro.' : 'Cuando se incorporen a la empresa, aparecerán aquí.'} />
         : <TeamDirectoryTable members={filtered} streaks={streaks} onOpen={openProfile} reasonFor={reasonFor} />}
-    </Card> : <TeamGroups members={workers} />}
+    </section> : <TeamGroups members={workers} />}
 
     <SlideOver isOpen={Boolean(selectedMember)} onClose={() => setSelectedMember(null)} title={selectedMember?.name || 'Persona'} description={selectedMember ? `${selectedMember.cargo} · ${selectedMember.role === 'Admin' ? 'Administración' : 'Trabajador'}` : undefined}>
       {selectedMember && <div className="team-profile">

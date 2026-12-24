@@ -24,7 +24,7 @@ afterEach(async () => { await act(async () => root.unmount()); container.remove(
 
 it('Equipo solo tiene Personas y Grupos: el análisis vive en Resumen', async () => {
   await act(async () => root.render(<MemoryRouter><ToastProvider><EquipoManagement /></ToastProvider></MemoryRouter>));
-  expect(container.textContent).toContain('Directorio y prioridades');
+  expect(container.querySelector('[aria-label="Directorio y prioridades"]')).not.toBeNull();
   await act(async () => [...container.querySelectorAll('.team-management__filters button')].find(button => button.textContent.includes('Requieren atención')).click());
   expect(container.querySelectorAll('.team-member')).toHaveLength(1);
   expect(container.textContent).toContain('Ana Pérez');
