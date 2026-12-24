@@ -151,6 +151,10 @@ const TicketsManagement = () => {
 
   return (
     <div className="tickets-management-page">
+      <header className="tickets-management-page__header">
+        <h1>Tickets</h1>
+        <p>Solicitudes de las empresas al equipo de Clarity.</p>
+      </header>
       <FilterBar 
         search={{
           placeholder: "Buscar por empresa, título o ID…",
