@@ -1,29 +1,42 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { SectionHeader } from "../../../components/layout";
-import { Button, Card } from "@/components/ui";
-import { Pencil } from "lucide-react";
-import { Alert, useToast } from "@/components/feedback";
+import { Building2, Pencil, TriangleAlert } from "lucide-react";
+import { Avatar, Button, EmptyState } from "@/components/ui";
+import { LoadError, RowsSkeleton, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
-import CompanyHeader from "../../CompanyContext/components/CompanyHeader/CompanyHeader";
+import { CONTEXT_QUESTIONS } from "@/features/companyContext/questions";
 import ContextForm from "../../CompanyContext/components/ContextForm/ContextForm";
-import CompanyProfileView from "../../CompanyContext/components/CompanyProfileView/CompanyProfileView";
 import { formatDate } from "@/lib/formatDate";
 import { useCompanyContext } from "../../CompanyContext/hooks/useCompanyContext";
 import { getMyCompanyContext, saveCompanyDetails, saveMyCompanyContext } from "../../CompanyContext/services/companyContextService";
-import "./InfoEmpresa.css";
 import { useInFlight } from "@/hooks/useInFlight";
 import CompanyLearningSettings from "./CompanyLearningSettings";
+import CompanyDetails from "./CompanyDetails";
+import ContextAnswers from "./ContextAnswers";
+import CompanyPositions from "./CompanyPositions";
+import { useCompanyStructure } from "./useCompanyStructure";
+import "./InfoEmpresa.css";
+
+function Notice({ title, description, action, onAction }) {
+  return (
+    <div className="company-notice">
+      <TriangleAlert size={16} aria-hidden="true" />
+      <p><strong>{title}</strong>{description}</p>
+      <Button variant="secondary" size="sm" onClick={onAction}>{action}</Button>
+    </div>
+  );
+}
 
 /**
- * "Información de la empresa": lo que el responsable respondió en el
- * cuestionario inicial, en su versión final (la que usan los cursos), con el
- * texto original a un clic. Se puede editar en cualquier momento.
+ * "Empresa": datos generales, reglas de aprendizaje, lo que la empresa respondió
+ * sobre su contexto (lo que usan los cursos) y sus cargos. El contexto se puede
+ * editar en cualquier momento.
  */
 const InfoEmpresa = () => {
   const toast = useToast();
   const { user } = useAuth();
   const real = useCompanyContext(getMyCompanyContext);
+  const structure = useCompanyStructure();
 
   // Solo en desarrollo: `?demo=1` muestra el panel lleno con datos de ejemplo (no toca la base).
   const { search } = useLocation();
@@ -61,60 +74,74 @@ const InfoEmpresa = () => {
     reload();
   };
 
-  // Mientras carga también se muestra la pantalla de lectura, con skeleton en lo que depende de los datos.
-  const isViewing = context !== null && !isEditing && !error;
-  const isLoaded = Boolean(context);
+  const name = user?.company ?? "Tu empresa";
+
+  if (isEditing) {
+    return (
+      <div className="info-empresa">
+        <header className="company-header-row">
+          <div><h1>Contexto de la empresa</h1><p>{CONTEXT_QUESTIONS.length} preguntas en tres pasos.</p></div>
+        </header>
+        <ContextForm initialData={context} submitLabel="Guardar contexto" onSubmit={handleSave} onCancel={() => setIsEditing(false)} isSubmitting={isSaving} />
+      </div>
+    );
+  }
+
+  const loaded = Boolean(context);
+  const missing = loaded ? CONTEXT_QUESTIONS.filter((question) => !context.answers?.[question.key]?.final).length : 0;
+  const city = context?.details?.location;
+  const count = (value) => (value === null || value === undefined ? "—" : value);
+  const facts = [
+    ["Personas", context?.overview?.members ?? structure.members?.length],
+    ["Cargos", structure.positions?.length ?? context?.overview?.positions],
+    ["Grupos", structure.groups?.length],
+    ["Invitaciones pendientes", context?.overview?.pendingInvitations],
+  ];
 
   return (
     <div className="info-empresa">
-      {isViewing ? (
-        <>
-        <SectionHeader
-          title="Empresa"
-          subtitle="Perfil, contexto y reglas de aprendizaje"
-          actions={!isDemo && isLoaded ? <Button variant="outline" iconLeft={<Pencil size={16} />} onClick={() => setIsEditing(true)}>Editar contexto</Button> : null}
-        />
-        <CompanyHeader
-          context={context}
-          name={user?.company ?? "Tu empresa"}
-          responsible={user?.full_name}
-          email={user?.email}
-          onSaveDetail={saveDetail}
-        />
-        </>
-      ) : (
-        <SectionHeader
-          badge="Empresa"
-          title={user?.company ?? "Tu empresa"}
-          subtitle={isEditing ? "Revisa tus respuestas y completa lo que falte" : undefined}
-        />
-      )}
+      {structure.error && loaded && <Notice title="No pudimos cargar los cargos y grupos" description="El perfil y el contexto sí están al día." action="Reintentar" onAction={structure.retry} />}
+
+      <header className="company-header-row">
+        <div><h1>Empresa</h1><p>{context === null ? name : "Perfil, contexto y reglas de aprendizaje"}</p></div>
+        {!isDemo && loaded && <Button variant="secondary" iconLeft={<Pencil size={14} />} onClick={() => setIsEditing(true)}>Editar contexto</Button>}
+      </header>
 
       {error ? (
-        <Alert variant="danger">{error}</Alert>
+        <LoadError title="No pudimos cargar la información de tu empresa" description={error} onRetry={reload} />
+      ) : context === undefined ? (
+        <RowsSkeleton label="Cargando la información de tu empresa…" rows={8} />
       ) : context === null ? (
-        <Alert variant="info">Todavía no hay información registrada para esta empresa.</Alert>
-      ) : isEditing ? (
-        <Card className="info-empresa__form">
-          <ContextForm
-            initialData={context}
-            submitLabel="Guardar cambios"
-            onSubmit={handleSave}
-            onCancel={() => setIsEditing(false)}
-            isSubmitting={isSaving}
-          />
-        </Card>
+        <div className="company-box">
+          <EmptyState icon={<Building2 size={24} />} title="Completa el perfil de tu empresa" description={`Faltan las ${CONTEXT_QUESTIONS.length} preguntas de contexto.`} action={<Button onClick={() => setIsEditing(true)}>Empezar</Button>} />
+        </div>
       ) : (
-        <CompanyProfileView context={context} />
-      )}
+        <>
+          <div className="company-box company-identity">
+            <Avatar name={name} size="lg" />
+            <div>
+              <strong>{name}</strong>
+              <span>{[context.details?.industry, city, context.completedAt && `registrada el ${formatDate(context.completedAt)}`].filter(Boolean).join(" · ") || "Completa el sector y la ubicación en «Datos generales»."}</span>
+            </div>
+          </div>
 
-      <CompanyLearningSettings />
+          <dl className="company-kpis">
+            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{count(value)}</dd></div>)}
+          </dl>
 
-      {isViewing && isLoaded && (
-        <p className="info-empresa__dates">
-          {context.completedAt && <span>Registrada el {formatDate(context.completedAt)}</span>}
-          {context.updatedAt && <span>Última actualización: {formatDate(context.updatedAt)}</span>}
-        </p>
+          {missing > 0 && !isDemo && <Notice title={`Completa lo que falte: ${missing} ${missing === 1 ? "pregunta sin responder" : "preguntas sin responder"}`} description="Con más contexto, los diagnósticos se parecen más al trabajo real." action="Completar" onAction={() => setIsEditing(true)} />}
+
+          <div className="company-columns">
+            <CompanyDetails context={context} responsible={user?.full_name} email={user?.email} onSaveDetail={saveDetail} />
+            <CompanyLearningSettings />
+          </div>
+
+          <ContextAnswers answers={context.answers} />
+
+          {structure.positions && <CompanyPositions positions={structure.positions} members={structure.members} />}
+
+          {context.updatedAt && <p className="company-dates">Última actualización: {formatDate(context.updatedAt)}</p>}
+        </>
       )}
     </div>
   );

@@ -12,7 +12,7 @@ export function useCompanyContext(fetcher) {
   const reload = useCallback(() => {
     let cancelled = false;
     fetcher()
-      .then((data) => !cancelled && setContext(data))
+      .then((data) => { if (!cancelled) { setContext(data); setError(null); } })
       .catch((err) => !cancelled && setError(err.message));
     return () => {
       cancelled = true;

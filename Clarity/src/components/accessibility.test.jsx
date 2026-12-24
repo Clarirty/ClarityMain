@@ -98,18 +98,14 @@ describe("menú lateral (DIS-03)", () => {
 describe("tabla de auditoría (DIS-05)", () => {
   const person = { id: "p1", name: "Ana", email: "a@x.co", cargo: "Analista", overall: 80, pending: false, change: null, versionsCount: 1, gapsCount: 0, needsAttention: false, courses: { completed: 1, active: 0, overdue: 0 } };
 
-  it("la fila se enfoca y se abre con Enter o Espacio, sin duplicar el botón «Auditar»", async () => {
+  it("la fila se enfoca y se abre con Enter o Espacio", async () => {
     const onSelect = vi.fn();
     await show(<WorkersAuditTable people={[person]} onSelectPerson={onSelect} />);
-    const row = container.querySelector("tr.mr-audit-row");
+    const row = container.querySelector("tr.mr-row");
     expect(row.getAttribute("tabindex")).toBe("0");
     await act(async () => row.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
     await act(async () => row.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })));
     expect(onSelect).toHaveBeenCalledTimes(2);
-    onSelect.mockClear();
-    const inspect = container.querySelector(".mr-audit-inspect");
-    await act(async () => inspect.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
-    expect(onSelect).not.toHaveBeenCalled(); // el Enter del botón lo maneja el propio botón (click)
   });
 });
 

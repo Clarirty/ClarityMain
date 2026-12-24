@@ -1,0 +1,11 @@
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-width: 0; padding: var(--space-3) 0; border-bottom: 1px solid var(--border-default); }
+.setting-row:last-child { border-bottom: 0; }
+.setting-row__text { display: grid; gap: var(--space-1); min-width: 0; }
+.setting-row__label { color: var(--text-secondary); font-size: var(--text-xs); }
+.setting-row__value { color: var(--text-primary); font-size: var(--text-sm); overflow-wrap: anywhere; }
+.setting-row__missing { color: var(--warning-fg); font-size: var(--text-sm); }
+.setting-row__note { color: var(--text-muted); font-size: var(--text-xs); }
+.setting-row__edit { display: grid; place-items: center; flex: none; width: var(--control-sm); height: var(--control-sm); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-secondary); cursor: pointer; }
+.setting-row__edit:hover { background: var(--surface-hover); color: var(--text-primary); }
+.setting-row__edit:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+@media (max-width: 700px) { .setting-row__edit { width: var(--control-md); height: var(--control-md); border: 1px solid var(--border-default); } }
