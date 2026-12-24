@@ -149,3 +149,26 @@ describe("CourseWizard: publicación y guardado", () => {
     await act(async () => finish());
   });
 });
+
+describe("CourseWizard: salir con cambios", () => {
+  const dialogButton = (text) => [...document.body.querySelectorAll(".modal-footer button")].find((button) => button.textContent.trim() === text);
+
+  it("ofrece guardar y salir cuando el curso se puede guardar", async () => {
+    const onSave = vi.fn(() => Promise.resolve());
+    await render({ initialData: course("c1", "Curso uno"), onSave });
+    await setValue(titleInput(), "Título nuevo");
+    await act(async () => buttonByText("Salir").click());
+    await act(async () => dialogButton("Guardar y salir").click());
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].title).toBe("Título nuevo");
+  });
+
+  it("sin título no ofrece guardar, solo seguir o salir", async () => {
+    await render({ initialData: course("c1", "Curso uno") });
+    await setValue(titleInput(), "");
+    await act(async () => buttonByText("Salir").click());
+    expect(dialogButton("Guardar y salir")).toBeUndefined();
+    expect(dialogButton("Seguir editando")).toBeDefined();
+    expect(dialogButton("Salir sin guardar")).toBeDefined();
+  });
+});

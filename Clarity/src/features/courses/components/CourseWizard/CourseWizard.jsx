@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui';
-import { Alert, ConfirmActionModal } from '@/components/feedback';
-import { ArrowLeft, ImagePlus, Info, Archive, CheckCircle2 } from 'lucide-react';
+import { Alert, Modal } from '@/components/feedback';
+import { ArrowLeft, ImagePlus, Info, Archive, CheckCircle2, Eye, WifiOff } from 'lucide-react';
+import CourseViewer from '../CourseViewer/CourseViewer';
+import useOnline from './useOnline';
 import { useAuth } from '@/auth/useAuth';
 import WizardStepper from '@/components/ui/WizardStepper/WizardStepper';
 import StepBasicInfo from './steps/StepBasicInfo/StepBasicInfo';
@@ -43,6 +45,8 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
   const [isDirty, setIsDirty] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [error, setError] = useState('');
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const online = useOnline();
   const [storageWarning, setStorageWarning] = useState(restored.warning);
   const latestForm = useRef(formData);
   const didSave = useRef(false);
@@ -138,9 +142,15 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
           <h1>{isEditing ? 'Editar curso' : 'Crear curso'}</h1>
           <p>{formData.title.trim() || 'Prepara el contenido y elige con quién compartirlo.'}</p>
         </div>
-        {!isEditing && isDirty && !storageWarning && <p className="course-wizard-view__saved" title="Guarda el curso para conservarlo en tu cuenta."><CheckCircle2 size={14} aria-hidden="true" />Recuperación temporal en esta pestaña</p>}
+        <div className="course-wizard-view__tools">
+          {!online
+            ? <p className="course-wizard-view__saved is-offline" role="status"><WifiOff size={14} aria-hidden="true" />Sin conexión</p>
+            : !isEditing && isDirty && !storageWarning && <p className="course-wizard-view__saved" title="Guarda el curso para conservarlo en tu cuenta."><CheckCircle2 size={14} aria-hidden="true" />Recuperación temporal en esta pestaña</p>}
+          <Button variant="secondary" size="sm" iconLeft={<Eye size={16} />} disabled={!formData.content_blocks.length} title={formData.content_blocks.length ? undefined : 'Agrega una pieza para ver el curso.'} onClick={() => setPreviewOpen(true)}>Vista previa</Button>
+        </div>
       </header>
       <WizardStepper steps={steps} currentStep={currentStep} />
+      {!online && <Alert variant="warning" icon={<WifiOff size={18} />}>Se perdió la conexión. {isEditing ? 'No cierres esta pestaña: guarda cuando vuelva.' : 'Lo que escribes se conserva en esta pestaña; guarda el curso cuando vuelva.'}</Alert>}
       {storageWarning && <Alert variant="warning" icon={<Info size={18} />}>{storageWarning}</Alert>}
       {error && <div ref={errorRef} tabIndex={-1}><Alert variant="danger" icon={<Info size={18} />}>{error}</Alert></div>}
       <div className="course-wizard-view__body-wrapper" aria-busy={isSubmitting}>
@@ -174,7 +184,14 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
           </div>
         </div>
       </div>
-      <ConfirmActionModal isOpen={cancelOpen} onClose={() => setCancelOpen(false)} onConfirm={onCancel} title="¿Volver al catálogo?" description={isEditing ? 'Los cambios de esta edición aún no están guardados en el curso.' : 'El borrador temporal quedará en esta pestaña. Para conservarlo en tu cuenta, guarda el curso antes de salir.'} confirmLabel="Volver al catálogo" />
+      <Modal isOpen={cancelOpen} onClose={() => setCancelOpen(false)} title="¿Volver al catálogo?" size="sm" footer={<>
+        <Button variant="ghost" onClick={onCancel}>Salir sin guardar</Button>
+        <Button variant="secondary" onClick={() => setCancelOpen(false)}>Seguir editando</Button>
+        {stepValid && audienceValid && online && <Button loading={isSubmitting} onClick={() => { setCancelOpen(false); handleSubmit(); }}>Guardar y salir</Button>}
+      </>}>
+        <p className="course-wizard-view__leave">{isEditing ? 'Hay cambios que aún no se han guardado. Si sales sin guardar, perderás lo escrito desde el último guardado.' : 'El borrador temporal quedará en esta pestaña. Para conservarlo en tu cuenta, guarda el curso antes de salir.'}</p>
+      </Modal>
+      {previewOpen && <CourseViewer preview course={formData} onBack={() => setPreviewOpen(false)} />}
     </div>
   );
 }

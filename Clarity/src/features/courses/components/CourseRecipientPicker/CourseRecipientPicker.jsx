@@ -15,7 +15,7 @@ const PERSON = 'user:';
  * Con quién se comparte un curso no listado: un solo buscador con grupos de la empresa (se arman en Equipo) y
  * personas. Solo lo recibirán ellas, asignado y con el plazo del curso.
  */
-export default function CourseRecipientPicker({ userIds, groupIds, onChange, variant = 'search' }) {
+export default function CourseRecipientPicker({ userIds, groupIds, onChange, variant = 'search', title = 'Quién lo ve' }) {
   const [options, setOptions] = useState(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('groups');
@@ -64,7 +64,7 @@ export default function CourseRecipientPicker({ userIds, groupIds, onChange, var
     const toggle = value => change(selected.includes(value) ? selected.filter(item => item !== value) : [...selected, value]);
     return (
       <section className="course-recipients course-recipients--list">
-        <h4>Quién lo ve</h4>
+        <h4>{title}</h4>
         <Tabs variant="line" ariaLabel="Destinatarios" activeTab={tab} onChange={setTab} tabs={[{ id: 'groups', label: 'Grupos' }, { id: 'people', label: 'Personas' }]} />
         <label className="course-recipients__search"><Search size={16} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar destinatarios" aria-label="Buscar destinatarios" /></label>
         {rows.length ? <ul className="course-recipients__list">

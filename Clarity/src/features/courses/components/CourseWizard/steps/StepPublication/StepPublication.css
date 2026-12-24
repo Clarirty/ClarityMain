@@ -13,7 +13,11 @@
 .step-publication__summary dd { margin: 0; color: var(--text-primary); }
 
 /* Los modos van en fila, como tarjetas. */
-.step-publication .course-publication__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); border: 0; background: none; }
+.step-publication .course-publication__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-3); border: 0; background: none; overflow: visible; }
+.step-publication .course-publication__choice, .step-publication .course-publication__choice:first-child { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
+.step-publication .course-publication__choice.is-selected { border-color: var(--accent); background: var(--surface-selected); }
+.step-publication .course-publication { margin-top: 0; }
+.step-publication .course-recipients--list { padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
 
 @media (max-width: 1100px) {
   .step-publication { grid-template-columns: minmax(0, 1fr); }

@@ -3,6 +3,7 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import CoursePublicationFields from '../../../CoursePublicationFields';
 import { estimateCourseHours, formatCourseHours } from '../../../../utils/estimateCourseDuration';
 import { hasRecipients, isValidDueDays } from '../../../coursePublication';
+import { pieceIssue } from '../StepContent/pieceInfo';
 import './StepPublication.css';
 
 const REACH = { public: 'Público', global: 'Global' };
@@ -15,6 +16,7 @@ export default function StepPublication({ data, onChange, context }) {
     ['Descripción corta', Boolean(data.description.trim())],
     ['Al menos una competencia', data.competencies.length >= 1 && data.competencies.length <= 3],
     ...(published ? [
+      ['Piezas completas', data.content_blocks.length > 0 && !data.content_blocks.some(pieceIssue)],
       ['Destinatarios elegidos', (data.visibility === 'global' || data.audience_company_ids.length > 0) && (context?.role === 'Developer' || hasRecipients(data))],
       ['Plazo para completarlo', isValidDueDays(data.due_days, { required: true })],
     ] : []),

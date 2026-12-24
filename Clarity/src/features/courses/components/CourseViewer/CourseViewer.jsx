@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, ArrowLeft, CheckCircle2, PartyPopper, House, PanelLeft, ListTree } from "lucide-react";
+import { BookOpen, ArrowLeft, CheckCircle2, PartyPopper, House, PanelLeft, ListTree, X, Monitor, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useToast } from "@/components/feedback";
 import { useInFlight } from "@/hooks/useInFlight";
@@ -25,6 +25,7 @@ import "./CourseViewer.css";
  *                                     el módulo siguiente (lanza si no se puede completar)
  * @param {Function} onSubmitQuiz    - async (blockKey, respuestas): el servidor califica el quiz
  * @param {Function} onPosition      - async (blockKey): recuerda en qué módulo va (para retomar)
+ * @param {boolean} preview          - Vista previa desde el asistente: etiqueta, ancho móvil/escritorio y cierre con Esc
  */
 const blockKey = (block, index) => String(block?.id ?? index);
 const nextUnlockedIndex = (blocks, completedIds) => {
@@ -32,7 +33,7 @@ const nextUnlockedIndex = (blocks, completedIds) => {
   return firstIncomplete < 0 ? blocks.length - 1 : firstIncomplete;
 };
 
-const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCourse = false, learningProgress, onCompleteBlock, onSubmitQuiz, onPosition }) => {
+const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCourse = false, learningProgress, onCompleteBlock, onSubmitQuiz, onPosition, preview = false }) => {
   const toast = useToast();
   // 1. Preparar bloques ordenados
   const blocks = useMemo(() => 
@@ -64,6 +65,14 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
   }, []);
+
+  const [device, setDevice] = useState("desktop");
+  useEffect(() => {
+    if (!preview) return undefined;
+    const close = event => { if (event.key === "Escape") onBack(); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [preview, onBack]);
 
   if (!course) return null;
 
@@ -132,21 +141,26 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
   const closeIndexOnPhone = () => { if (window.matchMedia?.("(max-width: 1023px)").matches) setIndexOpen(false); };
 
   return createPortal(
-    <div className={`course-player${indexOpen ? " course-player--index-open" : ""}`} data-ui="app" role="region" aria-label={`Curso: ${course.title}`}>
+    <div className={`course-player${indexOpen ? " course-player--index-open" : ""}${preview && device === "mobile" ? " course-player--phone" : ""}`} data-ui="app" role="region" aria-label={`Curso: ${course.title}`}>
       <header className="course-player__bar">
-        <button type="button" className="course-player__icon-btn" onClick={onBack} disabled={isSavingProgress || isStartingCourse} aria-label="Volver al catálogo" title="Volver al catálogo">
-          <ArrowLeft size={18} aria-hidden="true" />
+        <button type="button" className="course-player__icon-btn" onClick={onBack} disabled={isSavingProgress || isStartingCourse} aria-label={preview ? "Cerrar vista previa" : "Volver al catálogo"} title={preview ? "Cerrar vista previa" : "Volver al catálogo"}>
+          {preview ? <X size={18} aria-hidden="true" /> : <ArrowLeft size={18} aria-hidden="true" />}
         </button>
         <button type="button" className="course-player__icon-btn" onClick={() => setIndexOpen(open => !open)} aria-expanded={indexOpen} aria-controls="course-player-index" aria-label={indexOpen ? "Ocultar índice" : "Mostrar índice"} title={indexOpen ? "Ocultar índice" : "Mostrar índice"}>
           <PanelLeft size={18} aria-hidden="true" className="course-player__icon--wide" />
           <ListTree size={18} aria-hidden="true" className="course-player__icon--narrow" />
         </button>
-        <h1 className="course-player__title" title={course.title}>{course.title}</h1>
+        {preview && <span className="course-player__preview-chip">Vista previa</span>}
+        <h1 className="course-player__title" title={course.title}>{course.title || "Curso sin título"}</h1>
         {course.opportunity?.enrollment_status === 'completed' && <span className="course-viewer-completed"><CheckCircle2 size={14} aria-hidden="true" /> Completado</span>}
         <div className="course-player__progress" role="progressbar" aria-label="Avance del curso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
           <div className="course-player__progress-track"><div className="course-index__progress-fill" style={{ width: `${blocks.length ? (completedCount / blocks.length) * 100 : 0}%` }} /></div>
-          <span>{percent} %</span>
+          <span>{preview ? `${currentIdx + 1} de ${blocks.length}` : `${percent} %`}</span>
         </div>
+        {preview && <div className="course-player__devices" role="group" aria-label="Tamaño de la vista previa">
+          <button type="button" aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}><Monitor size={14} aria-hidden="true" />Escritorio</button>
+          <button type="button" aria-pressed={device === "mobile"} onClick={() => { setDevice("mobile"); setIndexOpen(false); }}><Smartphone size={14} aria-hidden="true" />Móvil</button>
+        </div>}
       </header>
 
       <div className="course-player__body">
@@ -166,6 +180,7 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
 
         <main className="course-player__main">
           <div className="course-player__column">
+            {preview && <p className="course-player__preview-note">Así lo ve el estudiante. En vista previa no se guarda avance.</p>}
             {learnerPreview ? <section className="course-completion course-completion--start">
               <span className="course-completion__icon" aria-hidden="true"><BookOpen size={28} /></span>
               <h2>Comienza este curso</h2>

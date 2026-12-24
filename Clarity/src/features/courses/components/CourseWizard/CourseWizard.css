@@ -12,6 +12,9 @@
 .course-wizard-view__heading p { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
 .course-wizard-view__saved { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
 .course-wizard-view__saved svg { flex: none; color: var(--success-fg); }
+.course-wizard-view__saved.is-offline svg { color: var(--warning-fg); }
+.course-wizard-view__tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
+.course-wizard-view__leave { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
 [data-ui="app"] .course-wizard-view .wizard-stepper--horizontal { padding: 0; border: 0; }
 [data-ui="app"] .course-wizard-view .wizard-connector { max-width: 64px; }
 
