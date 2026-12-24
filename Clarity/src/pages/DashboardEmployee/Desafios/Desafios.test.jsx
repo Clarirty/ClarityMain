@@ -63,7 +63,8 @@ describe("Desafíos (trabajador)", () => {
     expect(text()).toContain("Tu desafío de hoy");
     expect(text()).toContain("Cada día te toca un desafío al azar");
     expect(text()).toContain("Tus desafíos anteriores");
-    expect(text()).toContain("Completado · mejor puntaje 90");
+    expect(text()).toContain("Completado");
+    expect(text()).toContain("mejor puntaje 90");
     expect(container.querySelector('button[aria-label="Continuar: Desafío medias"]')).not.toBeNull();
     expect(container.querySelector('button[aria-label="Repasar: Desafío ayer"]')).not.toBeNull();
   });
@@ -78,7 +79,8 @@ describe("Desafíos (trabajador)", () => {
     expect(text()).toContain("Modo intensivo");
     expect(text()).toContain("quedó en 52 de 70 dos veces: hoy te tocan 3");
     expect(text()).toContain("Llevas 1 de 3");
-    expect(text()).toContain("Hecho hoy · mejor puntaje 100");
+    expect(text()).toContain("Hecho hoy");
+    expect(text()).toContain("mejor puntaje 100");
   });
 
   it("en modo intensivo con menos desafíos publicados de los que le tocan lo dice en una línea, sin tarjetas vacías", async () => {
@@ -93,7 +95,7 @@ describe("Desafíos (trabajador)", () => {
     expect(text()).not.toContain("Próximamente");
     expect(container.querySelectorAll(".desafio-card")).toHaveLength(1);
     // Uno solo ocupa el ancho, con la portada al lado.
-    expect(container.querySelector(".desafios-today__single .desafio-card--featured")).not.toBeNull();
+    expect(container.querySelector(".desafios-today .desafio-card")).not.toBeNull();
   });
 
   it("en modo intensivo sin faltantes no avisa de nada pendiente", async () => {
@@ -103,7 +105,7 @@ describe("Desafíos (trabajador)", () => {
     });
     await render();
     expect(text()).not.toContain("Por ahora");
-    expect(container.querySelectorAll(".desafios-grid .desafio-card")).toHaveLength(3);
+    expect(container.querySelectorAll(".desafios-today__list .desafio-card")).toHaveLength(3);
   });
 
   it("la racha va arriba, grande, y abre su calendario", async () => {
@@ -119,7 +121,7 @@ describe("Desafíos (trabajador)", () => {
         </StreakContext.Provider>,
       );
     });
-    const panel = container.querySelector(".desafios-streak .streak-panel--hero");
+    const panel = container.querySelector(".desafios-streak .streak-panel");
     expect(panel).not.toBeNull();
     expect(panel.textContent).toContain("3 días de racha");
     expect(panel.textContent).toContain("Mejor racha: 5 días");
@@ -139,7 +141,7 @@ describe("Desafíos (trabajador)", () => {
   it("en rutina el desafío del día ocupa el ancho", async () => {
     listChallenges.mockResolvedValue({ today: today([challenge("uno")]), history: [] });
     await render();
-    expect(container.querySelector(".desafios-today__single .desafio-card--featured")).not.toBeNull();
+    expect(container.querySelector(".desafios-today .desafio-card")).not.toBeNull();
   });
 
   it("abrir un desafío lleva a su dirección y muestra el reproductor", async () => {

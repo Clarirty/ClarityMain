@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, Clock, Flame, Info, RotateCcw, Target } from "lucide-react";
-import { SectionHeader } from "@/components/layout";
-import { Button, EmptyState, SlideOver } from "@/components/ui";
+import { CheckCircle2, Flame, Info, RotateCcw, Target } from "lucide-react";
+import { SectionBlock } from "@/components/layout";
+import { Badge, Button, EmptyState, SlideOver } from "@/components/ui";
 import { LoadingState } from "@/components/feedback";
 import ChallengePlayer from "@/features/challenges/components/ChallengePlayer/ChallengePlayer";
-import ChallengeCover from "@/features/challenges/components/ChallengeCover/ChallengeCover";
 import { listChallenges } from "@/features/challenges/services/challengeService";
 import { useStreak } from "@/features/streak/streakContext";
 import StreakPanel from "@/features/streak/components/StreakPanel";
@@ -19,32 +18,30 @@ const actionOf = (challenge) => {
   return "Empezar";
 };
 
-const StatusLine = ({ challenge }) => {
+/** Estado del desafío como badge: hecho, en curso o nuevo. El puntaje va aparte, en la línea de datos. */
+const StatusBadge = ({ challenge }) => {
   if (challenge.done_today || challenge.progress.status === "completed") {
-    return (
-      <span className="desafio-card__status desafio-card__status--done">
-        <CheckCircle2 size={14} aria-hidden="true" />
-        {challenge.done_today ? "Hecho hoy" : "Completado"} · mejor puntaje {challenge.progress.best_score}
-      </span>
-    );
+    return <Badge variant="success">{challenge.done_today ? "Hecho hoy" : "Completado"}</Badge>;
   }
-  if (challenge.progress.status === "in_progress") return <span className="desafio-card__status">En curso</span>;
-  return <span className="desafio-card__status">Nuevo</span>;
+  if (challenge.progress.status === "in_progress") return <Badge variant="info">En curso</Badge>;
+  return <Badge variant="neutral">Nuevo</Badge>;
 };
 
-const ChallengeCard = ({ challenge, onOpen, featured = false }) => (
-  <article className={`desafio-card desafio-card--${challenge.cover || "chat"}${featured ? " desafio-card--featured" : ""}${challenge.done_today ? " desafio-card--done" : ""}`}>
-    <ChallengeCover cover={challenge.cover} done={challenge.done_today} />
-    <div className="desafio-card__body">
-      <div className="desafio-card__top">
-        <span className="desafio-card__format">{challenge.format} · {challenge.level}</span>
-        <span className="desafio-card__time"><Clock size={14} aria-hidden="true" />{challenge.minutes} min</span>
-      </div>
-      <span className="desafio-card__competency">{challenge.competency}</span>
-      <h3 className="desafio-card__title">{challenge.title}</h3>
-      <p className="desafio-card__summary">{challenge.summary}</p>
-      <div className="desafio-card__foot">
-        <StatusLine challenge={challenge} />
+const ChallengeCard = ({ challenge, onOpen }) => {
+  const finished = challenge.done_today || challenge.progress.status === "completed";
+  return (
+  <article className={`desafio-card${challenge.done_today ? " desafio-card--done" : ""}`}>
+    <div className="desafio-card__top">
+      <span className="desafio-card__format">{challenge.format} · {challenge.level}</span>
+      <StatusBadge challenge={challenge} />
+    </div>
+    <h3 className="desafio-card__title">{challenge.title}</h3>
+    <p className="desafio-card__meta">
+      {challenge.competency} · {challenge.minutes} min
+      {finished && <> · <span className="desafio-card__score">mejor puntaje {challenge.progress.best_score}</span></>}
+    </p>
+    <p className="desafio-card__summary">{challenge.summary}</p>
+    <div className="desafio-card__foot">
         <Button
           size="sm"
           variant={challenge.done_today || challenge.progress.status === "completed" ? "outline" : "primary"}
@@ -53,10 +50,10 @@ const ChallengeCard = ({ challenge, onOpen, featured = false }) => (
         >
           {actionOf(challenge)}
         </Button>
-      </div>
     </div>
   </article>
-);
+  );
+};
 
 /** Explica en una línea por qué hoy hay uno o varios desafíos. */
 const TodayIntro = ({ today }) => {
@@ -67,7 +64,7 @@ const TodayIntro = ({ today }) => {
     const missing = Math.max(0, today.per_day - total);
     return (
       <div className="desafios-today__intro desafios-today__intro--intensive">
-        <Flame size={18} aria-hidden="true" />
+        <Flame size={16} aria-hidden="true" />
         <p>
           <strong>Modo intensivo</strong> · Tu diagnóstico quedó en {today.latest_score} de {today.threshold} dos veces: hoy te tocan {today.per_day}.
           {missing > 0 && (
@@ -121,30 +118,35 @@ const Desafios = () => {
   }
 
   const header = (
+    <header className="desafios-head">
+      <h1>Desafíos</h1>
+      <p>Practica con situaciones reales de tu trabajo. Cada desafío te dice al instante qué hiciste bien y qué mejorar.</p>
+    </header>
+  );
+
+  // La racha va al lado de lo de hoy (abajo en pantallas angostas).
+  const streakBlock = streak ? (
     <>
-      <SectionHeader
-        title="Desafíos"
-        subtitle="Practica con situaciones reales de tu trabajo. Cada desafío te dice al instante qué hiciste bien y qué mejorar."
-      />
-      {streak && (
-        <aside className={`desafios-streak${streak.gold_today ? " desafios-streak--gold" : ""}`} aria-label="Tu racha">
-          <StreakPanel streak={streak} headingId="desafios-streak-title" variant="hero" onOpenCalendar={streak.days ? () => setCalendarOpen(true) : undefined} />
-        </aside>
-      )}
-      {streak?.days && (
+      <SectionBlock title="Tu racha" className="desafios-streak">
+        <div className={`desafios-streak__card${streak.gold_today ? " desafios-streak__card--gold" : ""}`}>
+          <StreakPanel streak={streak} headingId="desafios-streak-title" onOpenCalendar={streak.days ? () => setCalendarOpen(true) : undefined} />
+        </div>
+      </SectionBlock>
+      {streak.days && (
         <SlideOver isOpen={calendarOpen} onClose={() => setCalendarOpen(false)} title="Tu racha" description="Tus días de práctica, mes a mes.">
           <StreakOverview streak={streak} />
         </SlideOver>
       )}
     </>
-  );
+  ) : null;
 
-  if (isLoading) return <LoadingState label="Cargando desafíos…" />;
+  if (isLoading) return <div className="desafios-container">{header}<LoadingState label="Cargando desafíos…" /></div>;
 
   if (error) {
     return (
       <div className="desafios-container">
         {header}
+        {streakBlock}
         <EmptyState
           icon={<Info size={32} />}
           title="No pudimos cargar los desafíos"
@@ -157,7 +159,6 @@ const Desafios = () => {
 
   const { today, history } = data;
   const intensive = today.mode === "intensive";
-  const single = today.challenges.length === 1;
 
   return (
     <div className="desafios-container">
@@ -170,38 +171,38 @@ const Desafios = () => {
           title="Pronto tendrás desafíos aquí"
           description="Estamos preparando ejercicios prácticos para tus competencias. Cuando haya uno publicado, te tocará el primero."
         />
-      ) : (
+      ) : null}
+      {today.challenges.length === 0 && history.length === 0 ? streakBlock : (
         <>
-          {today.challenges.length > 0 && (
-            <section className="desafios-today" aria-labelledby="desafios-today-title">
-              <h2 id="desafios-today-title" className="desafios-group__title">
-                {intensive ? "Tus desafíos de hoy" : "Tu desafío de hoy"}
-              </h2>
-              <TodayIntro today={today} />
-              <div className={single ? "desafios-today__single" : "desafios-grid"}>
-                {today.challenges.map((challenge) => (
-                  <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} featured={single} />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {today.challenges.length === 0 && (
-            <p className="desafios-all-done" role="status">
-              <CheckCircle2 size={18} aria-hidden="true" />
-              <span>
-                <strong>Ya hiciste todos los desafíos publicados para ti.</strong> Cuando se publiquen nuevos, te tocará uno aquí. Mientras, puedes repasar los anteriores.
-              </span>
-            </p>
-          )}
+          <div className="desafios-split">
+            {today.challenges.length > 0 ? (
+              <SectionBlock title={intensive ? "Tus desafíos de hoy" : "Tu desafío de hoy"} className="desafios-today">
+                <TodayIntro today={today} />
+                <div className="desafios-today__list">
+                  {today.challenges.map((challenge) => (
+                    <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} />
+                  ))}
+                </div>
+              </SectionBlock>
+            ) : (
+              <SectionBlock title="Para hoy" className="desafios-today">
+                <p className="desafios-all-done" role="status">
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>
+                    <strong>Ya hiciste todos los desafíos publicados para ti.</strong> Cuando se publiquen nuevos, te tocará uno aquí. Mientras, puedes repasar los anteriores.
+                  </span>
+                </p>
+              </SectionBlock>
+            )}
+            {streakBlock}
+          </div>
 
           {history.length > 0 && (
-            <section className="desafios-group" aria-labelledby="desafios-history-title">
-              <h2 id="desafios-history-title" className="desafios-group__title">Tus desafíos anteriores</h2>
+            <SectionBlock title="Tus desafíos anteriores" className="desafios-group">
               <div className="desafios-grid">
                 {history.map((challenge) => <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} />)}
               </div>
-            </section>
+            </SectionBlock>
           )}
         </>
       )}
