@@ -116,3 +116,28 @@
   box-shadow: none;
   border-bottom-color: var(--accent);
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Pestañas de módulo = pestañas de línea (subrayado de 2 px en acento, sin cápsula ni sombra).
+   La variante pequeña sigue siendo un control segmentado, pero plano. */
+[data-ui="app"] .module-tabs-wrapper { margin-top: 0; border-bottom: 1px solid var(--border-default); }
+[data-ui="app"] .module-tabs { gap: var(--space-5); padding: 0; background: transparent; border: 0; border-radius: 0; }
+[data-ui="app"] .tab-button {
+  gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-1); border-radius: 0; background: transparent;
+  color: var(--text-muted); font-size: var(--text-sm); font-weight: var(--weight-medium); box-shadow: inset 0 -2px 0 transparent;
+  transition: color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+[data-ui="app"] .tab-button:hover:not(.active) { background: transparent; color: var(--text-primary); }
+[data-ui="app"] .tab-button.active { background: transparent; color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--accent); }
+[data-ui="app"] .tab-button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+[data-ui="app"] .tab-button:disabled { color: var(--border-control); cursor: not-allowed; }
+[data-ui="app"] .tab-count { min-width: 0; padding: 0; border-radius: 0; background: transparent; color: var(--text-muted); font-size: var(--text-2xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+[data-ui="app"] .tab-button.active .tab-count { background: transparent; color: var(--text-secondary); }
+[data-ui="app"] .module-tabs--line { gap: var(--space-5); }
+[data-ui="app"] .module-tabs--line .tab-button { padding: 0 var(--space-1); border-bottom: 0; }
+[data-ui="app"] .module-tabs--line .tab-button.active { box-shadow: inset 0 -2px 0 var(--accent); }
+/* Segmentado pequeño */
+[data-ui="app"] .module-tabs-wrapper:has(.module-tabs--sm) { border-bottom: 0; }
+[data-ui="app"] .module-tabs--sm { display: inline-flex; gap: 2px; padding: 2px; background: var(--surface-sunken); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+[data-ui="app"] .module-tabs--sm .tab-button { height: calc(var(--control-sm) - 6px); padding: 0 var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-xs); box-shadow: none; color: var(--text-secondary); }
+[data-ui="app"] .module-tabs--sm .tab-button.active { background: var(--surface-card); color: var(--text-primary); box-shadow: 0 0 0 1px var(--border-default); }

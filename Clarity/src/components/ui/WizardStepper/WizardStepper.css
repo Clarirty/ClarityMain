@@ -105,3 +105,21 @@
 .wizard-connector--filled {
   background: var(--clr-success);
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Pasos numerados de 24 px, línea de 1 px; el paso actual en acento sólido, los hechos con borde de acento. */
+[data-ui="app"] .wizard-stepper--horizontal { padding: var(--space-4) var(--space-6); border-bottom-color: var(--border-default); }
+[data-ui="app"] .wizard-stepper--horizontal .wizard-connector { height: 1px; margin: 0 var(--space-3); }
+[data-ui="app"] .wizard-stepper--vertical .wizard-connector { width: 1px; margin-left: 12px; }
+[data-ui="app"] .wizard-step { gap: var(--space-2); }
+[data-ui="app"] .wizard-step__bubble {
+  width: 24px; height: 24px; border: 1px solid var(--border-control); border-radius: var(--radius-pill); background: var(--surface-card);
+  color: var(--text-muted); font-size: var(--text-2xs); font-weight: var(--weight-semibold); box-shadow: none;
+}
+[data-ui="app"] .wizard-step--active .wizard-step__bubble { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); box-shadow: none; }
+[data-ui="app"] .wizard-step--completed .wizard-step__bubble { background: var(--surface-card); border-color: var(--accent); color: var(--accent-soft-fg); }
+[data-ui="app"] .wizard-step__label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-muted); }
+[data-ui="app"] .wizard-step--active .wizard-step__label { color: var(--text-primary); font-weight: var(--weight-medium); }
+[data-ui="app"] .wizard-step--completed .wizard-step__label { color: var(--text-secondary); }
+[data-ui="app"] .wizard-connector { background: var(--border-strong); border-radius: 0; min-width: 1px; }
+[data-ui="app"] .wizard-connector--filled { background: var(--accent); }
