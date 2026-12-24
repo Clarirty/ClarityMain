@@ -5,7 +5,7 @@ import { ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadius
 import { SectionBlock } from '@/components/layout';
 
 /**
- * Radar de competencias: último examen (línea continua) contra el anterior (punteada).
+ * Radar de competencias: tu último resultado (línea continua) contra la meta (punteada). El anterior queda en la tabla.
  * La leyenda es propia y hay una tabla con los mismos datos para quien no lee la gráfica.
  */
 const COMPACT_QUERY = '(max-width: 560px)';
@@ -21,10 +21,12 @@ const useCompact = () => {
   return Boolean(compact);
 };
 
-const SkillsRadarChart = ({ data }) => {
+const SkillsRadarChart = ({ data, threshold = 70 }) => {
   const [showTable, setShowTable] = useState(false);
   const compact = useCompact();
   const hasPrevious = data.some(item => item.B !== null && item.B !== undefined);
+  // La meta es la nota de referencia del diagnóstico, igual para todas las competencias.
+  const points = data.map(item => ({ ...item, meta: threshold }));
 
   return (
     <SectionBlock title="Tus competencias" action={<Link to="/employee/rendimiento">Ver rendimiento</Link>}>
@@ -32,18 +34,18 @@ const SkillsRadarChart = ({ data }) => {
         {data.length ? <>
           <div className="skills-radar-card__plot" role="img" aria-label="Radar de tus competencias evaluadas">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius={compact ? '52%' : '68%'} data={data}>
+              <RadarChart cx="50%" cy="50%" outerRadius={compact ? '44%' : '68%'} data={points}>
                 <PolarGrid stroke="var(--border-default)" />
                 <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--text-secondary)', fontSize: compact ? 11 : 13 }} />
                 <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                {hasPrevious && <Radar name="Examen anterior" dataKey="B" stroke="var(--ink-400)" fill="none" strokeWidth={1.5} strokeDasharray="4 3" isAnimationActive={false} />}
-                <Radar name="Último examen" dataKey="A" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.1} strokeWidth={2} isAnimationActive={false} />
+                <Radar name="Tu nivel" dataKey="A" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.1} strokeWidth={2} isAnimationActive={false} />
+                <Radar name="Meta" dataKey="meta" stroke="var(--warning)" fill="none" strokeWidth={1.5} strokeDasharray="4 3" isAnimationActive={false} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
           <ul className="chart-legend">
-            <li><span className="chart-legend__line" style={{ background: 'var(--chart-1)' }} />Último examen</li>
-            {hasPrevious && <li><span className="chart-legend__line chart-legend__line--dashed" />Examen anterior (línea punteada)</li>}
+            <li><span className="chart-legend__line chart-legend__line--mine" />Tu nivel</li>
+            <li><span className="chart-legend__line chart-legend__line--goal" />Meta {threshold} % (línea punteada)</li>
           </ul>
           <button type="button" className="skills-radar-card__toggle" aria-expanded={showTable} onClick={() => setShowTable(value => !value)}>
             <Table2 size={16} aria-hidden="true" />{showTable ? 'Ocultar tabla' : 'Ver datos en tabla'}

@@ -25,7 +25,8 @@
 .chart-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); color: var(--text-secondary); }
 .chart-legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .chart-legend__line { display: inline-block; width: 16px; height: 2px; }
-.chart-legend__line--dashed { height: 0; background: none; border-top: 2px dashed var(--ink-400); }
+.chart-legend__line--mine { background: var(--chart-1); }
+.chart-legend__line--goal { background: var(--warning); }
 .skills-radar-card__toggle { display: inline-flex; align-items: center; gap: var(--space-2); align-self: flex-start; height: var(--control-sm); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-primary); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .skills-radar-card__toggle:hover { background: var(--surface-hover); }
 .skills-radar-card__toggle:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
@@ -40,6 +41,9 @@
   .dashboard-split { grid-template-columns: minmax(0, 1fr); }
 }
 
+.dashboard-skeleton { display: flex; flex-direction: column; gap: var(--space-6); }
+
 @media (max-width: 560px) {
   .skills-radar-card__plot { height: 280px; }
 }
+.stats-row .trend-delta { flex-wrap: wrap; }

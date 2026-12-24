@@ -1,7 +1,7 @@
 import React from 'react';
 
 const todayLabel = () => {
-  const text = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const text = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).replace(',', '');
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 

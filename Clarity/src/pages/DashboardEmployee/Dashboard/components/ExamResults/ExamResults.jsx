@@ -1,85 +1,66 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Award, Target } from 'lucide-react';
-import TrendDelta from '../../../components/TrendDelta/TrendDelta';
+import { Link, useNavigate } from 'react-router-dom';
+import { Badge, Button } from '@/components/ui';
 import { SectionBlock } from '@/components/layout';
-import DiagnosticTrendChart from '@/features/diagnostics/DiagnosticTrendChart/DiagnosticTrendChart';
 import './ExamResults.css';
 
-const formatDate = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value));
-const shortDate = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value));
+const longDate = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(value));
+const dayMonth = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long' }).format(new Date(value));
 
-/** Una frase con lo que pasó desde el primer diagnóstico; con uno solo, que es el punto de partida. */
-function summaryText({ history, initial, current, improvement }) {
-  if (history.length === 1) return 'Este es tu punto de partida. Con tu próximo diagnóstico verás cómo avanzas.';
-  if (improvement === null || improvement === undefined) return null;
-  if (improvement === 0) return `Empezaste en ${initial}% y sigues en ${current}%.`;
-  const points = `${Math.abs(improvement)} ${Math.abs(improvement) === 1 ? 'punto' : 'puntos'}`;
-  return `Empezaste en ${initial}% y hoy estás en ${current}%: ${points} ${improvement > 0 ? 'más' : 'menos'} que al inicio.`;
+/** La competencia que más subió entre el examen anterior y el último. */
+function biggestGain(skills = []) {
+  return skills
+    .filter(item => item.B !== null && item.B !== undefined && item.A > item.B)
+    .map(item => ({ name: item.subject, points: item.A - item.B }))
+    .sort((a, b) => b.points - a.points)[0] || null;
 }
 
 /**
- * ExamResults — "Tu evolución": la línea con el resultado general de cada
- * examen diagnóstico, cómo va hoy frente al anterior, su competencia más
- * fuerte y la que más necesita reforzar. El detalle por competencia está en
- * Rendimiento. Si bajó, el cambio se ve en rojo (no como un logro).
+ * ExamResults — "Último diagnóstico": fecha y resultado, cuántas competencias están en meta, dónde avanzó más y qué
+ * reforzar primero. El detalle por competencia está en Rendimiento.
  *
- * @param {Object} diagnosticExams - { initial, current, improvement, changeSincePrevious, completed, pending, history, best, worst, threshold }
+ * @param {Object} diagnosticExams - { current, pending, history, worst, threshold }
+ * @param {Array} skills - [{ subject, A, B }] último y anterior por competencia
  */
-const ExamResults = ({ diagnosticExams }) => {
-  const { current, changeSincePrevious, pending, history = [], best, worst, threshold = 70 } = diagnosticExams;
+const ExamResults = ({ diagnosticExams, skills = [] }) => {
+  const navigate = useNavigate();
+  const { current, pending, history = [], worst, threshold = 70 } = diagnosticExams;
   // El momento se fija al abrir la pantalla: llamar a Date.now() en cada render no es puro.
   const [now] = useState(() => Date.now());
   const isLate = Boolean(pending?.dueAt) && Date.parse(pending.dueAt) < now;
-  const points = history.map((entry, index) => ({ label: `Examen ${index + 1}`, primary: entry.overall, hint: entry.date ? shortDate(entry.date) : undefined }));
-  const summary = history.length ? summaryText({ ...diagnosticExams, history }) : null;
+  const last = history[history.length - 1];
+  const onTarget = skills.filter(item => item.A >= threshold).length;
+  const gain = biggestGain(skills);
+  const reinforce = worst && worst.score < threshold ? worst.name : null;
 
   return (
-    <SectionBlock title="Tu evolución" action={history.length > 0 ? <Link to="/employee/rendimiento">Ver detalle</Link> : null}>
-    <div className="panel-card exam-results-container">
-      <header className="exam-results__head">
-        <p>Tu resultado general en cada examen diagnóstico.</p>
-        {current !== null && current !== undefined && (
-          <div className="exam-results__now">
-            <span className="exam-results__now-label">Hoy</span>
-            <strong>{current}%</strong>
-            <TrendDelta change={changeSincePrevious} label="vs. el anterior" />
+    <SectionBlock title="Último diagnóstico">
+      <div className="panel-card exam-summary">
+        {history.length ? (
+          <>
+            <div className="exam-summary__head">
+              <strong>{last?.date ? dayMonth(last.date) : 'Tu último examen'}</strong>
+              {current !== null && current !== undefined && <Badge variant="info">{current} %</Badge>}
+            </div>
+            <dl className="exam-summary__list">
+              {skills.length > 0 && <div><dt>En meta</dt><dd className="is-strong">{onTarget} de {skills.length} competencias</dd></div>}
+              {gain && <div><dt>Mayor avance</dt><dd>{gain.name}, +{gain.points} pts</dd></div>}
+              {worst && <div><dt>Por reforzar primero</dt><dd>{worst.name}</dd></div>}
+            </dl>
+            {reinforce && <Button variant="outline" className="exam-summary__action" onClick={() => navigate('/employee/cursos')}>Reforzar {reinforce}</Button>}
+          </>
+        ) : <div className="dashboard-data-empty">Cuando completes tu primer examen diagnóstico verás aquí tu resultado.</div>}
+
+        {pending && (
+          <div className={`exam-pending${isLate ? ' exam-pending--late' : ''}`} role="status">
+            <span>
+              Tienes un examen diagnóstico pendiente
+              {pending.dueAt ? <> · {isLate ? 'venció el' : 'vence el'} <strong>{longDate(pending.dueAt)}</strong></> : ' · sin fecha límite'}
+            </span>
+            <Link to="/employee/evaluaciones">Responder</Link>
           </div>
         )}
-      </header>
-
-      {points.length
-        ? <DiagnosticTrendChart points={points} primaryName="Tu resultado" threshold={threshold} height={210} />
-        : <div className="dashboard-data-empty">Cuando completes tu primer examen diagnóstico verás aquí tu evolución.</div>}
-
-      {summary && <p className="exam-results__summary">{summary}</p>}
-
-      {(best || worst) && (
-        <div className="exam-results__skills">
-          {best && <div className="exam-results__skill exam-results__skill--best">
-            <Award size={16} aria-hidden="true" />
-            <span><small>Tu fortaleza</small><strong>{best.name}</strong></span>
-            <b>{best.score}%</b>
-          </div>}
-          {worst && <div className="exam-results__skill exam-results__skill--focus">
-            <Target size={16} aria-hidden="true" />
-            <span><small>Para reforzar</small><strong>{worst.name}</strong></span>
-            <b>{worst.score}%</b>
-          </div>}
-        </div>
-      )}
-
-      {pending && (
-        <div className={`exam-pending${isLate ? ' exam-pending--late' : ''}`} role="status">
-          <span>
-            Tienes un examen diagnóstico pendiente
-            {pending.dueAt ? <> · {isLate ? 'venció el' : 'vence el'} <strong>{formatDate(pending.dueAt)}</strong></> : ' · sin fecha límite'}
-          </span>
-          <Link to="/employee/evaluaciones">Responder</Link>
-        </div>
-      )}
-
-    </div>
+      </div>
     </SectionBlock>
   );
 };
