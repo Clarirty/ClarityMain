@@ -161,3 +161,30 @@
 
 .provider-dashboard > .section-header { margin-bottom: 0; }
 .provider-row__title { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+
+/* ═══ Rediseño · dashboard del proveedor (captura PrvDash) ═══ */
+.provider-dashboard { gap: var(--space-5); }
+.provider-dashboard__grid { gap: var(--space-4); }
+.provider-dashboard__col { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.provider-panel { border-radius: var(--radius-md); }
+.provider-panel__empty, .provider-panel__foot { margin: 0; padding: var(--space-4); font-size: var(--text-sm); color: var(--text-secondary); }
+.provider-panel__foot { padding-top: 0; font-size: var(--text-xs); }
+.provider-attention { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); }
+.provider-attention li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-subtle); }
+.provider-attention li:last-child { border-bottom: 0; }
+.provider-attention li > .badge { flex: none; }
+.provider-attention__main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.provider-attention .provider-row__title { font-weight: var(--weight-semibold); }
+.provider-team { list-style: none; margin: 0; padding: var(--space-1) var(--space-4); }
+.provider-team li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-subtle); }
+.provider-team li:last-child { border-bottom: 0; }
+.provider-team li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.provider-how h2 { margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-default); font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.provider-how ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.provider-how li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
+.provider-how__number { font-size: var(--text-xl); font-weight: var(--weight-semibold); color: var(--accent); font-variant-numeric: tabular-nums; }
+.provider-how strong { font-size: var(--text-sm); color: var(--text-primary); }
+.provider-how p { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+@media (max-width: 1024px) { .provider-how ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .provider-how ol { grid-template-columns: 1fr; } }
+.provider-dashboard__grid--single { grid-template-columns: minmax(0, 1fr); }

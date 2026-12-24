@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Plus, Send } from "lucide-react";
+import { ArrowRight, BookOpen, Plus } from "lucide-react";
 import { SectionHeader } from "@/components/layout";
 import { Alert, Spinner, useToast } from "@/components/feedback";
-import { Badge, Button, EmptyState, StatCard } from "@/components/ui";
+import { Avatar, Badge, Button, EmptyState, StatCard } from "@/components/ui";
 import { useAuth } from "@/auth/useAuth";
 import { lessonCount } from "@/lib/courseContent";
 import { REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "@/features/courses/constants/courseConfig";
@@ -15,10 +15,12 @@ import "@/features/courses/CursosManagement.css";
 import "./DashboardProveedor.css";
 
 const STEPS = [
-  { title: "Crea tu curso", text: "Arma el contenido con textos, videos y mini pruebas. Se guarda como borrador." },
-  { title: "Envíalo a revisión", text: "Cuando esté listo, envíalo. Mientras Clarity lo revisa queda bloqueado para edición." },
-  { title: "Clarity lo aprueba", text: "Si lo aprueban, se publica para las empresas. Si lo rechazan, verás el motivo para corregirlo." },
+  { title: "Crea", text: "Arma lecciones, videos y quizzes. Se guarda como borrador." },
+  { title: "Envía a revisión", text: "Clarity revisa contenido y calidad. Mientras tanto no se edita." },
+  { title: "Aprobado", text: "Si algo falta, te decimos qué corregir." },
+  { title: "Llega a las empresas", text: "Se publica como Público o Global." },
 ];
+const ROLE_LABEL = { owner: "Jefe", instructor: "Profesor" };
 
 const statusLabel = (value) => REVIEW_STATUS.find((status) => status.value === value)?.label ?? value;
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) : "");
@@ -38,7 +40,7 @@ const CourseRow = ({ course, detail, onOpen }) => (
 );
 
 /** Tarjeta con encabezado, mismo aspecto que las del dashboard del Developer. */
-const Panel = ({ title, subtitle, action, children }) => (
+const Panel = ({ title, subtitle = null, action = null, children }) => (
   <section className="provider-panel">
     <div className="provider-panel__header">
       <div>
@@ -102,13 +104,14 @@ const DashboardProveedor = () => {
     };
   }, [courses]);
 
+  const showTeam = isOwner && Boolean(team);
   const goToCourses = () => navigate("/provider/cursos");
   const providerName = user?.providerName ?? user?.providerAccess?.providerName;
 
   const header = (
     <SectionHeader
       title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
-      subtitle="Así van tus cursos en Clarity."
+      subtitle={`${user?.full_name || user?.name || "Tu cuenta"} · ${isOwner ? "jefe del proveedor" : "profesor"}`}
       actions={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear curso</Button>}
     />
   );
@@ -139,63 +142,54 @@ const DashboardProveedor = () => {
       {header}
 
       <div className="cursos-stats-grid">
-        <StatCard icon={<BookOpen size={20} />} label="Cursos totales" value={stats.total} variant="primary" />
-        <StatCard icon={<CheckCircle2 size={20} />} label="Aprobados" value={stats.approved} variant="success" />
-        <StatCard icon={<Send size={20} />} label="En revisión" value={stats.inReview} variant="info" />
-        <StatCard icon={<Clock size={20} />} label="Borradores/Rechazados" value={stats.toFix} variant="warning" />
+        <StatCard label="Cursos totales" value={stats.total} />
+        <StatCard label="Aprobados" value={stats.approved} />
+        <StatCard label="En revisión" value={stats.inReview} />
+        <StatCard label="Borradores o rechazados" value={stats.toFix} />
       </div>
 
-      <div className="provider-dashboard__grid">
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className={`provider-dashboard__grid${showTeam ? "" : " provider-dashboard__grid--single"}`}>
+        <div className="provider-dashboard__col">
           {courses.length === 0 ? (
-            <Panel title="Empieza aquí" subtitle="Todavía no has creado ningún curso.">
+            <Panel title="Empieza aquí">
               <EmptyState
                 icon={<BookOpen size={32} />}
                 title="Crea tu primer curso"
                 description="Sube tu contenido y envíalo a revisión para que llegue a las empresas."
-                action={
-                  <Button variant="primary" onClick={goToCourses}>
-                    Crear mi primer curso
-                  </Button>
-                }
+                action={<Button variant="primary" onClick={goToCourses}>Crear mi primer curso</Button>}
               />
             </Panel>
           ) : (
             <>
-              <Panel title="Requiere tu atención" subtitle="Cursos que debes corregir o enviar a revisión">
+              <Panel title="Requiere tu atención">
                 {needsAttention.length === 0 ? (
-                  <EmptyState icon={<CheckCircle2 size={32} color="var(--success-fg)" />} title="Todo al día" description="No tienes cursos pendientes de corregir ni de enviar." />
+                  <p className="provider-panel__empty">Todo al día: no tienes cursos por corregir ni por enviar.</p>
                 ) : (
-                  <div className="provider-panel__body">
-                    {needsAttention.map((course) => (
-                      <CourseRow
-                        key={course.id}
-                        course={course}
-                        onOpen={goToCourses}
-                        detail={
-                          course.review_status === "rejected" ? (
-                            <span className="provider-row__meta provider-row__meta--danger">
-                              {course.review_notes ? `Motivo: ${course.review_notes}` : "Rechazado: corrígelo y vuelve a enviarlo."}
+                  <ul className="provider-attention">
+                    {needsAttention.map((course) => {
+                      const rejected = course.review_status === "rejected";
+                      return (
+                        <li key={course.id}>
+                          <Badge variant={REVIEW_STATUS_VARIANT[course.review_status]}>{statusLabel(course.review_status)}</Badge>
+                          <div className="provider-attention__main">
+                            <span className="provider-row__title">{course.title}</span>
+                            <span className={`provider-row__meta${rejected ? " provider-row__meta--danger" : ""}`}>
+                              {rejected
+                                ? (course.review_notes ? `Motivo: ${course.review_notes}` : "Rechazado: corrígelo y vuelve a enviarlo.")
+                                : "Aún no lo envías a revisión"}
                             </span>
-                          ) : (
-                            <span className="provider-row__meta">Borrador sin enviar a revisión</span>
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
+                          </div>
+                          <Button variant={rejected ? "primary" : "outline"} size="sm" onClick={goToCourses}>
+                            {rejected ? "Corregir" : "Continuar"}
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
               </Panel>
 
-              <Panel
-                title="Cursos recientes"
-                subtitle="Lo último que tocaste"
-                action={
-                  <Button variant="outline" size="sm" onClick={goToCourses} iconRight={<ArrowRight size={14} />}>
-                    Ver todos
-                  </Button>
-                }
-              >
+              <Panel title="Cursos recientes" action={<Button variant="ghost" size="sm" onClick={goToCourses}>Ver todos</Button>}>
                 <div className="provider-panel__body">
                   {recent.map((course) => {
                     const blocks = lessonCount(course);
@@ -218,45 +212,40 @@ const DashboardProveedor = () => {
           )}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <Panel title="Cómo funciona" subtitle="De tu curso a las empresas">
-            <ol className="provider-steps">
-              {STEPS.map((step, index) => (
-                <li key={step.title} className="provider-step">
-                  <span className="provider-step__number">{index + 1}</span>
-                  <div>
-                    <h4 className="provider-step__title">{step.title}</h4>
-                    <p className="provider-step__text">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-
-          {isOwner && team && (
-            <Panel
-              title="Tu equipo"
-              subtitle="Profesores de tu corporación"
-              action={
-                <Button variant="outline" size="sm" onClick={() => navigate("/provider/equipo")} iconRight={<ArrowRight size={14} />}>
-                  Gestionar
-                </Button>
-              }
-            >
-              <div className="provider-team-summary">
-                <div>
-                  <span className="provider-team-summary__value">{team.members.filter((member) => member.status === "active").length}</span>
-                  <span className="provider-team-summary__label">Miembros activos</span>
-                </div>
-                <div>
-                  <span className="provider-team-summary__value">{team.invitations.length}</span>
-                  <span className="provider-team-summary__label">Invitaciones pendientes</span>
-                </div>
-              </div>
+        {showTeam && <div className="provider-dashboard__col">
+          {(
+            <Panel title="Tu equipo" action={<Button variant="ghost" size="sm" onClick={() => navigate("/provider/equipo")}>Gestionar</Button>}>
+              <ul className="provider-team">
+                {team.members.filter((member) => member.status === "active").slice(0, 5).map((member) => (
+                  <li key={member.id}>
+                    <Avatar name={member.name || member.email} size="sm" />
+                    <div>
+                      <span className="provider-row__title">{member.name || member.email}</span>
+                      <span className="provider-row__meta">{ROLE_LABEL[member.role] || "Profesor"}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {team.invitations.length > 0 && (
+                <p className="provider-panel__foot">{team.invitations.length === 1 ? "1 invitación pendiente" : `${team.invitations.length} invitaciones pendientes`}</p>
+              )}
             </Panel>
           )}
-        </div>
+        </div>}
       </div>
+
+      <section className="provider-how" aria-labelledby="provider-how-title">
+        <h2 id="provider-how-title">Cómo funciona: de tu curso a las empresas</h2>
+        <ol>
+          {STEPS.map((step, index) => (
+            <li key={step.title}>
+              <span className="provider-how__number">{index + 1}</span>
+              <strong>{step.title}</strong>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 };
