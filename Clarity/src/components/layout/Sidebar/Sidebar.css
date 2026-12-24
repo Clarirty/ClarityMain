@@ -1,351 +1,108 @@
-/* Portado de ClarityAuth (components/layout/sidebar.tsx): blanco
-   predominante, azul solo como acento (ítem activo, avatar, hover). */
+/* ═══ Sidebar del rediseño ═══
+   Siempre azul de marca (--sidebar-*), plano: sin sombra salvo como cajón.
+   Expandido 248 px (≥ 1280) · riel 64 px (768–1279) · cajón (< 768). */
+
 .sidebar {
-  width: 250px;
-  background-color: var(--white);
-  border-right: 1px solid var(--clr-border-light);
-  display: flex;
-  flex-direction: column;
   position: fixed;
-  left: 0;
-  top: 80px;
-  bottom: 0;
-  z-index: 1000;
-  transition: width 0.25s ease;
-  overflow: visible;
-}
-
-.sidebar--collapsed {
-  width: 80px;
-}
-
-/* Fondo semi-transparente detrás del cajón — cierra el sidebar al hacer
-   clic afuera. Solo existe visualmente en la franja mobile (ver el media
-   query al final del archivo): en desktop el sidebar nunca flota sobre el
-   contenido, así que nunca hace falta. */
-.sidebar-backdrop {
-  display: none;
-  border: 0;
-  padding: 0;
-  cursor: default;
-}
-
-.sidebar__inner {
-  height: 100%;
+  inset: 0 auto 0 0;
+  z-index: var(--z-drawer);
+  width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* El scroll lo maneja .sidebar__scroll-content */
-}
-
-/* ─── Navigation ───────────────────────────────────────────── */
-.sidebar__scroll-content {
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none; /* Firefox */
-}
-
-.sidebar__scroll-content::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
-}
-
-.sidebar__nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
+  gap: var(--space-4);
   padding: var(--space-3);
-}
-
-.sidebar--collapsed .sidebar__nav {
-  padding: var(--space-3) var(--space-2);
-}
-
-.sidebar__section { margin: var(--space-4) var(--space-2) var(--space-1); padding: 0 var(--space-1); color: var(--ink-400); font-size: .66rem; font-weight: 800; letter-spacing: .09em; line-height: 1.2; }
-.sidebar__section:first-child { margin-top: var(--space-1); }
-.sidebar--collapsed .sidebar__section { display: grid; place-items: center; margin: var(--space-3) 0 3px; padding: 0; font-size: .8rem; }
-
-.sidebar__nav-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--clr-text-soft-light);
-  background: transparent;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-  text-align: left;
-  width: 100%;
-  justify-content: flex-start;
-  text-decoration: none;
-  box-sizing: border-box;
-}
-
-.sidebar--collapsed .sidebar__nav-item {
-  justify-content: center;
-  padding: var(--space-2) 0;
-}
-
-.sidebar__nav-item:hover {
-  background: var(--ink-50);
-  color: var(--clr-text-main-light);
-}
-
-.sidebar__nav-item--active {
-  background: rgba(29, 78, 216, 0.08);
-  color: var(--clr-brand-primary);
-  font-weight: 600;
-}
-
-/* Grupo aparte dentro del menú: una línea y un título pequeño. Colapsado queda solo la línea. */
-.sidebar__section {
-  margin: var(--space-3) var(--space-1) var(--space-1);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--clr-border);
-}
-
-.sidebar__section-title {
-  display: block;
-  padding: 0 var(--space-2);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--clr-text-soft-light);
-}
-
-.sidebar--collapsed .sidebar__section-title {
-  display: none;
-}
-
-/* Ítem destacado, discreto: solo el ícono lleva el color de la marca. */
-.sidebar__nav-item--featured .sidebar__nav-icon {
-  color: var(--clr-brand-primary);
-}
-
-.sidebar__nav-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: inherit;
-  width: 20px;
-  min-width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.sidebar__nav-label {
-  font-size: 0.9rem;
-  white-space: nowrap;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
   overflow: hidden;
 }
 
-.sidebar--collapsed .sidebar__nav-label {
-  display: none;
-}
+/* Marca: logo completo expandido, solo el símbolo en el riel. */
+.sidebar__brand { display: flex; align-items: center; height: 40px; padding: 0 var(--space-2); flex: none; }
+.sidebar__logo { height: 36px; width: auto; }
+.sidebar__mark { display: none; height: 28px; width: auto; }
 
-/* ─── Menú de cuenta (anclado abajo, se abre hacia arriba) ──── */
-.sidebar__user-menu {
-  position: relative;
-  flex-shrink: 0;
-  margin: var(--space-2);
-  border-top: 1px solid var(--clr-border-light);
-  padding-top: var(--space-2);
-}
-
-.sidebar__user-trigger {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.sidebar--collapsed .sidebar__user-trigger {
-  justify-content: center;
-}
-
-.sidebar__user-trigger:hover,
-.sidebar__user-trigger--open {
-  background: var(--ink-50);
-  border-color: var(--clr-border-light);
-}
-
-.sidebar__user-trigger-info {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-}
-
-.sidebar__user-trigger-name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--clr-text-main-light);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sidebar__user-trigger-email {
-  font-size: 0.72rem;
-  color: var(--clr-text-muted-light);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sidebar__user-trigger-chevron {
-  flex-shrink: 0;
-  color: var(--clr-text-muted-light);
-  transition: transform 0.15s ease;
-}
-
-.sidebar__user-trigger-chevron--open {
-  transform: rotate(180deg);
-}
-
-.sidebar__user-dropdown {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  width: 240px;
-  background: var(--white);
-  border: 1px solid var(--clr-border-light);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-light-lg);
-  padding: var(--space-2);
-  z-index: 30;
-}
-
-.sidebar__user-dropdown-info {
-  padding: var(--space-2) var(--space-3);
-}
-
-.sidebar__user-dropdown-name {
+.sidebar__nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: var(--space-4); scrollbar-width: thin; scrollbar-color: var(--sidebar-line) transparent; }
+.sidebar__group { display: flex; flex-direction: column; gap: 2px; }
+.sidebar__group-title {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--clr-text-main-light);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--sidebar-label);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+.sidebar__rail-sep { display: none; height: 1px; margin: var(--space-2) var(--space-1); background: var(--sidebar-line); }
 
-.sidebar__user-dropdown-email {
-  margin: 2px 0 0;
-  font-size: 0.75rem;
-  color: var(--clr-text-muted-light);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sidebar__user-dropdown-divider {
-  height: 1px;
-  margin: var(--space-1) 0;
-  background: var(--clr-border-light);
-}
-
-.sidebar__user-dropdown-item {
+.sidebar__item {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: none;
+  gap: var(--space-3);
+  height: var(--control-md);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--clr-text-soft-light);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  color: var(--sidebar-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.sidebar__item:hover { background: var(--sidebar-hover); color: var(--clr-white); }
+.sidebar__item.is-active { background: var(--sidebar-active); color: var(--clr-white); }
+.sidebar__item.is-active .sidebar__icon { color: var(--clr-brand-accent); }
+.sidebar__item:focus-visible { outline: 2px solid var(--clr-brand-accent); outline-offset: -2px; }
+.sidebar__icon { display: inline-flex; flex: none; }
+.sidebar__icon svg { width: 18px; height: 18px; }
+.sidebar__label { overflow: hidden; text-overflow: ellipsis; }
+
+/* Identidad al pie (el menú de cuenta vive en la barra superior). */
+.sidebar__who { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-1) 0; border-top: 1px solid var(--sidebar-line); flex: none; min-width: 0; }
+.sidebar__who-text { display: flex; flex-direction: column; min-width: 0; }
+.sidebar__who-name { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--clr-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar__who-detail { font-size: var(--text-xs); color: var(--sidebar-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sidebar-backdrop { display: none; }
+
+/* Riel compacto */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .sidebar { width: var(--sidebar-rail, 64px); padding: var(--space-3) var(--space-2); }
+  .sidebar__brand { justify-content: center; padding: 0; }
+  .sidebar__logo, .sidebar__group-title, .sidebar__label, .sidebar__who-text { display: none; }
+  .sidebar__mark { display: block; }
+  .sidebar__rail-sep { display: block; }
+  .sidebar__group:first-child .sidebar__rail-sep { display: none; }
+  .sidebar__item { justify-content: center; padding: 0; }
+  .sidebar__who { justify-content: center; padding-left: 0; padding-right: 0; }
 }
 
-.sidebar__user-dropdown-item:hover {
-  background: var(--ink-50);
-  color: var(--clr-text-main-light);
-}
-
-.sidebar__user-dropdown-item--danger:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: var(--red-500);
-}
-
-/* ─── Franja mobile: el sidebar pasa a ser un cajón ─────────────────── */
-/* Por debajo de este ancho, el sidebar fijo de 250px no tiene con qué
-   convivir: DashboardLayout.css ya le saca el padding reservado al
-   contenido acá mismo (`padding-left: 0`), pero el <aside> seguía ahí,
-   pisando todo. Pasa a ser un cajón oculto fuera de pantalla por defecto,
-   que se abre con el mismo botón que en desktop alterna el modo riel — acá
-   "colapsado" pasa a significar "abierto", no "angosto": un riel de 80px no
-   tiene sentido para tocar con el dedo.
-   Este bloque va al final del archivo a propósito: las reglas de abajo
-   pisan `.sidebar--collapsed .sidebar__nav-label` (y las otras del modo
-   riel) de más arriba porque tienen la misma especificidad — con la misma
-   especificidad gana la que está más abajo en el archivo, no la que está
-   dentro de un media query más específico. Puesto antes, como estaba,
-   perdía silenciosamente contra esas reglas y el cajón abría en modo riel
-   (sin texto) en vez de expandido. */
-@media (max-width: 1024px) {
+/* Cajón en móvil: fuera de pantalla y del orden de Tab hasta que se abre. */
+@media (max-width: 767px) {
   .sidebar {
-    width: 250px;
-    transform: translateX(-100%);
-    box-shadow: var(--shadow-light-lg);
-    z-index: 1600;
-    transition: transform 0.25s ease;
-  }
-
-  .sidebar--collapsed {
-    width: 250px;
-    transform: translateX(0);
-  }
-
-  /* Cerrado, el cajón sale de pantalla pero sus enlaces seguían en el orden de Tab (el foco se perdía fuera de la vista)
-     y los lectores de pantalla los leían. `visibility` los quita de ambos; se retrasa el cambio para no cortar la animación. */
-  .sidebar {
+    width: min(280px, 85vw);
     visibility: hidden;
-    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    transform: translateX(-100%);
+    transition: transform var(--duration-base) var(--ease-out), visibility 0s linear var(--duration-base);
   }
-
-  .sidebar--collapsed {
+  .sidebar--open {
     visibility: visible;
-    transition: transform 0.25s ease, visibility 0s;
+    transform: none;
+    box-shadow: var(--shadow-overlay);
+    transition: transform var(--duration-base) var(--ease-out), visibility 0s;
   }
-
-  /* Deshace el modo riel (ícono solo) para esta franja — acá "colapsado"
-     abre el cajón completo, no lo angosta. */
-  .sidebar--collapsed .sidebar__nav {
-    padding: var(--space-3);
-  }
-
-  .sidebar--collapsed .sidebar__nav-item {
-    justify-content: flex-start;
-    padding: var(--space-2) var(--space-3);
-  }
-
-  .sidebar--collapsed .sidebar__nav-label {
-    display: block;
-  }
-
-  .sidebar--collapsed .sidebar__section { display: block; margin: var(--space-4) var(--space-2) var(--space-1); padding: 0 var(--space-1); font-size: .66rem; }
-
-  .sidebar--collapsed .sidebar__user-trigger {
-    justify-content: flex-start;
-  }
-
   .sidebar-backdrop {
     display: block;
     position: fixed;
-    inset: 80px 0 0 0;
-    background: rgba(15, 23, 42, 0.4);
-    z-index: 1550;
+    inset: 0;
+    z-index: calc(var(--z-drawer) - 1);
+    border: 0;
+    padding: 0;
+    background: var(--overlay-scrim);
+    cursor: pointer;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar--open { transition: none; }
 }

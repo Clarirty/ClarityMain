@@ -64,10 +64,10 @@ describe("avisos (DIS-04)", () => {
 
 describe("menú lateral (DIS-03)", () => {
   const items = [{ id: "a", label: "Inicio", path: "/a", icon: null }];
-  const render = (props) => show(<MemoryRouter><Sidebar menuItems={items} userData={{}} {...props} /></MemoryRouter>);
+  const render = (props) => show(<MemoryRouter><Sidebar panelLabel="Usuario" menuItems={items} userData={{}} {...props} /></MemoryRouter>);
 
-  it("la navegación tiene nombre y el fondo es un botón accesible", async () => {
-    await render({ collapsed: true, onToggleCollapse: () => {} });
+  it("la navegación tiene nombre y el fondo del cajón es un botón accesible", async () => {
+    await render({ drawerOpen: true, onCloseDrawer: () => {} });
     expect(container.querySelector("nav").getAttribute("aria-label")).toBe("Menú principal");
     const backdrop = container.querySelector(".sidebar-backdrop");
     expect(backdrop.tagName).toBe("BUTTON");
@@ -75,27 +75,23 @@ describe("menú lateral (DIS-03)", () => {
     expect(container.querySelector("aside").id).toBe("app-sidebar");
   });
 
-  it("en pantalla angosta Escape cierra el cajón abierto", async () => {
-    window.matchMedia = () => ({ matches: true });
-    const onToggle = vi.fn();
-    await render({ collapsed: true, onToggleCollapse: onToggle });
-    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-    expect(onToggle).toHaveBeenCalledTimes(1);
+  it("con el cajón cerrado no hay fondo que capture clics", async () => {
+    await render({ drawerOpen: false });
+    expect(container.querySelector(".sidebar-backdrop")).toBeNull();
   });
 
-  it("en escritorio Escape no hace nada", async () => {
-    window.matchMedia = () => ({ matches: false });
-    const onToggle = vi.fn();
-    await render({ collapsed: true, onToggleCollapse: onToggle });
-    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
-    expect(onToggle).not.toHaveBeenCalled();
+  it("«Mis paneles» marca el panel actual con aria-current", async () => {
+    const panels = [{ id: "admin", label: "Panel de administración", path: "/admin/dashboard", icon: null, current: true }, { id: "employee", label: "Panel de usuario", path: "/employee/dashboard", icon: null, current: false }];
+    await render({ panels });
+    const current = [...container.querySelectorAll("a[aria-current=\"true\"]")].map((a) => a.textContent);
+    expect(current).toEqual(["Panel de administración"]);
   });
 
   it("el cajón cerrado sale del orden de Tab (visibility: hidden) en la franja móvil", () => {
     const css = readSrc("components/layout/Sidebar/Sidebar.css");
-    const mobile = css.slice(css.indexOf("@media (max-width: 1024px)"));
+    const mobile = css.slice(css.indexOf("@media (max-width: 767px)"));
     expect(mobile).toMatch(/\.sidebar\s*\{[^}]*visibility:\s*hidden/);
-    expect(mobile).toMatch(/\.sidebar--collapsed\s*\{[^}]*visibility:\s*visible/);
+    expect(mobile).toMatch(/\.sidebar--open\s*\{[^}]*visibility:\s*visible/);
   });
 });
 

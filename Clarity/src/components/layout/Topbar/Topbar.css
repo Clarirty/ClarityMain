@@ -1,0 +1,104 @@
+/* ═══ Topbar de los paneles ═══ 64 px, superficie de tarjeta con filete inferior, sin sombra. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-height);
+  padding: 0 var(--space-6);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border-default);
+  flex: none;
+}
+
+.topbar__menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  margin-left: calc(-1 * var(--space-1));
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex: none;
+}
+.topbar__menu-btn:hover { background: var(--surface-sunken); color: var(--text-primary); }
+
+.topbar__crumbs { flex: 1; min-width: 0; }
+.topbar__crumbs ol { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); white-space: nowrap; }
+.topbar__crumbs li { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.topbar__crumbs li.is-up { color: var(--text-muted); }
+.topbar__crumbs li.is-up a { color: var(--text-muted); text-decoration: none; }
+.topbar__crumbs li.is-up a:hover { color: var(--text-link); text-decoration: underline; }
+.topbar__crumbs li.is-current { color: var(--text-primary); font-weight: var(--weight-medium); overflow: hidden; }
+.topbar__crumbs li.is-current span { overflow: hidden; text-overflow: ellipsis; }
+.topbar__crumb-sep { color: var(--text-muted); flex: none; }
+
+.topbar__end { display: flex; align-items: center; gap: var(--space-3); flex: none; }
+
+.topbar__account { position: relative; }
+.topbar__account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-md);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: var(--weight-medium) var(--text-sm)/1 var(--font-body);
+  cursor: pointer;
+}
+.topbar__account-btn:hover, .topbar__account-btn[aria-expanded="true"] { background: var(--surface-sunken); }
+.topbar__account-btn svg { color: var(--text-muted); }
+.topbar__account-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.topbar__account-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-popover);
+  width: 248px;
+  padding: var(--space-1);
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-overlay);
+}
+.topbar__account-info { padding: var(--space-2); border-bottom: 1px solid var(--border-default); margin-bottom: var(--space-1); }
+.topbar__account-info p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar__account-info-name { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-primary); }
+.topbar__account-info-email { font-size: var(--text-xs); color: var(--text-muted); }
+.topbar__account-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-sm);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--danger-fg);
+  font: var(--weight-regular) var(--text-sm)/1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.topbar__account-item:hover { background: var(--danger-bg); }
+
+.topbar :is(button, a):focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+/* Móvil: botón de menú + página actual + acción + avatar. */
+@media (max-width: 767px) {
+  .topbar { padding: 0 var(--space-3); gap: var(--space-2); }
+  .topbar__menu-btn { display: inline-flex; }
+  .topbar__crumbs li.is-up { display: none; }
+  .topbar__end { gap: var(--space-2); }
+  .topbar__account-name { display: none; }
+}

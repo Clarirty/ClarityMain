@@ -59,3 +59,21 @@
     width: 100%;
   }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══
+   Encabezado de página: h1 sobrio (tipo page-title), subtítulo secundario y acciones a la derecha.
+   Sin eyebrow: la sección ya la nombran el menú y las migas. */
+[data-ui="app"] .section-header { align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-6); }
+[data-ui="app"] .section-header__left { gap: var(--space-1); min-width: 0; }
+[data-ui="app"] .section-header__badge { display: none; }
+[data-ui="app"] .section-header__title { font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+[data-ui="app"] .section-header__subtitle { font-size: var(--text-sm); color: var(--text-secondary); max-width: 72ch; }
+[data-ui="app"] .section-header__right { gap: var(--space-2); }
+@media (max-width: 767px) {
+  [data-ui="app"] .section-header { flex-direction: column; margin-bottom: var(--space-4); }
+  [data-ui="app"] .section-header__right { width: 100%; }
+}
+@media (min-width: 768px) and (max-width: 992px) {
+  [data-ui="app"] .section-header { flex-direction: row; align-items: flex-start; margin-bottom: var(--space-6); }
+  [data-ui="app"] .section-header__right { width: auto; }
+}

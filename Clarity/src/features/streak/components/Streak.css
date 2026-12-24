@@ -353,3 +353,15 @@
   .flame-icon--gold { filter: none; }
   .streak-celebration__spark { display: none; }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ Botón de racha de la barra superior (el resto de la racha llega con el panel Employee). */
+[data-ui="app"] .streak-badge__button {
+  gap: var(--space-1); height: var(--control-sm); padding: 0 var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: var(--surface-card); color: var(--text-muted); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums;
+}
+[data-ui="app"] .streak-badge__button:hover { background: var(--surface-hover); border-color: var(--border-control); }
+[data-ui="app"] .streak-badge__button:active { transform: none; }
+[data-ui="app"] .streak-badge__button:focus-visible { box-shadow: none; outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .streak-badge__button--lit { background: var(--surface-card); border-color: var(--border-default); color: var(--streak-text); }
+[data-ui="app"] .streak-badge__button--risk { border-color: var(--streak); border-style: dashed; }
+[data-ui="app"] .streak-badge__popover { border-radius: var(--radius-md); background: var(--surface-overlay); box-shadow: var(--shadow-overlay); }
