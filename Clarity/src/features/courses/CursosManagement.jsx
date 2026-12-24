@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { LoadError, RowsSkeleton, Spinner, useToast } from "@/components/feedback";
 import { EmptyState, Button, SlideOver } from "@/components/ui";
 import { BookOpen, Gauge, Plus, SearchX } from "lucide-react";
@@ -58,6 +58,9 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
   const { run, busy: isOpening } = useInFlight();
 
   const catalog = useCourseCatalog({ api, loadTaxonomy, reviewMode, scope: companyAccess ? scope : null });
+
+  // El asistente y la vista previa empiezan arriba, no a la altura de la tarjeta que se pulsó.
+  useEffect(() => { document.documentElement.scrollTop = 0; }, [currentView]);
 
   /* ── Funciones de Navegación de Vistas ── */
   const goCatalog = () => {
