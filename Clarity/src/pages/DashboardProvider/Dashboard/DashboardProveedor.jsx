@@ -105,36 +105,38 @@ const DashboardProveedor = () => {
   const goToCourses = () => navigate("/provider/cursos");
   const providerName = user?.providerName ?? user?.providerAccess?.providerName;
 
+  const header = (
+    <SectionHeader
+      title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
+      subtitle="Así van tus cursos en Clarity."
+      actions={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear curso</Button>}
+    />
+  );
+
   if (courses === null && loadError) {
     return (
-      <Alert variant="danger" title="No pudimos cargar tus cursos">
-        Revisa tu conexión e inténtalo de nuevo.
-        <Button variant="outline" onClick={() => { setLoadError(false); setAttempt((n) => n + 1); }}>Reintentar</Button>
-      </Alert>
+      <div className="provider-dashboard">
+        {header}
+        <Alert variant="danger" title="No pudimos cargar tus cursos">
+          Revisa tu conexión e inténtalo de nuevo.
+          <Button variant="outline" onClick={() => { setLoadError(false); setAttempt((n) => n + 1); }}>Reintentar</Button>
+        </Alert>
+      </div>
     );
   }
 
   if (courses === null) {
     return (
-      <div className="cursos-loading">
-        <Spinner size="lg" />
+      <div className="provider-dashboard">
+        {header}
+        <div className="cursos-loading"><Spinner size="lg" /></div>
       </div>
     );
   }
 
   return (
     <div className="provider-dashboard fade-in">
-      <SectionHeader
-        badge="Proveedor"
-        title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
-        subtitle="Así van tus cursos en Clarity."
-        actions={
-          <Button variant="primary" onClick={goToCourses}>
-            <Plus size={18} style={{ marginRight: "8px" }} />
-            Crear curso
-          </Button>
-        }
-      />
+      {header}
 
       <div className="cursos-stats-grid">
         <StatCard icon={<BookOpen size={20} />} label="Cursos totales" value={stats.total} variant="primary" />
