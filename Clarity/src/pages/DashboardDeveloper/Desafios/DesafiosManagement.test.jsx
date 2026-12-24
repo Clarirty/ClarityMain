@@ -58,7 +58,7 @@ describe("Developer › Desafíos", () => {
     expect(text()).toContain("3 lo empezaron");
     expect(text()).toContain("2 lo completaron");
 
-    await act(async () => { button("Publicar versión 1").click(); });
+    await act(async () => { button("Publicar v1").click(); });
     await act(async () => { button("Publicar").click(); });
     expect(setChallengePublication).toHaveBeenCalledWith("el-informe", "published");
     expect(text()).toContain("Publicado · versión 1");
@@ -113,7 +113,8 @@ describe("Developer › Desafíos", () => {
       demand,
     });
     await act(async () => { root.render(<DesafiosManagement />); });
-    expect(text()).not.toContain("Negociación");
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(container.querySelector(".desafios-admin__uncovered").textContent).toContain("Negociación");
     await act(async () => { container.querySelector(".desafios-admin__demand").click(); });
     const panel = document.body.querySelector('[role="dialog"]');
     expect(panel.textContent).toContain("Competencias que piden desafíos");

@@ -1,15 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Eye, Info, RotateCcw, Target } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, Play, RotateCcw, Search, Target, Users } from "lucide-react";
 import { SectionHeader } from "@/components/layout";
-import { FilterBar } from "@/components/form";
-import { Badge, Button, EmptyState } from "@/components/ui";
+import { Input, Select } from "@/components/form";
+import { Badge, Button, DataTable, EmptyState } from "@/components/ui";
 import { LoadingState, useConfirm, useToast } from "@/components/feedback";
 import ChallengePlayer from "@/features/challenges/components/ChallengePlayer/ChallengePlayer";
 import { listManagedChallenges, setChallengePublication } from "@/features/challenges/services/challengeService";
-import ChallengeCover from "@/features/challenges/components/ChallengeCover/ChallengeCover";
 import ChallengeDemandPanel from "@/features/challenges/components/ChallengeDemandPanel/ChallengeDemandPanel";
 import { plural } from "@/lib/plural";
-import { filterChallenges, publicationState, sameCompetency, STATE_OPTIONS, uniqueSorted } from "./desafiosFilters";
+import { filterChallenges, publicationState, sameCompetency, uniqueSorted } from "./desafiosFilters";
 import "./DesafiosManagement.css";
 
 /**
@@ -18,6 +17,15 @@ import "./DesafiosManagement.css";
  * Arriba, un botón abre qué competencias piden desafíos (según el diagnóstico de la gente); los que están sin
  * publicar y alguien necesita llevan un ⚠ en la esquina.
  */
+const STATE_PILLS = [
+  { value: "", label: "Todos" },
+  { value: "draft", label: "Sin publicar" },
+  { value: "published", label: "Publicados" },
+  { value: "needed", label: "Con demanda" },
+  { value: "outdated", label: "Versión nueva" },
+  { value: "retired", label: "Retirados" },
+];
+
 const DesafiosManagement = () => {
   const toast = useToast();
   const { confirm, confirmDialog } = useConfirm();
@@ -42,6 +50,8 @@ const DesafiosManagement = () => {
     [challenges, query, competency, format, stateFilter],
   );
   const filtering = Boolean(query || competency || format || stateFilter);
+  const coveredCount = demand?.competencies ? demand.competencies.filter((item) => item.published >= demand.target).length : 0;
+  const uncoveredItems = demand?.competencies ? demand.competencies.filter((item) => item.published < demand.target).sort((a, b) => b.people - a.people) : [];
   const clearFilters = () => { setQuery(""); setCompetency(""); setFormat(""); setStateFilter(""); };
 
   useEffect(() => {
@@ -108,7 +118,7 @@ const DesafiosManagement = () => {
   const header = (
     <SectionHeader
       title="Desafíos"
-      subtitle="Ejercicios prácticos que el servidor corrige. Se crean en el código, revisados por PR; aquí se prueban y se publican."
+      subtitle="Se crean en código. Aquí se prueban y se publican."
       actions={demandButton || null}
     />
   );
@@ -132,77 +142,127 @@ const DesafiosManagement = () => {
   return (
     <div className="desafios-admin">
       {header}
-      {challenges.length > 0 && (
-        <div className="desafios-admin__filters">
-          <FilterBar
-            search={{ placeholder: "Buscar por título, competencia o id…", value: query, onChange: setQuery }}
-            selects={[
-              { placeholder: "Todas las competencias", options: competencies, value: competency, onChange: setCompetency },
-              { placeholder: "Todos los formatos", options: formats, value: format, onChange: setFormat },
-              { placeholder: "Todos los estados", options: STATE_OPTIONS, value: stateFilter, onChange: setStateFilter },
-            ]}
-          />
-          <p className="desafios-admin__count" aria-live="polite">
-            {filtering ? `${visible.length} de ${challenges.length} desafíos` : `${challenges.length} ${challenges.length === 1 ? "desafío" : "desafíos"} en el catálogo`}
-          </p>
+      {demand && demand.competencies?.length > 0 && (
+        <div className="desafios-admin__coverage">
+          <section className="desafios-admin__panel" aria-labelledby="desafios-cobertura">
+            <h2 id="desafios-cobertura" className="desafios-admin__panel-title">Cobertura por competencia</h2>
+            <div className="desafios-admin__panel-body">
+              <div className="desafios-admin__coverage-line">
+                <span><strong>{coveredCount} {coveredCount === 1 ? "cubierta" : "cubiertas"}</strong> de {demand.competencies.length} competencias bajo la meta</span>
+                <span className="desafios-admin__muted">{uncoveredItems.length} sin cubrir</span>
+              </div>
+              <div className="desafios-admin__bar" role="img" aria-label={`${coveredCount} de ${demand.competencies.length} competencias cubiertas`}>
+                <span style={{ width: `${(coveredCount / demand.competencies.length) * 100}%` }} />
+              </div>
+              <p className="desafios-admin__muted">Cubierta: tiene {demand.target} desafíos publicados. Cuenta quien quedó bajo {demand.threshold}% en su último diagnóstico.</p>
+            </div>
+          </section>
+          <section className="desafios-admin__panel" aria-labelledby="desafios-sin-cubrir">
+            <h2 id="desafios-sin-cubrir" className="desafios-admin__panel-title">Sin cubrir</h2>
+            {uncoveredItems.length === 0 ? (
+              <p className="desafios-admin__panel-body desafios-admin__muted">Todas las competencias que piden desafíos están cubiertas.</p>
+            ) : (
+              <ul className="desafios-admin__uncovered">
+                {uncoveredItems.slice(0, 4).map((item) => (
+                  <li key={item.competency}>
+                    <span>{item.competency}</span>
+                    <Badge variant="warning">{plural(item.people, "persona bajo la meta", "personas bajo la meta")}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
+
       {challenges.length === 0 ? (
         <EmptyState icon={<Target size={32} />} title="Todavía no hay desafíos en el catálogo" description="Cuando se agregue uno en el código aparecerá aquí para probarlo y publicarlo." />
-      ) : visible.length === 0 ? (
-        <EmptyState
-          icon={<Target size={32} />}
-          title="Ningún desafío coincide con los filtros"
-          description="Prueba con otra búsqueda o quita los filtros."
-          action={<Button variant="outline" onClick={clearFilters}>Quitar filtros</Button>}
-        />
       ) : (
-        <ul className="desafios-admin__list">
-          {visible.map((challenge) => {
-            const state = publicationState(challenge);
-            return (
-              <li key={challenge.id} className="desafios-admin__item">
-                <div className="desafios-admin__cover">
-                  <ChallengeCover cover={challenge.cover} />
-                  <Badge variant={state.variant} className="desafios-admin__state">{state.label}</Badge>
-                  {challenge.needed > 0 && (
-                    <span
-                      className="desafios-admin__needed"
-                      role="img"
-                      aria-label={`Se necesita: ${plural(challenge.needed, "persona tiene", "personas tienen")} esta competencia bajo la meta`}
-                      title={`${plural(challenge.needed, "persona tiene", "personas tienen")} esta competencia bajo la meta y no lo ven: falta publicarlo`}
-                    >
-                      <AlertTriangle size={15} aria-hidden="true" />
-                    </span>
-                  )}
-                </div>
-                <div className="desafios-admin__info">
-                  <span className="desafios-admin__meta">{challenge.format} · {challenge.level} · {challenge.minutes} min</span>
-                  <span className="desafios-admin__competency">{challenge.competency}</span>
-                  <h2 className="desafios-admin__title">{challenge.title}</h2>
-                  <p className="desafios-admin__summary">{challenge.summary}</p>
-                  <div className="desafios-admin__facts">
-                    <span><strong>{challenge.stats.started}</strong> lo empezaron</span>
-                    <span><strong>{challenge.stats.completed}</strong> lo completaron</span>
-                  </div>
-                </div>
-                <div className="desafios-admin__actions">
-                  <Button variant="outline" size="sm" iconLeft={<Eye size={16} />} onClick={() => setPreviewId(challenge.id)}>Probar</Button>
-                  {!challenge.visible && (
-                    <Button size="sm" loading={savingId === challenge.id} onClick={() => changePublication(challenge, "published")}>
-                      Publicar versión {challenge.version}
-                    </Button>
-                  )}
-                  {challenge.publication?.status === "published" && (
-                    <Button variant="ghost" size="sm" loading={savingId === challenge.id} onClick={() => changePublication(challenge, "retired")}>
-                      Retirar
-                    </Button>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="desafios-admin__box">
+          <div className="desafios-admin__toolbar" role="search">
+            <div className="desafios-admin__search">
+              <Input size="sm" iconLeft={<Search size={16} aria-hidden="true" />} placeholder="Buscar desafío" aria-label="Buscar desafío" value={query} onChange={(event) => setQuery(event.target.value)} fullWidth />
+            </div>
+            <Select className="desafios-admin__select" ariaLabel="Competencia" options={[{ value: "", label: "Todas las competencias" }, ...competencies.map((value) => ({ value, label: value }))]} value={competency} onChange={setCompetency} placeholder="Todas las competencias" />
+            <Select className="desafios-admin__select" ariaLabel="Formato" options={[{ value: "", label: "Todos los formatos" }, ...formats.map((value) => ({ value, label: value }))]} value={format} onChange={setFormat} placeholder="Todos los formatos" />
+            <div className="filter-bar__pills" role="group" aria-label="Estado del desafío">
+              {STATE_PILLS.map((pill) => (
+                <button key={pill.value || "all"} type="button" className={`filter-pill ${stateFilter === pill.value ? "active" : ""}`} aria-pressed={stateFilter === pill.value} onClick={() => setStateFilter(pill.value)}>
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+            <span className="desafios-admin__count" aria-live="polite">
+              {filtering ? `${visible.length} de ${challenges.length} desafíos` : plural(challenges.length, "desafío", "desafíos")}
+            </span>
+          </div>
+
+          {visible.length === 0 ? (
+            <EmptyState
+              icon={<Target size={32} />}
+              title="Ningún desafío coincide con los filtros"
+              description="Prueba con otra búsqueda o quita los filtros."
+              action={<Button variant="outline" onClick={clearFilters}>Quitar filtros</Button>}
+            />
+          ) : (
+            <DataTable className="desafios-admin__table">
+              <thead>
+                <tr>
+                  <th>Desafío</th>
+                  <th>Competencia</th>
+                  <th>Motor</th>
+                  <th>Uso</th>
+                  <th>Estado</th>
+                  <th className="col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((challenge) => {
+                  const state = publicationState(challenge);
+                  return (
+                    <tr key={challenge.id}>
+                      <td>
+                        <div className="desafios-admin__title">{challenge.title}</div>
+                        {challenge.needed > 0 && !challenge.visible && (
+                          <span
+                            className="desafios-admin__needed"
+                            role="img"
+                            aria-label={`Se necesita: ${plural(challenge.needed, "persona tiene", "personas tienen")} esta competencia bajo la meta`}
+                          >
+                            <Users size={12} aria-hidden="true" /> {plural(challenge.needed, "persona lo necesita", "personas lo necesitan")} y no lo ven: falta publicar
+                          </span>
+                        )}
+                      </td>
+                      <td>{challenge.competency}</td>
+                      <td className="desafios-admin__mono">{challenge.format}</td>
+                      <td className="desafios-admin__muted">{challenge.stats.started} lo empezaron · {challenge.stats.completed} lo completaron</td>
+                      <td>
+                        <Badge variant={state.variant} title={state.label}>
+                          {state.key === "outdated" ? `Versión ${challenge.version} sin publicar` : state.label}
+                        </Badge>
+                      </td>
+                      <td className="col-actions">
+                        <div className="desafios-admin__actions">
+                          <Button variant="outline" size="sm" iconLeft={<Play size={14} />} onClick={() => setPreviewId(challenge.id)}>Probar</Button>
+                          {!challenge.visible && (
+                            <Button size="sm" loading={savingId === challenge.id} onClick={() => changePublication(challenge, "published")}>
+                              Publicar v{challenge.version}
+                            </Button>
+                          )}
+                          {challenge.publication?.status === "published" && (
+                            <Button variant="ghost" size="sm" loading={savingId === challenge.id} onClick={() => changePublication(challenge, "retired")}>
+                              Retirar
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
+          )}
+        </div>
       )}
       <ChallengeDemandPanel
         isOpen={demandOpen}
