@@ -28,6 +28,14 @@ export const STATUS_OPTIONS = Object.entries(STATUS_MAP).map(([value, { label }]
 
 const DATE_FORMAT = new Intl.DateTimeFormat("es-CO");
 const MOMENT_FORMAT = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** Antigüedad corta para la bandeja: "25 min", "5 h", "3 d". */
+export const formatAge = (value, now = Date.now()) => {
+  if (!value) return "";
+  const min = Math.max(0, Math.round((now - new Date(value).getTime()) / 60000));
+  if (min < 60) return `${min} min`;
+  if (min < 1440) return `${Math.round(min / 60)} h`;
+  return `${Math.round(min / 1440)} d`;
+};
 export const formatMoment = value => (value ? MOMENT_FORMAT.format(new Date(value)) : "");
 
 /**
@@ -42,6 +50,7 @@ export const mapTicketData = (ticket) => {
     company: ticket.companies?.name || "Sin empresa",
     userName: ticket.users?.full_name || "Usuario desconocido",
     userEmail: ticket.users?.email,
+    priorityKey: ticket.priority,
     priority: PRIORITY_MAP[ticket.priority]?.label || ticket.priority,
     priorityColor: PRIORITY_MAP[ticket.priority]?.color,
     statusKey: ticket.status,
@@ -50,6 +59,7 @@ export const mapTicketData = (ticket) => {
     statusVariant: STATUS_MAP[ticket.status]?.variant,
     date: DATE_FORMAT.format(new Date(ticket.created_at)),
     createdLabel: formatMoment(ticket.created_at),
+    ageLabel: formatAge(ticket.created_at),
     activity: (ticket.ticket_activity || []).map(act => ({
       id: act.id,
       content: act.content,

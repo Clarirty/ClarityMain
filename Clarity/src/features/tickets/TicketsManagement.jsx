@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Card, EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 import { FilterBar } from "@/components/form";
 import { TicketFormModal, LoadingState, useConfirm, useToast } from "@/components/feedback";
 import { FileQuestion } from "lucide-react";
@@ -153,37 +153,29 @@ const TicketsManagement = () => {
     <div className="tickets-management-page">
       <header className="tickets-management-page__header">
         <h1>Tickets</h1>
-        <p>Solicitudes de las empresas al equipo de Clarity.</p>
+        <p>Bandeja de soporte{activeStatus === "pending" && !isLoading ? ` · ${tickets.length} ${tickets.length === 1 ? "pendiente" : "pendientes"}` : ""}</p>
       </header>
-      <FilterBar 
-        search={{
-          placeholder: "Buscar por empresa, título o ID…",
-          value: searchQuery,
-          onChange: setSearchQuery
-        }}
-        pills={{
-          options: STATUS_OPTIONS,
-          value: activeStatus,
-          onChange: setActiveStatus
-        }}
-      />
 
-      <TicketFormModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+      <TicketFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         onSuccess={fetchTickets}
       />
 
-      <Card variant="elevated" padding="none" className="tickets-main-card">
+      <div className="tickets-main-card">
         <div className="tickets-email-layout">
           {/* Inbox Pane */}
           <aside className="tickets-inbox-pane">
             <div className="inbox-pane-header">
-              <span className="inbox-count">
+              <FilterBar
+                search={{ placeholder: "Buscar empresa, asunto o ID", value: searchQuery, onChange: setSearchQuery }}
+                pills={{ options: STATUS_OPTIONS, value: activeStatus, onChange: setActiveStatus }}
+              />
+              <span className="inbox-count" aria-live="polite">
                 {isLoading ? "Cargando…" : `${filteredTickets.length} ${filteredTickets.length === 1 ? "ticket" : "tickets"}`}
               </span>
             </div>
-            
+
             <div className="tickets-list-scroll">
               {!isLoading && filteredTickets.map((ticket) => (
                 <TicketCard
@@ -210,14 +202,14 @@ const TicketsManagement = () => {
             {isDetailsLoading && !selectedTicketDetails ? (
               <LoadingState label="Cargando detalles…" />
             ) : (
-              <TicketDetails 
-                ticket={selectedTicketDetails} 
+              <TicketDetails
+                ticket={selectedTicketDetails}
                 onUpdate={handleRefresh}
               />
             )}
           </main>
         </div>
-      </Card>
+      </div>
       {confirmDialog}
     </div>
   );

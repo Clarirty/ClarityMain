@@ -1,5 +1,8 @@
 import React from "react";
-import { Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Equal, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui";
+
+const PRIORITY_STYLE = { urgent: ["danger", ArrowUp], high: ["danger", ArrowUp], medium: ["warning", Equal], low: ["neutral", ArrowDown] };
 import "./TicketCard.css";
 
 /**
@@ -36,10 +39,12 @@ const TicketCard = ({ ticket, isActive, onClick, onDelete }) => {
     >
       {isActive && <div className="active-blue-strip" />}
       <div className="ticket-item-body">
+        <div className="ticket-item-top"><span>{ticket.company}</span><span className="ticket-item-time" title={ticket.createdLabel}>{ticket.ageLabel}</span></div>
         <h4 className="ticket-item-title">{ticket.title}</h4>
-        <div className="ticket-item-meta">
-          <span className="ticket-item-category">{ticket.categoryLabel || "Sin categoría"}</span>
-          <span className="ticket-item-time">{ticket.createdLabel}</span>
+        <div className="ticket-item-meta">{ticket.userName} · {ticket.reference}</div>
+        <div className="ticket-item-badges">
+          {ticket.priority && (() => { const [variant, Icon] = PRIORITY_STYLE[ticket.priorityKey] || PRIORITY_STYLE.medium; return <Badge variant={variant}><Icon size={12} aria-hidden="true" /> {ticket.priority}</Badge>; })()}
+          <Badge variant={ticket.statusVariant || "neutral"}>{ticket.status}</Badge>
         </div>
       </div>
       <button

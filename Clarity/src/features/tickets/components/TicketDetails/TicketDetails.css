@@ -185,3 +185,29 @@
     align-items: stretch;
   }
 }
+
+/* ═══ Rediseño · conversación + ficha (captura DevTickets) ═══ */
+[data-ui="app"] .ticket-detail-redesign { display: grid; grid-template-columns: minmax(0, 1fr) 240px; align-items: start; gap: var(--space-4); padding: 0; background: none; overflow: visible; height: auto; }
+[data-ui="app"] .ticket-conv { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); overflow: hidden; }
+[data-ui="app"] .ticket-redesign-header { display: block; padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-default); }
+[data-ui="app"] .ticket-title-main { font-size: var(--text-md); font-weight: var(--weight-semibold); white-space: normal; }
+[data-ui="app"] .ticket-redesign-sub { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--text-secondary); }
+[data-ui="app"] .ticket-chat { border: 0; border-radius: 0; min-height: 360px; max-height: calc(100dvh - 300px); }
+[data-ui="app"] .ticket-chat .ticket-thread { background: var(--surface-card); padding: var(--space-4) var(--space-5); }
+[data-ui="app"] .resolution-form-section { flex-direction: column; align-items: stretch; border-top: 0; padding: var(--space-3) var(--space-5) var(--space-4); }
+[data-ui="app"] .resolution-form-section .textarea-field { min-height: 80px; resize: vertical; }
+[data-ui="app"] .resolution-actions-bar { flex-direction: row; align-items: center; }
+[data-ui="app"] .resolution-actions-bar .btn--primary { order: 2; }
+[data-ui="app"] .ticket-ficha { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
+[data-ui="app"] .ticket-ficha__list { margin: 0; display: flex; flex-direction: column; }
+[data-ui="app"] .ticket-ficha__list > div { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-default); font-size: var(--text-xs); }
+[data-ui="app"] .ticket-ficha__list > div:last-child { border-bottom: 0; }
+[data-ui="app"] .ticket-ficha__list dt { color: var(--text-secondary); }
+[data-ui="app"] .ticket-ficha__list dd { margin: 0; color: var(--text-primary); text-align: right; }
+[data-ui="app"] .ticket-ficha__mono { font-family: var(--font-mono); }
+[data-ui="app"] .ticket-view-empty-journal { grid-column: 1 / -1; min-height: 240px; border: 1px dashed var(--border-default); border-radius: var(--radius-md); }
+@media (max-width: 1280px) {
+  [data-ui="app"] .ticket-detail-redesign { grid-template-columns: 1fr; }
+}
+[data-ui="app"] .ticket-ficha .select-control { height: var(--control-sm); font-size: var(--text-sm); }
+[data-ui="app"] .ticket-ficha .select-label { font-size: var(--text-xs); color: var(--text-secondary); }

@@ -95,3 +95,16 @@
   background: var(--danger-bg);
   color: var(--danger-fg);
 }
+
+/* ═══ Rediseño · fila de la bandeja ═══ */
+[data-ui="app"] .sidebar-ticket-item { align-items: flex-start; padding: var(--space-3) var(--space-4); }
+[data-ui="app"] .sidebar-ticket-item:hover { background: var(--surface-hover); }
+[data-ui="app"] .sidebar-ticket-item.active { background: var(--surface-selected); }
+[data-ui="app"] .active-blue-strip { width: 2px; background: var(--accent); }
+[data-ui="app"] .ticket-item-body { gap: var(--space-1); }
+[data-ui="app"] .ticket-item-top { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--text-xs); color: var(--text-secondary); }
+[data-ui="app"] .ticket-item-time { font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--text-muted); white-space: nowrap; }
+[data-ui="app"] .ticket-item-title { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+[data-ui="app"] .ticket-item-meta { font-size: var(--text-xs); color: var(--text-secondary); }
+[data-ui="app"] .ticket-item-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+[data-ui="app"] .ticket-item-badges .badge svg { vertical-align: -2px; }
