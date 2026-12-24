@@ -24,3 +24,14 @@
   border-color: var(--ink-700);
   color: var(--ivory);
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+[data-ui="app"] .toggle-chip {
+  gap: var(--space-2); height: var(--control-sm); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+  background: var(--surface-card); color: var(--text-secondary); font: var(--weight-medium) var(--text-xs)/1 var(--font-body);
+}
+[data-ui="app"] .toggle-chip:hover { background: var(--surface-hover); border-color: var(--border-control); color: var(--text-primary); }
+[data-ui="app"] .toggle-chip:active { transform: none; background: var(--surface-sunken); }
+[data-ui="app"] .toggle-chip:focus-visible { box-shadow: none; outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .toggle-chip--selected, [data-ui="app"] .toggle-chip--selected:hover { background: var(--surface-selected); border-color: var(--accent); color: var(--accent-soft-fg); }
+[data-ui="app"] .toggle-chip:disabled { background: var(--surface-sunken); border-color: var(--border-default); color: var(--text-muted); cursor: not-allowed; }

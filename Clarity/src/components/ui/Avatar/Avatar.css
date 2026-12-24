@@ -66,3 +66,18 @@
   0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
   50%       { box-shadow: 0 0 0 4px rgba(34, 197, 94, 0);  }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Iniciales sobre azul suave, sin borde ni pulso; tamaños 24 · 32 · 40 · 48 · 64. */
+[data-ui="app"] .avatar { font-weight: var(--weight-semibold); }
+[data-ui="app"] .avatar--xs { width: 24px; height: 24px; font-size: var(--text-2xs); }
+[data-ui="app"] .avatar--sm { width: 32px; height: 32px; font-size: var(--text-xs); }
+[data-ui="app"] .avatar--md { width: 40px; height: 40px; font-size: var(--text-sm); }
+[data-ui="app"] .avatar--lg { width: 48px; height: 48px; font-size: var(--text-md); }
+[data-ui="app"] .avatar--xl { width: 64px; height: 64px; font-size: var(--text-lg); }
+[data-ui="app"] .avatar--rounded { border-radius: var(--radius-md); }
+[data-ui="app"] .avatar__initials { background: var(--surface-selected); color: var(--accent-soft-fg); border: 0; }
+[data-ui="app"] .avatar__status { border-color: var(--surface-card); animation: none; }
+[data-ui="app"] .avatar__status--online { background: var(--success); }
+[data-ui="app"] .avatar__status--offline { background: var(--text-muted); }
+[data-ui="app"] .avatar__status--busy { background: var(--danger); }

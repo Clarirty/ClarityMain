@@ -64,3 +64,18 @@
   align-items: center;
   gap: var(--space-sm);
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Una sola tarjeta plana: borde de 1 px, radio 6 px, sin sombra ni vidrio; al pasar el cursor cambia borde y fondo, no se eleva. */
+[data-ui="app"] .card { transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+[data-ui="app"] .card--default, [data-ui="app"] .card--glass, [data-ui="app"] .card--elevated {
+  background: var(--surface-card); border: 1px solid var(--border-default); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+[data-ui="app"] .card--outlined { background: transparent; border: 1px solid var(--border-strong); }
+[data-ui="app"] .card--pad-sm { padding: var(--space-3); }
+[data-ui="app"] .card--pad-md { padding: var(--space-4); }
+[data-ui="app"] .card--pad-lg { padding: var(--space-6); }
+[data-ui="app"] .card--hoverable:hover { transform: none; box-shadow: none; border-color: var(--border-control); background: var(--surface-hover); }
+[data-ui="app"] .card--hoverable:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .card__header { padding-bottom: var(--space-3); margin-bottom: var(--space-3); border-bottom-color: var(--border-default); gap: var(--space-3); }
+[data-ui="app"] .card__footer { padding-top: var(--space-3); margin-top: var(--space-3); border-top-color: var(--border-default); gap: var(--space-2); }

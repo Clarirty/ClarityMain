@@ -87,3 +87,13 @@
 .disclosure--plain .disclosure__body {
   padding: var(--space-2) 0 0;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+[data-ui="app"] .disclosure--card { border-radius: var(--radius-lg); }
+[data-ui="app"] .disclosure__header { min-height: var(--control-md); padding: 0 var(--space-3); gap: var(--space-2); border-radius: var(--radius-lg); }
+[data-ui="app"] .disclosure__header:hover { background: var(--surface-hover); }
+[data-ui="app"] .disclosure__header:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+[data-ui="app"] .disclosure__title { font-weight: var(--weight-medium); }
+[data-ui="app"] .disclosure__chevron { width: 16px; height: 16px; }
+[data-ui="app"] .disclosure__body { padding: 0 var(--space-3) var(--space-3); }
+[data-ui="app"] .disclosure--plain .disclosure__body { padding: var(--space-2) 0 0; }
