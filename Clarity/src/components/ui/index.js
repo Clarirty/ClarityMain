@@ -30,3 +30,4 @@ export { default as CheckList }      from "./CheckList/CheckList";
 export { default as Viewfinder }     from "./Viewfinder/Viewfinder";
 export { default as ToggleChip }     from "./ToggleChip/ToggleChip";
 export { default as SettingRow }     from "./SettingRow/SettingRow";
+export { default as LevelMeter }    from "./LevelMeter/LevelMeter";

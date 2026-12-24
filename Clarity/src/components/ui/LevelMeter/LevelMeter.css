@@ -1,0 +1,5 @@
+.level-meter { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.level-meter i { width: 8px; height: 12px; border: 1px solid var(--border-strong); border-radius: 2px; }
+.level-meter i.is-on { border-color: var(--accent); background: var(--accent); }
+.level-meter.is-low i.is-on { border-color: var(--warning-fg); background: var(--warning-fg); }
+.level-meter b { min-width: 34px; margin-left: var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-regular); text-align: right; font-variant-numeric: tabular-nums; }

@@ -1,19 +1,11 @@
 import React from 'react';
-import { Badge, Button, SlideOver } from '@/components/ui';
+import { Badge, Button, LevelMeter, SlideOver } from '@/components/ui';
 import { Select } from '@/components/form';
 import { MemberStreakCard } from './MemberStreak';
 import { initials, statusOf } from './teamStatus';
 import './MemberDrawer.css';
 
 const THRESHOLD = 70;
-
-/** Cuatro bloques que resumen un puntaje de 0 a 100. */
-const Meter = ({ score }) => (
-  <span className={`team-meter${score >= THRESHOLD ? '' : ' is-low'}`}>
-    {[0, 1, 2, 3].map(index => <i key={index} className={index < Math.ceil(score / 25) ? 'is-on' : ''} aria-hidden="true" />)}
-    <b>{score}%</b>
-  </span>
-);
 
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
@@ -67,7 +59,7 @@ export default function MemberDrawer({ member, onClose, streak, positions, posit
           {skills.length ? <ul className="team-profile__skills">
             {skills.map(skill => <li key={skill.id}>
               <span><strong>{skill.name}</strong><small>{skill.score >= THRESHOLD ? 'En meta' : `Meta ${THRESHOLD}%`}</small></span>
-              <Meter score={skill.score} />
+              <LevelMeter score={skill.score} threshold={THRESHOLD} />
             </li>)}
           </ul> : <p className="team-profile__none">Todavía no hay resultados de diagnóstico para mostrar.</p>}
         </section>
