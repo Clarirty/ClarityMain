@@ -7,7 +7,7 @@ import { SECTIONS_DERECHOS } from "./privacy/sectionsDerechos";
 
 export const PRIVACY = {
   title: "Política de Tratamiento de Datos Personales",
-  intro: "Lo que necesita saber sobre sus datos en CLARITY LEARNING S.A.S. Puede solicitar la Política completa (CL-PTD-01, versión 01), sin costo, por los canales de atención.",
+  intro: "Lo que necesita saber sobre sus datos en CLARITY LEARNING S.A.S. Puede solicitar la Política completa, sin costo, por los canales de atención.",
   updatedAt: "diciembre de 2026",
   sections: [...SECTIONS_DATOS, ...SECTIONS_DERECHOS],
 };
