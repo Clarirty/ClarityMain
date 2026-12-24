@@ -12,6 +12,8 @@ import Privacy from "./pages/Legal/Privacy";
 import Terms from "./pages/Legal/Terms";
 // Catálogo de componentes: solo en desarrollo, y en un chunk aparte para que no viaje en producción.
 const UIKit = React.lazy(() => import("./pages/UIKit"));
+// Banco visual del rediseño de la app (componentes con data-ui="app"): también solo en desarrollo.
+const UIKitApp = React.lazy(() => import("./pages/UIKitApp/UIKitApp"));
 import Login from "./pages/Login/Login";
 import AcceptInvite from "./pages/AcceptInvite/AcceptInvite";
 import AcceptInviteSuccess from "./pages/AcceptInviteSuccess/AcceptInviteSuccess";
@@ -74,7 +76,7 @@ const DARK_PAGES = ["/ui-kit", "/login"];
 
 // Rutas de la app autenticada: reciben `data-ui="app"`, que activa los tokens del rediseño (tokens.css, sección 7).
 // La landing, las legales, el login y las páginas de estado quedan fuera y no cambian.
-const APP_PREFIXES = ["/developer", "/admin", "/employee", "/provider", "/onboarding", "/company-onboarding", "/cargo-conflict", "/account-suspended"];
+const APP_PREFIXES = ["/developer", "/admin", "/employee", "/provider", "/onboarding", "/company-onboarding", "/cargo-conflict", "/account-suspended", "/ui-kit/app"];
 const isAppPath = (pathname) => APP_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
 // «Equipo» solo es del jefe del proveedor: el menú ya lo oculta al profesor y el servidor lo rechaza; esto evita que
@@ -126,6 +128,7 @@ const LayoutManager = () => {
               }
             />
           )}
+          {import.meta.env.DEV && <Route path="/ui-kit/app" element={<UIKitApp />} />}
           <Route path="/privacidad" element={<Privacy />} />
           <Route path="/terminos" element={<Terms />} />
           <Route path="/login" element={<Login />} />
