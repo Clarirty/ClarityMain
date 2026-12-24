@@ -4,7 +4,7 @@ import { Button } from "@/components/ui";
 
 /**
  * ConfirmActionModal — confirmación genérica para acciones reversibles o no
- * (suspender/reactivar/eliminar un acceso). Generaliza a DeleteConfirmModal,
+ * (suspender/reactivar/eliminar un acceso). Reemplaza al antiguo DeleteConfirmModal,
  * que solo cubre el caso "eliminar".
  *
  * @param {string} title

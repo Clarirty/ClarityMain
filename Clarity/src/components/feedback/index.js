@@ -6,7 +6,6 @@ export { default as Skeleton } from "./Skeleton/Skeleton";
 export { ToastProvider } from "./Toast/ToastProvider";
 export { useToast } from "./Toast/useToast";
 export { default as LoadingState } from "./LoadingState/LoadingState";
-export { default as DeleteConfirmModal } from "./DeleteConfirmModal/DeleteConfirmModal";
 export { default as ConfirmActionModal } from "./ConfirmActionModal/ConfirmActionModal";
 export { default as TicketFormModal }   from "./TicketFormModal/TicketFormModal";
 export { default as StatusPage }        from "./StatusPage/StatusPage";
