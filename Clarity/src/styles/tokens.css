@@ -287,6 +287,7 @@
   --shadow-md: var(--shadow-overlay);  /* antes 0 6px 16px -4px rgba(26, 36, 46, 0.12), 0 2px 4px rgba(26, 36, 46, 0.05) */
   --shadow-lg: var(--shadow-overlay);  /* antes 0 18px 40px -12px rgba(26, 36, 46, 0.22), 0 4px 10px rgba(26, 36, 46, 0.06) */
   --glow-cyan-soft: none;  /* antes 0 0 18px rgba(126, 246, 255, 0.45) */
+  --glow-cyan: 0 0 0 2px var(--border-focus);  /* antes 0 0 0 3px rgba(37, 99, 235, 0.28): el foco es un anillo sólido */
   --duration-fast: 100ms;  /* antes 120ms */
   --duration-base: 150ms;  /* antes 200ms */
   --duration-slow: 240ms;  /* antes 320ms */
