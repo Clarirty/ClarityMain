@@ -1,0 +1,57 @@
+/* ═══ Fase 6 · correcciones de coherencia y accesibilidad. Solo tokens. ═══ */
+/* H1 · objetivos táctiles en tablet y móvil */
+@container (max-width: 899px) {
+  .cl .btn--sm, .cl .chip, .cl .pg, .cl .streak, .cl .thb, .cl .step, .cl .linkbtn, .cl .file, .cl .control--sm { min-height: 40px; }
+  .cl .pg { min-width: 40px; }
+  .cl .linkbtn { display: inline-flex; align-items: center; }
+  .cl select, .cl .control input:not([type=checkbox]):not([type=radio]) { min-height: 32px; }
+  .cl select:not(.control select) { min-height: 40px; }
+  .cl .switch { position: relative; }
+  .cl .switch::after { content: ""; position: absolute; inset: -11px -2px; }
+  .cl .tag button, .cl .tag-x { position: relative; }
+  .cl .tag button::after, .cl .tag-x::after { content: ""; position: absolute; inset: -14px; }
+}
+/* H2 · la racha no depende solo del color */
+.cl .cal .day { position: relative; }
+.cl .cal .day.on::after, .cl .cal .day.gold::after { position: absolute; right: 3px; bottom: 1px; font-size: var(--text-2xs); line-height: 1; }
+.cl .cal .day.on::after { content: "✓"; }
+.cl .cal .day.gold::after { content: "★"; }
+/* H4 · iconos de estado con contraste ≥ 3:1 */
+.cl .ok svg, .cl svg.ok, .cl .chk.ok svg, .cl .savechip .ok svg { color: var(--success-fg); }
+.cl .warn svg, .cl svg.warn, .cl .savechip .warn svg { color: var(--warning-fg); }
+.cl .chk.no > svg { color: var(--danger-fg); }
+/* H5 · un solo ancho de diálogo estándar (480) y uno ancho (640) */
+.cl .modal:not(.modal--wide) { max-width: 480px; }
+/* H9 · jerarquía de títulos */
+.cl h1.page-title { font-weight: var(--weight-semibold); }
+.cl .lesson h2, .cl .rte h2 { font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.cl .index h3 { font-weight: var(--weight-semibold); }
+.cl .slide h3 { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+/* H11 · texto técnico dentro de alertas de error */
+.cl .alert--danger .tech { color: var(--danger-fg); }
+/* utilidades */
+.cl .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* H14 · tablas anchas a 1280 y heatmap a 360 */
+@container (max-width: 1299px) { .cl .shell .table td, .cl .shell .table th { padding-left: var(--space-2); padding-right: var(--space-2); white-space: normal; } }
+@container (max-width: 699px) {
+  .cl .table-wrap:has(> .heat), .cl *:has(> table.heat) { overflow-x: auto; }
+  .cl .heat th[scope="row"] { position: sticky; left: 0; background: var(--surface-card); z-index: 1; }
+}
+/* Puntos de quiebre del shell: 1280 (expandido) · 768 (compacto) · menos (cajón) */
+@container (min-width: 700px) and (max-width: 767px) {
+  .cl .shell > .sidebar { display: none; }
+  .cl .hamb { display: inline-flex; }
+}
+@container (min-width: 1100px) and (max-width: 1279px) {
+  .cl .shell > .sidebar { width: 64px; padding: var(--space-3) var(--space-2); }
+  .cl .shell > .sidebar .lbl, .cl .shell > .sidebar .side-label, .cl .shell > .sidebar .full, .cl .shell > .sidebar .who { display: none; }
+  .cl .shell > .sidebar .mark { display: block; }
+  .cl .shell > .sidebar .nav { justify-content: center; padding: 0; }
+  .cl .shell > .sidebar .side-brand, .cl .shell > .sidebar .side-foot { justify-content: center; padding-left: 0; padding-right: 0; }
+  .cl .shell > .sidebar .sep-rail { display: block; }
+}
+.cl .player-top .small, .cl .player-top .muted, .cl .player-top .nw { white-space: nowrap; }
+/* H16 · datos gráficos visibles en tema oscuro */
+.cl[data-theme="dark"], [data-theme="dark"] .cl { --level-4: var(--blue-600); --chart-8: var(--ink-400); }
+.cl .heat .h1c, .cl .level.l1 i b { box-shadow: inset 0 0 0 1px var(--border-control); }
+@container (max-width: 899px) { .cl .btn--sm, .cl .chip, .cl .linkbtn { min-width: 40px; justify-content: center; } .cl .control input:not([type=checkbox]):not([type=radio]), .cl .control select { min-height: 40px; } }
