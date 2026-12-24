@@ -104,7 +104,8 @@
   .toast-container {
     left: var(--space-3);
     right: var(--space-3);
-    bottom: var(--space-3);
+    top: var(--space-3);
+    bottom: auto;
   }
 
   .toast {

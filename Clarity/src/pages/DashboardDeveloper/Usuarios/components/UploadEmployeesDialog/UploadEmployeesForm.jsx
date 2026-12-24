@@ -140,6 +140,11 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
         {preview.invalidRows > 0 && (
           <Alert variant="warning" icon={<AlertTriangle size={16} />} title={`${invitable.length} ${invitable.length === 1 ? "fila lista" : "filas listas"} y ${preview.invalidRows} con errores`}>
             Las filas con datos inválidos (correo no válido o repetido, falta el cargo o un dato demasiado largo) no se invitan. Corrígelas y cárgalas de nuevo.
+            {preview.invalid?.length > 0 && (
+              <ul>
+                {preview.invalid.map((item) => <li key={item.row}>Fila {item.row}{item.email ? ` (${item.email})` : ""}: {item.reason}</li>)}
+              </ul>
+            )}
           </Alert>
         )}
 

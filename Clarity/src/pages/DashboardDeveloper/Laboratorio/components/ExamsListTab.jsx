@@ -8,12 +8,12 @@ import { plural } from "@/lib/plural";
 const STATUS = {
   approved: { label: "Aprobado", variant: "success" },
   draft: { label: "Borrador", variant: "neutral" },
-  pending: { label: "Pendiente", variant: "warning" },
+  completed: { label: "Completado", variant: "info" },
 };
 const STATUS_PILLS = [
   { value: "", label: "Todos" },
   { value: "approved", label: "Aprobados" },
-  { value: "pending", label: "Pendientes" },
+  { value: "completed", label: "Completados" },
   { value: "draft", label: "Borradores" },
 ];
 
@@ -97,12 +97,12 @@ export const ExamsListTab = ({
                     <div className="col-sub">{exam.jobTitle}</div>
                   </td>
                   <td>{companyOf(exam) || <span className="col-muted">Sin empresa</span>}</td>
-                  <td className="col-num">{exam.versions?.length ? `v${exam.versions.length}` : "—"}</td>
+                  <td className="col-num">{exam.versions?.length ? `v${exam.versions[0].version}` : "—"}</td>
                   <td className="col-muted">{plural(exam.totalQuestions, "pregunta", "preguntas")} · {plural(exam.skillIds?.length || 0, "habilidad", "habilidades")}</td>
                   <td><Badge variant={status.variant}>{status.label}</Badge></td>
                   <td className="col-actions">
-                    <Button variant={exam.status === "approved" ? "ghost" : "outline"} size="sm" onClick={(event) => { event.stopPropagation(); open(); }}>
-                      {exam.status === "approved" ? "Ver ficha" : "Revisar"}
+                    <Button variant={exam.status === "draft" ? "outline" : "ghost"} size="sm" onClick={(event) => { event.stopPropagation(); open(); }}>
+                      {exam.status === "draft" ? "Revisar" : "Ver ficha"}
                     </Button>
                   </td>
                 </tr>

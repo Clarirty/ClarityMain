@@ -39,7 +39,7 @@ const ContentOverviewCard = ({ metrics = {} }) => {
           { label: "Exámenes diagnósticos", value: courses.examsCount ?? 0 },
         ]} />
         <Facts title="Organizaciones" rows={[
-          { label: "Empresas activas", value: metrics.companies?.total ?? 0 },
+          { label: "Empresas activas", value: metrics.companies?.active ?? 0 },
           { label: "Usuarios activos", value: metrics.users?.active ?? 0 },
         ]} />
       </div>
