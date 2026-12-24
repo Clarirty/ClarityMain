@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
-import { Alert, useToast } from "@/components/feedback";
-import { Button, SlideOver } from "@/components/ui";
+import { Alert, Modal, useToast } from "@/components/feedback";
+import { Button } from "@/components/ui";
 import { Input } from "@/components/form";
 import { useInFlight } from "@/hooks/useInFlight";
 
@@ -73,9 +73,8 @@ const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
         {copy.action}
       </Button>
 
-      <SlideOver isOpen={open} onClose={close} title={copy.action}>
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <p style={{ margin: 0, color: "var(--clr-text-muted)", fontSize: "0.85rem" }}>{copy.description}</p>
+      <Modal isOpen={open} onClose={close} title={copy.action} size="sm">
+        <form onSubmit={handleSubmit} className="modal-form">
           <Input
             label={copy.nameLabel}
             required
@@ -107,9 +106,10 @@ const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
             onChange={(e) => setAdminEmail(e.target.value)}
             error={fieldErrors.adminEmail}
           />
+          <p className="modal-form__hint">{copy.description}</p>
           {error && <Alert variant="danger">{error}</Alert>}
 
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+          <div className="modal-actions">
             <Button type="button" variant="ghost" onClick={close} disabled={isSubmitting}>
               Cancelar
             </Button>
@@ -118,7 +118,7 @@ const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
             </Button>
           </div>
         </form>
-      </SlideOver>
+      </Modal>
     </>
   );
 };

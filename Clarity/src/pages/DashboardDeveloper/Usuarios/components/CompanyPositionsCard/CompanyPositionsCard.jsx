@@ -83,6 +83,7 @@ const CompanyPositionsCard = ({ organizationId }) => {
   const handleDelete = async (position) => {
     const ok = await confirm({
       title: "Eliminar cargo",
+      level: 1,
       description: `«${position.name}» dejará de aparecer como opción al invitar personas y al completar el registro. A quienes ya lo tienen no se les cambia.`,
       confirmLabel: "Eliminar",
       tone: "danger",

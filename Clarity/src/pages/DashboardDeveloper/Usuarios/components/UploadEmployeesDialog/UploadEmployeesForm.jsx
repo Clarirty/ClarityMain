@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
-import { AlertCircle, AlertTriangle, CheckCircle2, Download } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2, Download, Upload, XCircle, Check } from "lucide-react";
 import { Alert } from "@/components/feedback";
-import { Avatar, Badge, Button } from "@/components/ui";
+import { Badge, Button, DataTable } from "@/components/ui";
 import { previewEmployeeList, uploadEmployeeList, employeeTemplateUrl } from "../../services/adminService";
 import { useInFlight } from "@/hooks/useInFlight";
 import "./UploadEmployeesForm.css";
@@ -12,7 +12,7 @@ import "./UploadEmployeesForm.css";
  * mandar las invitaciones. Antes se subía y se invitaba en un solo paso, sin
  * forma de corroborar el contenido del Excel de antemano.
  *
- * Sin contenedor (Modal o vista de panel) para poder reusarlo en ambos.
+ * Sin contenedor (Modal) para poder reusarlo donde haga falta.
  */
 const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
   const [stage, setStage] = useState("select"); // 'select' | 'preview' | 'result'
@@ -22,11 +22,23 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
   const [error, setError] = useState(null);
   const { run: lock, busy: isSubmitting } = useInFlight();
   const fileInputRef = useRef(null);
+  const [fileName, setFileName] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const droppedRef = useRef(null);
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setDragging(false);
+    const dropped = event.dataTransfer?.files?.[0];
+    if (!dropped) return;
+    droppedRef.current = dropped;
+    setFileName(dropped.name);
+  };
 
   const handlePreview = (e) => {
     e.preventDefault();
     setError(null);
-    const selected = fileInputRef.current?.files?.[0];
+    const selected = droppedRef.current ?? fileInputRef.current?.files?.[0];
     if (!selected) {
       setError("Selecciona un archivo de Excel.");
       return;
@@ -63,6 +75,8 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
     setPreview(null);
     setError(null);
     setStage("select");
+    setFileName("");
+    droppedRef.current = null;
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -105,7 +119,7 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
           </div>
         )}
 
-        <div className="upload-form__actions">
+        <div className="modal-actions">
           <Button onClick={onCancel}>Listo</Button>
         </div>
       </div>
@@ -116,40 +130,50 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
     const invitable = preview.rows.filter((row) => !row.alreadyMember);
     return (
       <div className="upload-form">
-        <p className="upload-form__hint">
-          Estas son las {preview.total} personas que encontramos en el archivo. Todavía no se mandó ninguna invitación.
-        </p>
+        <div className="upload-form__file-row">
+          <p><code>{file?.name}</code> · {preview.total} {preview.total === 1 ? "persona" : "personas"}</p>
+          <Button type="button" variant="ghost" size="sm" onClick={startOver} disabled={isSubmitting}>
+            Cambiar archivo
+          </Button>
+        </div>
 
         {preview.invalidRows > 0 && (
-          <div className="upload-form__warning">
-            <AlertTriangle size={14} className="upload-form__icon--warning" aria-hidden="true" />
-            {preview.invalidRows} fila{preview.invalidRows === 1 ? "" : "s"} con datos inválidos (correo no válido o repetido, falta el cargo o un dato demasiado largo) — se van a ignorar y te diremos el motivo de cada una.
-          </div>
+          <Alert variant="warning" icon={<AlertTriangle size={16} />} title={`${invitable.length} ${invitable.length === 1 ? "fila lista" : "filas listas"} y ${preview.invalidRows} con errores`}>
+            Las filas con datos inválidos (correo no válido o repetido, falta el cargo o un dato demasiado largo) no se invitan. Corrígelas y cárgalas de nuevo.
+          </Alert>
         )}
 
-        <ul className="upload-form__list">
-          {preview.rows.map((row) => (
-            <li key={row.email} className="upload-form__row">
-              <Avatar name={row.nombre || row.email} size="sm" />
-              <div className="upload-form__row-text">
-                <p className="upload-form__row-name">{row.nombre || "—"}</p>
-                <p className="upload-form__row-meta">
-                  {row.email} · {row.cargo ?? "—"} · {row.cedula ?? "—"}
-                </p>
-              </div>
-              {row.alreadyMember && <Badge variant="neutral">Ya tiene acceso</Badge>}
-            </li>
-          ))}
-        </ul>
+        <div className="upload-form__table">
+          <DataTable>
+            <thead>
+              <tr><th>Nombre</th><th>Correo</th><th>Cargo</th><th>Cédula</th><th>Resultado</th></tr>
+            </thead>
+            <tbody>
+              {preview.rows.map((row) => (
+                <tr key={row.email}>
+                  <td className="col-name">{row.nombre || "—"}</td>
+                  <td>{row.email}</td>
+                  <td>{row.cargo ?? "—"}</td>
+                  <td>{row.cedula ?? "—"}</td>
+                  <td>
+                    {row.alreadyMember
+                      ? <Badge variant="danger"><XCircle aria-hidden="true" />Ya tiene acceso</Badge>
+                      : <Badge variant="success"><Check aria-hidden="true" />Lista</Badge>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </div>
 
         {error && <Alert variant="danger">{error}</Alert>}
 
-        <div className="upload-form__actions upload-form__actions--between">
-          <Button type="button" variant="ghost" onClick={startOver} disabled={isSubmitting}>
-            Elegir otro archivo
+        <div className="modal-actions">
+          <Button type="button" variant="ghost" onClick={onCancel} disabled={isSubmitting}>
+            Cancelar
           </Button>
           <Button type="button" onClick={handleConfirm} loading={isSubmitting} disabled={invitable.length === 0}>
-            Confirmar y enviar {invitable.length} {invitable.length === 1 ? "invitación" : "invitaciones"}
+            Invitar {invitable.length} {invitable.length === 1 ? "persona" : "personas"}
           </Button>
         </div>
       </div>
@@ -157,23 +181,31 @@ const UploadEmployeesForm = ({ organizationId, onUploaded, onCancel }) => {
   }
 
   return (
-    <form onSubmit={handlePreview} className="upload-form">
+    <form onSubmit={handlePreview} className="upload-form" noValidate>
+      <div
+        className={`upload-form__drop${dragging ? " is-dragging" : ""}`}
+        onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+      >
+        <Upload size={22} aria-hidden="true" />
+        <strong>{fileName || "Arrastra un .xlsx o elige un archivo"}</strong>
+        <p>Columnas en este orden: Cédula, Nombre, Cargo, Correo.</p>
+        <Button type="button" variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>Elegir archivo</Button>
+        <input
+          id="employee-file" ref={fileInputRef} type="file" accept=".xlsx,.xls" className="upload-form__file" aria-label="Archivo de Excel" tabIndex={-1}
+          onChange={(event) => { droppedRef.current = null; setFileName(event.target.files?.[0]?.name ?? ""); }}
+        />
+      </div>
+
       <a href={employeeTemplateUrl} className="upload-form__template-link">
         <Download size={15} aria-hidden="true" />
         Descargar plantilla (.xlsx)
       </a>
 
-      <div className="upload-form__field">
-        <label htmlFor="employee-file" className="upload-form__heading">
-          Archivo de Excel
-        </label>
-        <input id="employee-file" ref={fileInputRef} type="file" accept=".xlsx,.xls" required className="upload-form__file" />
-        <p className="upload-form__caption">Columnas en este orden: Cédula, Nombre, Cargo, Correo.</p>
-      </div>
-
       {error && <Alert variant="danger">{error}</Alert>}
 
-      <div className="upload-form__actions">
+      <div className="modal-actions">
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancelar

@@ -2,8 +2,6 @@ import React, { useMemo, useState } from "react";
 import { Building2, Search } from "lucide-react";
 import { Badge, Card, DataTable, DataToolbar, EmptyState, Pagination } from "@/components/ui";
 import { Input } from "@/components/form";
-import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
-import { createCompany } from "../../services/adminService";
 import CompanyDetailPanel from "../CompanyDetailPanel/CompanyDetailPanel";
 import { usePagedList } from "../../hooks/usePagedList";
 import { COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from "@/features/people/status";
@@ -58,7 +56,6 @@ const EmpresasTable = ({ companies, onRefresh }) => {
             </button>
           ))}
         </div>
-        <CreateCompanyDialog create={createCompany} onCreated={onRefresh} />
       </DataToolbar>
 
       <Card padding="none">

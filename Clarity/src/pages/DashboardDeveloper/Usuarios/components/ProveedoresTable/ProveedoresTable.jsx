@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Ban, GraduationCap, Mail, RotateCcw } from "lucide-react";
+import { Ban, GraduationCap, Mail, RotateCcw, Search } from "lucide-react";
 import { ActionMenu, Badge, Card, DataTable, DataToolbar, EmptyState, Pagination } from "@/components/ui";
 import { ConfirmActionModal, useToast } from "@/components/feedback";
 import { Input } from "@/components/form";
@@ -95,8 +95,9 @@ const ProveedoresTable = ({ providers, onRefresh }) => {
     <div className="data-tab">
       <DataToolbar>
         <Input
-          iconLeft={<GraduationCap size={16} />}
-          placeholder="Buscar por nombre o correo…"
+          size="sm"
+          iconLeft={<Search size={16} aria-hidden="true" />}
+          placeholder="Buscar proveedor"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           fullWidth
@@ -120,12 +121,12 @@ const ProveedoresTable = ({ providers, onRefresh }) => {
             <DataTable>
                 <thead>
                   <tr>
-                    <th>Corporación</th>
-                    <th>Correo del jefe</th>
-                    <th>Miembros</th>
-                    <th>Cursos</th>
+                    <th>Proveedor</th>
+                    <th>Jefe</th>
+                    <th className="col-num">Equipo</th>
+                    <th className="col-num">Cursos</th>
                     <th>Estado</th>
-                    <th aria-label="Acciones" />
+                    <th className="col-actions">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -133,12 +134,12 @@ const ProveedoresTable = ({ providers, onRefresh }) => {
                     <tr key={provider.id}>
                       <td className="col-name">{provider.name}</td>
                       <td className="col-muted">{provider.ownerEmail ?? "—"}</td>
-                      <td>{provider.memberCount ?? "—"}</td>
-                      <td>{provider.courseCount}</td>
+                      <td className="col-num">{provider.memberCount ?? "—"}</td>
+                      <td className="col-num">{provider.courseCount}</td>
                       <td>
                         <Badge variant={COMPANY_STATUS_VARIANT[provider.status]}>{COMPANY_STATUS_LABEL[provider.status]}</Badge>
                       </td>
-                      <td>
+                      <td className="col-actions">
                         <ActionMenu items={actionsFor(provider)} ariaLabel={`Acciones de ${provider.name}`} />
                       </td>
                     </tr>
@@ -157,11 +158,10 @@ const ProveedoresTable = ({ providers, onRefresh }) => {
           onConfirm={toggleStatus}
           isSubmitting={isSubmitting}
           title={isSuspending ? "Suspender proveedor" : "Reactivar proveedor"}
-          description={
-            isSuspending
-              ? "Nadie de esta corporación podrá entrar ni subir cursos hasta que la reactives. Sus cursos no se borran."
-              : "La corporación podrá volver a entrar y subir cursos."
-          }
+          level={1}
+          consequences={isSuspending
+            ? ["Nadie de esta corporación podrá entrar ni subir cursos hasta que la reactives.", "Sus cursos no se borran."]
+            : ["La corporación podrá volver a entrar y subir cursos."]}
           confirmLabel={isSuspending ? "Suspender" : "Reactivar"}
           tone={isSuspending ? "danger" : "default"}
         />

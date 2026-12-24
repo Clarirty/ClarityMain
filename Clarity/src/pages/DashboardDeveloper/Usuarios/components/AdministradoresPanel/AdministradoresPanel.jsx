@@ -1,15 +1,15 @@
 import React, { useMemo, useState } from "react";
-import { Mail, ShieldCheck } from "lucide-react";
-import { ActionMenu, Badge, Card, DataTable, DataToolbar, EmptyState } from "@/components/ui";
-import { Input, Select } from "@/components/form";
+import { Mail, Search, ShieldCheck } from "lucide-react";
+import { ActionMenu, Avatar, Badge, Card, DataTable, DataToolbar, EmptyState } from "@/components/ui";
+import { Input } from "@/components/form";
 import { useConfirm, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
 import { canRunTeamActions } from "@/auth/clarityRole";
+import StatusPills from "../StatusPills/StatusPills";
 import InviteAdminDialog from "../InviteAdminDialog/InviteAdminDialog";
 import MembershipActions from "../MembershipActions/MembershipActions";
 import { deleteAdminAccess, reactivateAdminAccess, revokeAdminAccess, revokeAdminInvitation } from "../../services/adminService";
-import { ACCESS_STATUS_LABEL, ACCESS_STATUS_OPTIONS, ACCESS_STATUS_VARIANT } from "@/features/people/status";
-import "./AdministradoresPanel.css";
+import { ACCESS_STATUS_LABEL, ACCESS_STATUS_VARIANT } from "@/features/people/status";
 import { formatDate } from "@/lib/formatDate";
 
 
@@ -20,10 +20,7 @@ import { formatDate } from "@/lib/formatDate";
  * puede dejar el panel sin ningún admin (el backend las hace cumplir; acá
  * solo se oculta el botón en la fila propia).
  *
- * Mismo patrón de barra de herramientas (buscador + filtro + botón) que
- * EmpresasTable/UsuariosTable, sin un encabezado de tarjeta repitiendo
- * "Administradores" — ya lo dice la pestaña. La lista de invitaciones
- * pendientes sí mantiene su título: es una segunda tabla, no una repetición.
+ * Administradores e invitaciones pendientes se leen en una sola tabla, con la búsqueda y el estado arriba.
  */
 const AdministradoresPanel = ({ admins, invitations, currentUserId, canRunActions = true, onRefresh }) => {
   const toast = useToast();
@@ -34,6 +31,7 @@ const AdministradoresPanel = ({ admins, invitations, currentUserId, canRunAction
   const revokeInvitation = async (invitation) => {
     const ok = await confirm({
       title: "Revocar invitación",
+      level: 3,
       description: `El enlace que recibió ${invitation.email} para unirse al equipo de Clarity dejará de funcionar.`,
       confirmLabel: "Revocar",
       tone: "danger",
@@ -57,27 +55,36 @@ const AdministradoresPanel = ({ admins, invitations, currentUserId, canRunAction
     });
   }, [admins, query, statusFilter]);
 
+  // Las invitaciones van en la misma tabla, debajo: se buscan por correo y cuentan como «Pendiente».
+  const filteredInvitations = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (statusFilter && statusFilter !== "pending") return [];
+    return invitations.filter((invitation) => !normalized || invitation.email.toLowerCase().includes(normalized));
+  }, [invitations, query, statusFilter]);
+  const isEmpty = filteredAdmins.length === 0 && filteredInvitations.length === 0;
+
   return (
     <div className="data-tab">
       <DataToolbar>
         <Input
-          iconLeft={<ShieldCheck size={16} />}
-          placeholder="Buscar por nombre o correo…"
+          size="sm"
+          iconLeft={<Search size={16} aria-hidden="true" />}
+          placeholder="Buscar administrador"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           fullWidth
         />
-        <Select placeholder="Todos los estados" value={statusFilter} onChange={setStatusFilter} options={ACCESS_STATUS_OPTIONS} />
+        <StatusPills label="Estado del administrador" value={statusFilter} onChange={setStatusFilter} />
         {canRunActions && <InviteAdminDialog onInvited={onRefresh} />}
       </DataToolbar>
 
       <Card padding="none">
-        {filteredAdmins.length === 0 ? (
+        {isEmpty ? (
           <EmptyState
             icon={<ShieldCheck size={28} />}
-            title={admins.length === 0 ? "Sin administradores adicionales" : "Sin resultados"}
+            title={admins.length === 0 && invitations.length === 0 ? "Sin administradores adicionales" : "Sin resultados"}
             description={
-              admins.length === 0
+              admins.length === 0 && invitations.length === 0
                 ? "Invita a otra persona del equipo de Clarity Learning para que administre este panel."
                 : "Intenta con otro nombre, correo o filtro."
             }
@@ -86,20 +93,28 @@ const AdministradoresPanel = ({ admins, invitations, currentUserId, canRunAction
           <DataTable>
               <thead>
                 <tr>
-                  <th>Nombre</th>
-                  <th>Correo</th>
+                  <th>Administrador</th>
                   <th>Estado</th>
-                  <th aria-label="Acciones" />
+                  <th>Expira</th>
+                  <th className="col-actions">Acción</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredAdmins.map((admin) => (
                   <tr key={admin.membershipId}>
-                    <td className="col-name">{admin.name}</td>
-                    <td className="col-muted">{admin.email}</td>
+                    <td>
+                      <div className="data-table__name-cell">
+                        <Avatar name={admin.name} size="sm" />
+                        <div>
+                          <div className="col-name">{admin.name}</div>
+                          <div className="col-sub">{admin.email}</div>
+                        </div>
+                      </div>
+                    </td>
                     <td>
                       <Badge variant={ACCESS_STATUS_VARIANT[admin.status]}>{ACCESS_STATUS_LABEL[admin.status]}</Badge>
                     </td>
+                    <td className="col-muted">—</td>
                     <td className="col-actions">
                       <MembershipActions
                         status={admin.status}
@@ -113,34 +128,18 @@ const AdministradoresPanel = ({ admins, invitations, currentUserId, canRunAction
                     </td>
                   </tr>
                 ))}
-              </tbody>
-          </DataTable>
-        )}
-      </Card>
-
-      <Card padding="none">
-        <div className="admins-section-header">
-          <h4>Invitaciones pendientes{invitations.length > 0 ? ` (${invitations.length})` : ""}</h4>
-        </div>
-
-        {invitations.length === 0 ? (
-          <EmptyState icon={<Mail size={28} />} title="No hay invitaciones pendientes" />
-        ) : (
-          <DataTable>
-              <thead>
-                <tr>
-                  <th>Correo</th>
-                  <th>Expira</th>
-                  <th>Estado</th>
-                  <th aria-label="Acciones" />
-                </tr>
-              </thead>
-              <tbody>
-                {invitations.map((invitation) => (
+                {filteredInvitations.map((invitation) => (
                   <tr key={invitation.id}>
-                    <td className="col-name">{invitation.email}</td>
+                    <td>
+                      <div className="data-table__name-cell">
+                        <Avatar name={invitation.email} size="sm" />
+                        <div className="col-name">{invitation.email}</div>
+                      </div>
+                    </td>
+                    <td>
+                      <Badge variant="warning"><Mail aria-hidden="true" />{invitation.status === "expired" ? "Invitación vencida" : "Invitación pendiente"}</Badge>
+                    </td>
                     <td className="col-muted">{formatDate(invitation.expiresAt)}</td>
-                    <td>{invitation.status === "expired" && <Badge variant="warning">Vencida</Badge>}</td>
                     <td className="col-actions">
                       <ActionMenu
                         items={[

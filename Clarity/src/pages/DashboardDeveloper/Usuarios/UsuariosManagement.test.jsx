@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const service = vi.hoisted(() => ({
-  listCompanies: vi.fn(), listUsers: vi.fn(), listAdmins: vi.fn(), listAdminInvitations: vi.fn(), listProviders: vi.fn(),
+  createCompany: vi.fn(), listCompanies: vi.fn(), listUsers: vi.fn(), listAdmins: vi.fn(), listAdminInvitations: vi.fn(), listProviders: vi.fn(),
 }));
 vi.mock("./services/adminService", () => service);
 vi.mock("./components/EmpresasTable/EmpresasTable", () => ({ default: ({ companies }) => <p>Tabla con {companies.length} empresas</p> }));

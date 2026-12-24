@@ -5,15 +5,15 @@ import { Select, Switch } from "@/components/form";
 import { useInFlight } from "@/hooks/useInFlight";
 import { useAuth } from "@/auth/useAuth";
 import { canRunTeamActions } from "@/auth/clarityRole";
-import { ConfirmActionModal, Spinner, useToast } from "@/components/feedback";
+import { Modal, Spinner, useToast } from "@/components/feedback";
 import InviteUserForm from "../InviteUserDialog/InviteUserForm";
 import UploadEmployeesForm from "../UploadEmployeesDialog/UploadEmployeesForm";
 import MembershipActions from "../MembershipActions/MembershipActions";
 import RoleSelect from "../RoleSelect/RoleSelect";
 import CompanyPositionsCard from "../CompanyPositionsCard/CompanyPositionsCard";
 import CompanyContextCard from "../CompanyContextCard/CompanyContextCard";
-import PanelBackLink from "../PanelBackLink/PanelBackLink";
 import CompanyCourseCapacityView from "../CompanyCourseCapacityView/CompanyCourseCapacityView";
+import CompanyConfirmations from "./CompanyConfirmations";
 import PendingInvitationsSection from "../PendingInvitationsSection/PendingInvitationsSection";
 import {
   deactivateMembership,
@@ -38,11 +38,8 @@ import { formatDate } from "@/lib/formatDate";
  * (invitar/cargar Excel/suspender/reactivar/eliminar) e invitaciones
  * pendientes (revocar). Puerto de ClarityAuth/components/companies/company-detail-panel.tsx.
  *
- * "Invitar usuario" y "Cargar Excel" no abren un Modal encima del panel:
- * cambian el contenido del panel a esa vista (con un botón "Volver"), para
- * no apilar dos superficies flotantes. La lista de miembros usa un layout
- * de lista compacta (no tabla de columnas) para que siga siendo legible con
- * pocas o muchas filas.
+ * "Invitar usuario" y "Cargar Excel" se abren como diálogos sobre el panel. La lista de miembros usa un
+ * layout compacto (no tabla de columnas) para que siga siendo legible con pocas o muchas filas.
  */
 const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged }) => {
   const canRunActions = canRunTeamActions(useAuth().user);
@@ -52,6 +49,7 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
   const [company, setCompany] = useState(initialCompany);
   const [view, setView] = useState("detail"); // 'detail' | 'invite' | 'upload'
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
   const { run, isBusy } = useInFlight();
   const isDeleting = isBusy("delete");
 
@@ -105,6 +103,7 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
     try {
       await setCompanyStatus(organizationId, next);
       setCompany((c) => ({ ...c, status: next }));
+      setConfirmDeactivate(false);
       onChanged?.();
     } catch (err) {
       toast.error(err.message || "No pudimos actualizar el estado.");
@@ -164,31 +163,6 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
     }
   };
 
-  if (view === "invite") {
-    return (
-      <SlideOver isOpen onClose={onClose} title="Invitar usuario" description={company.name}>
-        <PanelBackLink name={company.name} onClick={() => setView("detail")} />
-        <InviteUserForm
-          fixedOrganizationId={organizationId}
-          onCancel={() => setView("detail")}
-          onInvited={() => {
-            refresh();
-            setView("detail");
-          }}
-        />
-      </SlideOver>
-    );
-  }
-
-  if (view === "upload") {
-    return (
-      <SlideOver isOpen onClose={onClose} title="Cargar Excel" description={company.name}>
-        <PanelBackLink name={company.name} onClick={() => setView("detail")} />
-        <UploadEmployeesForm organizationId={organizationId} onCancel={() => setView("detail")} onUploaded={refresh} />
-      </SlideOver>
-    );
-  }
-
   if (view === "company-settings") {
     return <CompanyCourseCapacityView organizationId={organizationId} companyName={company.name} onBack={() => setView("detail")} onClose={onClose} />;
   }
@@ -207,7 +181,7 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
               <Badge variant={COMPANY_STATUS_VARIANT[company.status]}>{COMPANY_STATUS_LABEL[company.status]}</Badge>
               <ActionMenu
                 items={[
-                  ...(canRunActions ? [{ label: company.status === "active" ? "Marcar como inactiva" : "Marcar como activa", onClick: toggleCompanyStatus }] : []),
+                  ...(canRunActions ? [{ label: company.status === "active" ? "Marcar como inactiva" : "Marcar como activa", onClick: () => (company.status === "active" ? setConfirmDeactivate(true) : toggleCompanyStatus()) }] : []),
                   {
                     label: "Eliminar empresa",
                     danger: true,
@@ -326,15 +300,31 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
 
       <PendingInvitationsSection organizationId={organizationId} invitations={invitations} onChanged={refresh} />
 
-      <ConfirmActionModal
-        isOpen={showDeleteConfirm}
-        onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={handleDeleteCompany}
-        title={`Eliminar ${company.name}`}
-        description={`Esto borra la organización de WorkOS y todo lo asociado a esta empresa: usuarios, invitaciones, cargos y registros de empleados. Los tickets ya creados no se borran, pero dejan de estar vinculados a esta empresa. Esta acción no se puede deshacer.`}
-        confirmLabel="Eliminar empresa"
-        tone="danger"
-        isSubmitting={isDeleting}
+      <Modal isOpen={view === "invite"} onClose={() => setView("detail")} title="Invitar usuario" size="sm">
+        <InviteUserForm
+          fixedOrganizationId={organizationId}
+          onCancel={() => setView("detail")}
+          onInvited={() => {
+            refresh();
+            setView("detail");
+          }}
+        />
+      </Modal>
+
+      <Modal isOpen={view === "upload"} onClose={() => setView("detail")} title="Cargar personas desde Excel" size="lg">
+        <UploadEmployeesForm organizationId={organizationId} onCancel={() => setView("detail")} onUploaded={refresh} />
+      </Modal>
+
+      <CompanyConfirmations
+        companyName={company.name}
+        confirmDeactivate={confirmDeactivate}
+        onCancelDeactivate={() => setConfirmDeactivate(false)}
+        onDeactivate={toggleCompanyStatus}
+        isDeactivating={isBusy("status")}
+        showDelete={showDeleteConfirm}
+        onCancelDelete={() => setShowDeleteConfirm(false)}
+        onDelete={handleDeleteCompany}
+        isDeleting={isDeleting}
       />
     </SlideOver>
   );

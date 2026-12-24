@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { SectionHeader } from "@/components/layout";
 import { Button, Tabs } from "@/components/ui";
 import { Alert, Spinner, useToast } from "@/components/feedback";
+import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
 import EmpresasTable from "./components/EmpresasTable/EmpresasTable";
 import UsuariosTable from "./components/UsuariosTable/UsuariosTable";
 import AdministradoresPanel from "./components/AdministradoresPanel/AdministradoresPanel";
 import ProveedoresTable from "./components/ProveedoresTable/ProveedoresTable";
-import { listCompanies, listUsers, listAdmins, listAdminInvitations, listProviders } from "./services/adminService";
+import { createCompany, listCompanies, listUsers, listAdmins, listAdminInvitations, listProviders } from "./services/adminService";
 import "./UsuariosManagement.css";
 
 const TABS = [
@@ -110,7 +111,11 @@ const UsuariosManagement = () => {
 
   return (
     <div className="usuarios-management fade-in">
-      <SectionHeader title="Usuarios" subtitle="Empresas, personas y proveedores" />
+      <SectionHeader
+        title="Usuarios"
+        subtitle="Empresas, personas y proveedores"
+        actions={activeTab === "empresas" ? <CreateCompanyDialog create={createCompany} onCreated={loadCompanies} /> : null}
+      />
 
       <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
 
