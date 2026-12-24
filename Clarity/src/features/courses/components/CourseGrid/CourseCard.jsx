@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, Building2, Clock } from "lucide-react";
+import { BookOpen, Building2, Clock, Image as ImageIcon } from "lucide-react";
 import { ActionMenu, Badge, Button, Card } from "@/components/ui";
 import { lessonCount } from "@/lib/courseContent";
 import { COURSE_STATUS, REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "../../constants/courseConfig";
@@ -62,12 +62,12 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
           />
         ) : (
           <div className="catalog-course-card__placeholder">
-            <span className="catalog-course-card__placeholder-letter">
-              {course.title?.[0]?.toUpperCase() || "C"}
-            </span>
+            <ImageIcon size={22} aria-hidden="true" className="catalog-course-card__placeholder-icon" />
           </div>
         )}
+      </div>
 
+      <div className="catalog-course-card__body">
         <div className="catalog-course-card__badges">
           {/* Quien aprende no gestiona la publicación: no le mostramos «Público» o «Global». */}
           {!(course.can_manage === false && isPublished) && <Badge variant={reviewMode ? REVIEW_STATUS_VARIANT[course.review_status] : isPublished ? "success" : isArchived ? "neutral" : "warning"}>
@@ -80,9 +80,6 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
           {versionCount > 1 && <Badge variant="neutral">{versionLabel(course)}</Badge>}
           {reviewMode && isArchived && <Badge variant="neutral">Reemplazado</Badge>}
         </div>
-      </div>
-
-      <div className="catalog-course-card__body">
         {(categoryLabel || ownerLabel) && (
           <div className="catalog-course-card__meta">
             {categoryLabel && <span className="catalog-course-card__category">{categoryLabel}</span>}
@@ -157,7 +154,7 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
                 size="sm"
                 disabled={action.disabled}
                 title={action.title}
-                style={action.danger && !action.disabled ? { color: "var(--danger)" } : undefined}
+                style={action.danger && !action.disabled ? { color: "var(--danger-fg)" } : undefined}
                 onClick={action.onClick}
               >
                 {action.label}

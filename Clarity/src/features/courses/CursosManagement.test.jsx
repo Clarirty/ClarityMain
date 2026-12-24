@@ -106,7 +106,7 @@ describe("CursosManagement: catálogo", () => {
     await open([OWN, FROM_PROVIDER, COMPANY_COURSE]);
     expect(container.textContent).toContain("Curso propio");
     expect(container.textContent).toContain("Curso de proveedor");
-    expect(container.textContent).toContain("Cursos Totales");
+    expect(container.textContent).toContain("Cursos totales");
     expect(container.textContent).toContain("1 curso espera tu revisión");
     expect(cardOf('Curso de empresa').textContent).toContain('Producido por Empresa Azul');
     expect([...cardOf('Curso de proveedor').querySelectorAll('button')].some(button => button.textContent.trim() === 'Eliminar')).toBe(true);
@@ -115,7 +115,7 @@ describe("CursosManagement: catálogo", () => {
   it("el panel del proveedor no muestra las estadísticas del catálogo", async () => {
     await open([DRAFT_OF_PROVIDER], { reviewMode: true });
     expect(container.textContent).toContain("Mis cursos");
-    expect(container.textContent).not.toContain("Cursos Totales");
+    expect(container.textContent).not.toContain("Cursos totales");
   });
 
   it("'Crear' abre el asistente de cursos", async () => {

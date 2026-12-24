@@ -18,11 +18,7 @@
   }
 }
 
-@media (max-width: 520px) {
-  .cursos-stats-grid {
-    grid-template-columns: 1fr;
-  }
-}
+
 
 
 .cursos-loading {

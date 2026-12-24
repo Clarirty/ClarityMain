@@ -4,7 +4,7 @@ import { Alert } from "@/components/feedback";
 import { FilterBar } from "@/components/form";
 import { StatCard, Button } from "@/components/ui";
 import ContentNeedsPanel from "../ContentNeedsPanel";
-import { BookOpen, CheckCircle2, Plus, Clock, Layers, Info } from "lucide-react";
+import { Plus, Info } from "lucide-react";
 import { COURSE_STATUS, REVIEW_STATUS } from "../../constants/courseConfig";
 import "./CourseCatalogToolbar.css";
 
@@ -65,6 +65,11 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
           Pide más cupo con un ticket a Clarity. Puedes seguir editando tus cursos.
         </Alert>
       )}
+      {!reviewMode && isCompanyAdmin && context.quota?.limit > 0 && !quotaFull && context.quota.limit - context.quota.used <= Math.max(3, Math.ceil(context.quota.limit * 0.3)) && (
+        <Alert variant="warning" title={`Cursos propios usados: ${context.quota.used} / ${context.quota.limit}`}>
+          Quedan {context.quota.limit - context.quota.used}. Los borradores también cuentan.
+        </Alert>
+      )}
       {!reviewMode && context?.role === "Developer" && <ContentNeedsPanel needs={contentNeeds} />}
       {!reviewMode && context?.legacy_drafts > 0 && (
         <Alert variant="info" icon={<Info size={18} />}>
@@ -80,10 +85,10 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
       {/* Estadísticas del catálogo (Developer). El proveedor las ve en su Dashboard, no se repiten acá. */}
       {!reviewMode && (
         <div className="cursos-stats-grid">
-          <StatCard icon={<BookOpen size={20} />}     label="Cursos Totales"  value={stats.total}       variant="primary" />
-          <StatCard icon={<CheckCircle2 size={20} />} label="Publicados"      value={stats.published}   variant="success" />
-          <StatCard icon={<Clock size={20} />}        label="En Borrador"     value={stats.drafts}      variant="warning" />
-          <StatCard icon={<Layers size={20} />}       label="Bloques creados" value={stats.totalBlocks} variant="info"    />
+          <StatCard label="Cursos totales"  value={stats.total} />
+          <StatCard label="Publicados"      value={stats.published} />
+          <StatCard label="En borrador"     value={stats.drafts} />
+          <StatCard label="Bloques creados" value={stats.totalBlocks} />
         </div>
       )}
 
