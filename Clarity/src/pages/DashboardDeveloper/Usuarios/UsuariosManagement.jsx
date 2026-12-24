@@ -93,6 +93,8 @@ const UsuariosManagement = () => {
     loadProviders();
   }, [loadCompanies, loadUsers, loadAdmins, loadProviders]);
 
+  const counts = { empresas: companies, usuarios: users, administradores: admins, proveedores: providers };
+  const tabs = TABS.map((tab) => ({ ...tab, count: counts[tab.id]?.length ?? undefined }));
   const companyOptions = (companies ?? []).map(({ id, name }) => ({ id, name }));
   const isMissingActiveTab =
     (activeTab === "empresas" && companies === null) ||
@@ -108,13 +110,9 @@ const UsuariosManagement = () => {
 
   return (
     <div className="usuarios-management fade-in">
-      <SectionHeader
-        badge="Identidad y acceso"
-        title="Usuarios"
-        subtitle="Empresas, usuarios, equipo administrador y proveedores de cursos — todo gestionado a través de WorkOS."
-      />
+      <SectionHeader title="Usuarios" subtitle="Empresas, personas y proveedores" />
 
-      <Tabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
+      <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
 
       <div className="usuarios-management__content">
         {isLoadingActiveTab ? (
