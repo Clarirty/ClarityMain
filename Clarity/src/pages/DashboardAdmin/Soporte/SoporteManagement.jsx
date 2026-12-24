@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SectionHeader } from "@/components/layout";
 import { TicketFormModal } from "@/components/feedback";
 import { getTickets } from "@/features/tickets/services/ticketService";
 import { mapTicketData } from "@/features/tickets/utils/ticketMapper";
-import { Card, Badge, EmptyState, Button } from "@/components/ui";
-import { Clock, CheckCircle2, Archive, MessageSquare, Plus } from "lucide-react";
+import { Badge, EmptyState, Button } from "@/components/ui";
+import { MessageSquare, Plus } from "lucide-react";
 import { useToast, LoadingState } from "@/components/feedback";
 import TicketDetailPanel from "./components/TicketDetailPanel";
 import "./SoporteManagement.css";
@@ -59,83 +58,54 @@ const SoporteManagement = () => {
     if (quotaRequest) setSearchParams({}, { replace: true });
   };
 
+  const count = (...keys) => tickets.filter(t => keys.includes(t.statusKey)).length;
+  const stats = [
+    { id: "open", label: "En curso", value: count("pending", "in_progress") },
+    { id: "resolved", label: "Por cerrar", value: count("resolved") },
+    { id: "closed", label: "Cerradas", value: count("closed") },
+  ];
+
   return (
     <div className="soporte-management">
-      <SectionHeader 
-        title="Centro de Soporte" 
-        subtitle="Reporta problemas técnicos o solicita nuevas funcionalidades al equipo de desarrollo."
-        actions={<Button iconLeft={<Plus size={16} />} onClick={() => setIsModalOpen(true)}>Nuevo ticket</Button>}
-      />
-      
-      <div className="soporte-content">
-        <div className="soporte-stats-grid">
-          <Card className="stat-mini-card">
-            <Clock size={18} className="icon-pending" />
-            <div className="stat-info">
-              <span className="stat-value">{tickets.filter(t => t.statusKey === "pending" || t.statusKey === "in_progress").length}</span>
-              <span className="stat-label">En curso</span>
-            </div>
-          </Card>
-          <Card className="stat-mini-card">
-            <CheckCircle2 size={18} className="icon-resolved" />
-            <div className="stat-info">
-              <span className="stat-value">{tickets.filter(t => t.statusKey === "resolved").length}</span>
-              <span className="stat-label">Por cerrar</span>
-            </div>
-          </Card>
-          <Card className="stat-mini-card">
-            <Archive size={18} className="icon-closed" />
-            <div className="stat-info">
-              <span className="stat-value">{tickets.filter(t => t.statusKey === "closed").length}</span>
-              <span className="stat-label">Cerradas</span>
-            </div>
-          </Card>
+      <header className="soporte-management__header">
+        <div>
+          <h1>Centro de soporte</h1>
+          <p>Solicitudes de tu empresa al equipo de Clarity.</p>
         </div>
+        <Button iconLeft={<Plus size={16} />} onClick={() => setIsModalOpen(true)}>Nueva solicitud</Button>
+      </header>
 
-        <div className="tickets-admin-list">
-          <h3>Solicitudes de tu empresa</h3>
-          {isLoading ? (
-            <LoadingState label="Cargando tus solicitudes…" inline />
-          ) : tickets.length > 0 ? (
-            <div className="admin-tickets-grid">
-              {tickets.map(ticket => (
-                <Card key={ticket.id} className={`admin-ticket-card${ticket.statusKey === "resolved" ? " admin-ticket-card--attention" : ""}`} role="button" tabIndex={0}
-                  aria-label={`Abrir la solicitud ${ticket.title}`}
-                  onClick={() => setOpenTicketId(ticket.id)}
-                  onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setOpenTicketId(ticket.id); } }}>
-                  <div className="ticket-card-header">
-                    <Badge variant={ticket.statusVariant}>{ticket.status}</Badge>
-                    <span className="ticket-date"><b>{ticket.reference}</b> · {ticket.date}</span>
-                  </div>
-                  <h4>{ticket.title}</h4>
-                  <p className="ticket-desc-preview">{ticket.description}</p>
-                  <div className="ticket-card-footer">
-                    <span className="priority-indicator" style={{ color: ticket.priorityColor }}>
-                      ● {ticket.priority}
-                    </span>
-                    <div className="activity-count">
-                      <MessageSquare size={14} />
-                      <span>{ticket.messageCount}</span>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon={<MessageSquare size={32} />}
-              title="Aún no tienes solicitudes"
-              description="Reporta un problema o solicita nuevas funciones al equipo de desarrollo."
-              action={
-                <Button variant="primary" onClick={() => setIsModalOpen(true)}>
-                  <Plus size={16} style={{ marginRight: '8px' }} />
-                  Crear
-                </Button>
-              }
-            />
-          )}
-        </div>
-      </div>
+      <dl className="soporte-stats" aria-label="Estado de tus solicitudes">
+        {stats.map(stat => <div key={stat.id} className={`soporte-stats__item soporte-stats__item--${stat.id}`}><dt>{stat.label}</dt><dd>{isLoading ? "—" : stat.value}</dd></div>)}
+      </dl>
+
+      <section className="tickets-admin-list" aria-labelledby="soporte-list-title">
+        <h2 id="soporte-list-title">Solicitudes de tu empresa</h2>
+        {isLoading ? (
+          <LoadingState label="Cargando tus solicitudes…" inline />
+        ) : tickets.length > 0 ? (
+          <ul className="admin-tickets-list">
+            {tickets.map(ticket => (
+              <li key={ticket.id}>
+                <button type="button" className={`admin-ticket-row${ticket.statusKey === "resolved" ? " admin-ticket-row--attention" : ""}`}
+                  aria-label={`Abrir la solicitud ${ticket.title}`} onClick={() => setOpenTicketId(ticket.id)}>
+                  <span className="admin-ticket-row__meta"><span>{ticket.reference} · {ticket.date}</span><Badge variant={ticket.statusVariant}>{ticket.status}</Badge></span>
+                  <strong>{ticket.title}</strong>
+                  {ticket.description && <span className="admin-ticket-row__desc">{ticket.description}</span>}
+                  <span className="admin-ticket-row__foot"><span>Prioridad {String(ticket.priority || "").toLowerCase()}</span><span className="admin-ticket-row__count"><MessageSquare size={14} aria-hidden="true" />{ticket.messageCount}<span className="sr-only"> mensajes</span></span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            icon={<MessageSquare size={28} />}
+            title="Aún no tienes solicitudes"
+            description="Reporta un problema o pide ayuda al equipo de Clarity."
+            action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setIsModalOpen(true)}>Nueva solicitud</Button>}
+          />
+        )}
+      </section>
 
       {openTicketId && (
         <TicketDetailPanel key={openTicketId} ticketId={openTicketId} onClose={() => setOpenTicketId(null)} onChanged={fetchMyTickets} />
