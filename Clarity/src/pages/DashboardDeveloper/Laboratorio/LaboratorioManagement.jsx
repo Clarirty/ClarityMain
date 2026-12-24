@@ -73,6 +73,9 @@ const LaboratorioManagement = () => {
       {!showBanks && (
         <ExamsListTab
           existingExams={lab.existingExams}
+          isLoading={lab.isLoadingExams}
+          error={lab.examsError}
+          onRetry={lab.retryExams}
           filteredExams={lab.filteredExams}
           searchQuery={lab.listSearchQuery}
           setSearchQuery={lab.setListSearchQuery}

@@ -62,10 +62,10 @@ const EmpresasTable = ({ companies, onRefresh }) => {
         {filtered.length === 0 ? (
           <EmptyState
             icon={<Building2 size={32} />}
-            title={companies.length === 0 ? "No hay empresas" : "Sin resultados"}
+            title={companies.length === 0 ? "Aún no hay empresas" : "Sin resultados"}
             description={
               companies.length === 0
-                ? "Cuando crees una empresa, aparecerá aquí."
+                ? "Crea la primera para invitar a sus personas."
                 : "Intenta con otro nombre, correo o filtro."
             }
           />

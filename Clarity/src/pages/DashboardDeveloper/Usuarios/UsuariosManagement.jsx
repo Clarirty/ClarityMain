@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { SectionHeader } from "@/components/layout";
-import { Button, Tabs } from "@/components/ui";
-import { Alert, Spinner, useToast } from "@/components/feedback";
+import { Tabs } from "@/components/ui";
+import { LoadError, RowsSkeleton, useToast } from "@/components/feedback";
 import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
 import EmpresasTable from "./components/EmpresasTable/EmpresasTable";
 import UsuariosTable from "./components/UsuariosTable/UsuariosTable";
@@ -121,14 +121,9 @@ const UsuariosManagement = () => {
 
       <div className="usuarios-management__content">
         {isLoadingActiveTab ? (
-          <div className="usuarios-management__loading">
-            <Spinner size="lg" />
-          </div>
+          <RowsSkeleton label="Cargando la lista…" />
         ) : isMissingActiveTab ? (
-          <Alert variant="danger" title="No pudimos cargar esta lista">
-            {activeTabError}
-            <Button variant="outline" onClick={retryActiveTab}>Reintentar</Button>
-          </Alert>
+          <LoadError title="No pudimos cargar esta lista" description={activeTabError} onRetry={retryActiveTab} />
         ) : (
           <>
             {activeTab === "empresas" && <EmpresasTable companies={companies} onRefresh={loadCompanies} />}

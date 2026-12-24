@@ -3,6 +3,8 @@ export { default as Modal }   from "./Modal/Modal";
 export { default as Spinner } from "./Spinner/Spinner";
 export { default as SuspendedOutlet } from "./SuspendedOutlet/SuspendedOutlet";
 export { default as Skeleton } from "./Skeleton/Skeleton";
+export { default as RowsSkeleton } from "./Skeleton/RowsSkeleton";
+export { default as LoadError } from "./LoadError/LoadError";
 export { ToastProvider } from "./Toast/ToastProvider";
 export { useToast } from "./Toast/useToast";
 export { default as LoadingState } from "./LoadingState/LoadingState";

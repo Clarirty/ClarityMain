@@ -1,0 +1,4 @@
+.load-error .empty-state__icon {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}

@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { SectionHeader } from "@/components/layout";
-import { useConfirm, useToast, Spinner } from "@/components/feedback";
+import { useConfirm, useToast, LoadError, RowsSkeleton } from "@/components/feedback";
 import { FilterBar } from "@/components/form";
 import { Button, Tabs } from "@/components/ui";
 import { Plus, Upload } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 
 import { parseTaxonomyFile } from "./utils/parseTaxonomyFile";
-import { skillsText, replacementSummary } from "./utils/taxonomyTexts";
+import { skillsText, replacementSummary, filterTaxonomy } from "./utils/taxonomyTexts";
 import TaxonomyTable from "./components/TaxonomyTable/TaxonomyTable";
 import SkillFormModal from "./components/SkillFormModal/SkillFormModal";
 import TaxonomyReplaceDialog from "./components/TaxonomyReplaceDialog/TaxonomyReplaceDialog";
@@ -49,15 +49,17 @@ const SettingsManagement = () => {
   const [editingItem, setEditingItem] = useState(null);
   const [replace, setReplace] = useState(CLOSED_REPLACE);
   const [importing, setImporting] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const { run, isBusy } = useInFlight();
 
   // Carga inicial
   useEffect(() => {
     getTaxonomyItems()
-      .then((data) => setItems(data || []))
-      .catch(() => toast.error("No se pudieron cargar los datos de taxonomía."))
+      .then((data) => { setItems(data || []); setLoadFailed(false); })
+      .catch(() => setLoadFailed(true))
       .finally(() => setIsLoading(false));
-  }, [toast]);
+  }, [reloadKey]);
 
   // Opciones derivadas para los selectores de filtro
   const categoryOptions = useMemo(() => {
@@ -72,18 +74,7 @@ const SettingsManagement = () => {
 
   // Filtrado de items
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      const matchSearch =
-        item.skill?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.subcategory?.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchCategory = !categoryFilter || item.category === categoryFilter;
-      const matchSubcategory = !subcategoryFilter || item.subcategory === subcategoryFilter;
-
-      return matchSearch && matchCategory && matchSubcategory;
-    });
+    return filterTaxonomy(items, { searchQuery, categoryFilter, subcategoryFilter });
   }, [items, searchQuery, categoryFilter, subcategoryFilter]);
 
   // Handlers de selección
@@ -248,7 +239,7 @@ const SettingsManagement = () => {
                 iconLeft={<Upload size={16} />}
                 onClick={() => setImporting(true)}
                 loading={isBusy("import")}
-                disabled={isLoading}
+                disabled={isLoading || loadFailed}
               >
                 {items.length === 0 ? "Cargar taxonomía" : "Importar / reemplazar"}
               </Button>
@@ -271,7 +262,9 @@ const SettingsManagement = () => {
       />
 
       {/* VISTA SEGÚN EL TAB ACTIVO */}
-      {activeTab === "taxonomy" ? (
+      {activeTab === "taxonomy" && loadFailed ? (
+        <LoadError title="No pudimos cargar la taxonomía" description="No se pudieron cargar los datos de taxonomía. No se cambió nada." onRetry={() => { setIsLoading(true); setLoadFailed(false); setReloadKey((key) => key + 1); }} />
+      ) : activeTab === "taxonomy" ? (
         <div className="settings-taxonomy-box">
           <FilterBar
             search={{
@@ -300,10 +293,11 @@ const SettingsManagement = () => {
 
           <div className="settings-card-container">
             {isLoading ? (
-              <Spinner center size="lg" />
+              <RowsSkeleton label="Cargando la taxonomía…" />
             ) : (
               <TaxonomyTable
                 items={filteredItems}
+                total={items.length}
                 selectedIds={selectedIds}
                 onToggleSelect={handleToggleSelect}
                 onSelectAll={handleSelectAll}

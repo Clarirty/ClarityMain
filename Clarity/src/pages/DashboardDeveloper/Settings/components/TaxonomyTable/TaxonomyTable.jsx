@@ -19,6 +19,7 @@ import "./TaxonomyTable.css";
  */
 const TaxonomyTable = ({
   items = [],
+  total = items.length,
   selectedIds = [],
   onToggleSelect,
   onSelectAll,
@@ -87,7 +88,7 @@ const TaxonomyTable = ({
   if (!items || items.length === 0) {
     return (
       <div className="taxonomy-empty">
-        <p>No se encontraron registros en la taxonomía con los filtros aplicados.</p>
+        <p>{total === 0 ? "La taxonomía está vacía: importa un archivo o crea la primera habilidad." : "No se encontraron registros en la taxonomía con los filtros aplicados."}</p>
       </div>
     );
   }

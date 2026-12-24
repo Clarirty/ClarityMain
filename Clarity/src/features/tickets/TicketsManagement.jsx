@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Button, EmptyState } from "@/components/ui";
 import { FilterBar } from "@/components/form";
-import { TicketFormModal, LoadingState, useConfirm, useToast } from "@/components/feedback";
+import { TicketFormModal, LoadError, LoadingState, RowsSkeleton, useConfirm, useToast } from "@/components/feedback";
 import { ArrowLeft, FileQuestion } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 import TicketCard from "./components/TicketCard/TicketCard";
@@ -23,6 +23,7 @@ const TicketsManagement = () => {
   const [searchQuery, setSearchQuery] = useState("");
   // En teléfono se ve la bandeja o el detalle, no los dos.
   const [detailOpen, setDetailOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
@@ -41,6 +42,7 @@ const TicketsManagement = () => {
         if (request !== listRequest.current) return;
         const mappedData = data.map(mapTicketData);
         setTickets(mappedData);
+        setLoadFailed(false);
 
         // Auto-seleccionar el primero si no hay uno seleccionado (el valor actual se lee en la actualización,
         // no del cierre, que puede estar desactualizado).
@@ -49,7 +51,7 @@ const TicketsManagement = () => {
       .catch((error) => {
         if (request !== listRequest.current) return;
         console.error("Error cargando tickets:", error);
-        toast.error("No pudimos cargar los tickets. Inténtalo de nuevo.");
+        setLoadFailed(true);
       })
       .finally(() => {
         if (request === listRequest.current) setIsLoading(false);
@@ -155,7 +157,7 @@ const TicketsManagement = () => {
     <div className="tickets-management-page">
       <header className="tickets-management-page__header">
         <h1>Tickets</h1>
-        <p>Bandeja de soporte{activeStatus === "pending" && !isLoading ? ` · ${tickets.length} ${tickets.length === 1 ? "pendiente" : "pendientes"}` : ""}</p>
+        <p>Bandeja de soporte{activeStatus === "pending" && !isLoading && !loadFailed ? ` · ${tickets.length} ${tickets.length === 1 ? "pendiente" : "pendientes"}` : ""}</p>
       </header>
 
       <TicketFormModal
@@ -164,6 +166,9 @@ const TicketsManagement = () => {
         onSuccess={fetchTickets}
       />
 
+      {loadFailed && !isLoading ? (
+        <LoadError title="No pudimos cargar los tickets" description="No se pudo conectar con el servidor. Inténtalo de nuevo." onRetry={fetchTickets} />
+      ) : (
       <div className="tickets-main-card">
         <div className={`tickets-email-layout${detailOpen ? " tickets-email-layout--detail" : ""}`}>
           {/* Inbox Pane */}
@@ -179,6 +184,7 @@ const TicketsManagement = () => {
             </div>
 
             <div className="tickets-list-scroll">
+              {isLoading && <RowsSkeleton label="Cargando tickets…" rows={4} />}
               {!isLoading && filteredTickets.map((ticket) => (
                 <TicketCard
                   key={ticket.id}
@@ -213,6 +219,7 @@ const TicketsManagement = () => {
           </main>
         </div>
       </div>
+      )}
       {confirmDialog}
     </div>
   );

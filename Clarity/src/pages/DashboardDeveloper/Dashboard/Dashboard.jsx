@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { SectionHeader } from "@/components/layout";
 import { Button } from "@/components/ui";
-import { Spinner, Alert } from "@/components/feedback";
+import { Alert, LoadError, RowsSkeleton } from "@/components/feedback";
 import { RefreshCw } from "lucide-react";
 
 import StatsGrid from "./components/StatsGrid/StatsGrid";
@@ -55,9 +55,9 @@ const Dashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="dashboard-loading-container">
-        <Spinner size="lg" />
-        <span className="dashboard-loading-text">Cargando métricas operacionales…</span>
+      <div className="developer-dashboard-page">
+        <SectionHeader title="Panel de desarrollador" />
+        <RowsSkeleton label="Cargando métricas operacionales…" />
       </div>
     );
   }
@@ -86,7 +86,11 @@ const Dashboard = () => {
         }
       />
 
-      {error && (
+      {error && !metrics && (
+        <LoadError title="No pudimos cargar el dashboard" description={error} onRetry={handleRefresh} />
+      )}
+
+      {error && metrics && (
         <Alert variant="danger" className="dashboard-error">
           {error}
         </Alert>

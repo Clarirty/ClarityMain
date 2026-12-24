@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Badge, Button, DataTable } from "@/components/ui";
 import { Input, Select } from "@/components/form";
 import { FlaskConical, Search } from "lucide-react";
+import { LoadError, RowsSkeleton } from "@/components/feedback";
 import { plural } from "@/lib/plural";
 
 const STATUS = {
@@ -24,6 +25,9 @@ const companyOf = (exam) => exam.user?.companies?.name || exam.user?.company?.na
  */
 export const ExamsListTab = ({
   existingExams = [],
+  isLoading = false,
+  error = "",
+  onRetry,
   filteredExams = [],
   searchQuery = "",
   setSearchQuery,
@@ -35,6 +39,9 @@ export const ExamsListTab = ({
   const [statusFilter, setStatusFilter] = useState("");
   const companyOptions = Array.from(new Set(existingExams.map(companyOf).filter(Boolean)));
   const rows = statusFilter ? filteredExams.filter((exam) => exam.status === statusFilter) : filteredExams;
+
+  if (isLoading && existingExams.length === 0) return <RowsSkeleton label="Cargando exámenes…" />;
+  if (error && existingExams.length === 0) return <LoadError title="No pudimos cargar el laboratorio" description={error} onRetry={onRetry} />;
 
   if (existingExams.length === 0) {
     return (

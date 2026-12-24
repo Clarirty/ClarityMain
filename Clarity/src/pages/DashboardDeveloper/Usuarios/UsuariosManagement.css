@@ -17,11 +17,6 @@
   margin-top: var(--space-1);
 }
 
-.usuarios-management__loading {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-20) 0;
-}
 
 /* ═══ Rediseño · barra y tabla en una sola caja (captura DevEmpresas) ═══ */
 [data-ui="app"] .usuarios-management__content { margin-top: 0; }

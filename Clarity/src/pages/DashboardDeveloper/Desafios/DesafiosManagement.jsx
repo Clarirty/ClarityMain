@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, Play, RotateCcw, Search, Target, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Play, Search, Target, Users } from "lucide-react";
 import { SectionHeader } from "@/components/layout";
 import { Input, Select } from "@/components/form";
 import { Badge, Button, DataTable, EmptyState } from "@/components/ui";
-import { LoadingState, useConfirm, useToast } from "@/components/feedback";
+import { LoadError, RowsSkeleton, useConfirm, useToast } from "@/components/feedback";
 import ChallengePlayer from "@/features/challenges/components/ChallengePlayer/ChallengePlayer";
 import { listManagedChallenges, setChallengePublication } from "@/features/challenges/services/challengeService";
 import ChallengeDemandPanel from "@/features/challenges/components/ChallengeDemandPanel/ChallengeDemandPanel";
@@ -131,18 +131,20 @@ const DesafiosManagement = () => {
     />
   );
 
-  if (isLoading) return <LoadingState label="Cargando desafíos…" />;
+  if (isLoading) {
+    return (
+      <div className="desafios-admin">
+        {header}
+        <RowsSkeleton label="Cargando desafíos…" />
+      </div>
+    );
+  }
 
   if (error) {
     return (
       <div className="desafios-admin">
         {header}
-        <EmptyState
-          icon={<Info size={32} />}
-          title="No pudimos cargar los desafíos"
-          description={error}
-          action={<Button variant="outline" iconLeft={<RotateCcw size={16} />} onClick={() => { setIsLoading(true); setReloadKey((key) => key + 1); }}>Reintentar</Button>}
-        />
+        <LoadError title="No pudimos cargar los desafíos" description={error} onRetry={() => { setIsLoading(true); setReloadKey((key) => key + 1); }} />
       </div>
     );
   }
@@ -184,7 +186,7 @@ const DesafiosManagement = () => {
       )}
 
       {challenges.length === 0 ? (
-        <EmptyState icon={<Target size={32} />} title="Todavía no hay desafíos en el catálogo" description="Cuando se agregue uno en el código aparecerá aquí para probarlo y publicarlo." />
+        <EmptyState icon={<Target size={32} />} title="No hay desafíos en el catálogo" description="Se crean en código; al desplegarlos aparecen aquí." />
       ) : (
         <div className="desafios-admin__box">
           <div className="desafios-admin__toolbar" role="search">
