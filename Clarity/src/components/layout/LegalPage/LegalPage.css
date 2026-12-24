@@ -17,9 +17,13 @@
 .legal-page__toc {
   position: sticky;
   top: calc(var(--space-20) + var(--space-4));
+  max-height: calc(100vh - var(--space-20) - var(--space-8));
+  overflow-y: auto;
   padding-top: var(--space-4);
   border-top: 2px solid var(--text-primary);
 }
+
+.legal-page__toc-toggle { display: none; }
 
 .legal-page__toc-title {
   margin: 0 0 var(--space-3);
@@ -42,7 +46,7 @@
 
 .legal-page__toc a:hover { color: var(--accent); }
 
-.legal-page__body { max-width: 720px; }
+.legal-page__body { min-width: 0; max-width: 720px; overflow-wrap: break-word; }
 
 .legal-page__section { scroll-margin-top: calc(var(--space-20) + var(--space-4)); }
 .legal-page__section + .legal-page__section { margin-top: var(--space-10); }
@@ -61,9 +65,101 @@
 }
 
 .legal-page__list { padding-left: var(--space-6); }
+ul.legal-page__list { list-style: disc; }
+ol.legal-page__list[type="a"] { list-style: lower-alpha; }
+ol.legal-page__list[type="1"] { list-style: decimal; }
 .legal-page__list li + li { margin-top: var(--space-2); }
 
+.legal-page__subheading {
+  margin: var(--space-6) 0 var(--space-3);
+  font: var(--weight-semibold) var(--text-md)/var(--leading-snug) var(--font-display);
+  color: var(--text-primary);
+}
+
+.legal-page__table {
+  width: 100%;
+  margin: 0 0 var(--space-4);
+  border-collapse: collapse;
+  border: 1px solid var(--border-default);
+  font: var(--type-body-sm);
+  color: var(--text-secondary);
+}
+
+.legal-page__table th,
+.legal-page__table td {
+  padding: var(--space-3);
+  border: 1px solid var(--border-default);
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal-page__table thead th { background: var(--surface-page); color: var(--text-primary); }
+.legal-page__table tbody th { width: 30%; font-weight: var(--weight-semibold); color: var(--text-primary); }
+.legal-page__table .legal-page__list { margin: 0; padding-left: var(--space-4); font: inherit; }
+
 @media (max-width: 860px) {
-  .legal-page { grid-template-columns: 1fr; gap: var(--space-8); }
-  .legal-page__toc { position: static; }
+  .legal-page { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+
+  .legal-page__toc {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .legal-page__toc-title { display: none; }
+
+  .legal-page__toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    border: 0;
+    background: none;
+    font: var(--type-label);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
+  .legal-page__toc ul { display: none; padding: 0 var(--space-4) var(--space-4); }
+  .legal-page__toc--open ul { display: flex; gap: var(--space-3); }
+  .legal-page__toc--open .legal-page__toc-toggle svg { transform: rotate(180deg); }
+}
+
+/* Celular: las tablas pasan a fichas, una por fila */
+@media (max-width: 640px) {
+  .legal-page__table,
+  .legal-page__table tbody,
+  .legal-page__table tr,
+  .legal-page__table th,
+  .legal-page__table td { display: block; width: auto; }
+
+  .legal-page__table { border: 0; }
+  .legal-page__table thead { position: absolute; left: -10000px; }
+
+  .legal-page__table tr {
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .legal-page__table tr + tr { margin-top: var(--space-3); }
+  .legal-page__table th,
+  .legal-page__table td { border: 0; }
+  .legal-page__table tbody th { width: auto; background: var(--surface-page); }
+
+  .legal-page__table td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--space-1);
+    font: var(--type-caption);
+    color: var(--text-muted);
+  }
+
+  /* Con dos columnas el título de la ficha ya dice qué es: la etiqueta sobra */
+  .legal-page__table td:nth-child(2):last-child::before { content: none; }
 }

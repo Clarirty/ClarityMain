@@ -124,7 +124,7 @@ describe("rutas cargadas bajo demanda", { timeout: 20000 }, () => {
   });
 
   it.each([
-    ["/privacidad", /Política de tratamiento de datos personales/],
+    ["/privacidad", /Política de Tratamiento de Datos Personales/],
     ["/terminos", /Términos y condiciones de uso/],
   ])("%s es pública: se dibuja sin sesión, con el navbar y el pie de página", async (path, title) => {
     stubApi(null);

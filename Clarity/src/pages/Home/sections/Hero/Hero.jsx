@@ -6,7 +6,7 @@ import "./Hero.css";
 const Hero = () => (
   <PageSection aria-labelledby="hero-title">
     <div className="home-split">
-      <div>
+      <div className="hero">
         <Eyebrow>Desarrollo de competencias con IA</Eyebrow>
         <h1 id="hero-title" className="hero__title">El aprendizaje de su empresa, medido por competencias.</h1>
         <p className="hero__lead">
