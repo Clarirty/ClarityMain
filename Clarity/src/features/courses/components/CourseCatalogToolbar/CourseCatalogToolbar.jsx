@@ -36,7 +36,7 @@ const REVIEW_PILLS = [
 ];
 const VIEWS = [{ id: "grid", label: "Grilla", Icon: LayoutGrid }, { id: "list", label: "Lista", Icon: List }];
 
-const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActions = null, context = null, taxonomy = [], company = null, ownerName = null, view = "grid", onView }) => {
+const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActions = null, context = null, taxonomy = [], company = null, ownerName = null, view = "grid", onView, broken = false }) => {
   const {
     searchQuery, setSearchQuery,
     categoryFilter, setCategoryFilter,
@@ -128,6 +128,8 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
         </Alert>
       )}
 
+      {/* Sin catálogo no hay nada que contar ni filtrar: solo el error y su reintento. */}
+      {!broken && <>
       {/* Estadísticas del catálogo. */}
         <div className={`cursos-stats-grid ${isDeveloper || reviewMode ? "cursos-stats-grid--5" : ""}`}>
           <StatCard label="Cursos totales"  value={stats.total} />
@@ -206,6 +208,7 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
           ))}
         </div>
       </div>
+      </>}
     </>
   );
 };

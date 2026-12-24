@@ -171,6 +171,7 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         ownerName={providerName}
         view={view}
         onView={setView}
+        broken={Boolean(catalog.error) && !catalog.isLoading && !catalog.hasCourses}
         company={companyAccess ? { name: user?.company, scope, onScope: setScope, onQuota: () => setQuotaOpen(true) } : null}
       />
 

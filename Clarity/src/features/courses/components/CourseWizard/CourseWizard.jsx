@@ -146,7 +146,7 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
         <Button variant="ghost" size="sm" aria-label="Volver al catálogo" disabled={isSubmitting} onClick={leave}><ArrowLeft size={16} aria-hidden="true" /></Button>
         <div className="course-wizard-view__heading">
           <h1>{isEditing ? 'Editar curso' : 'Crear curso'}</h1>
-          <p>{formData.title.trim() || 'Prepara el contenido y elige con quién compartirlo.'}</p>
+          <p>{formData.title.trim() || (hideStatus ? 'Prepara el contenido para enviarlo a revisión.' : 'Prepara el contenido y elige con quién compartirlo.')}</p>
         </div>
         <div className="course-wizard-view__tools">
           {!online

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useRef } from "react";
 import { ToastContext } from "./useToast";
 import "./Toast.css";
 
@@ -8,6 +8,8 @@ import "./Toast.css";
  */
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+  // Contador y no la hora: dos avisos en el mismo milisegundo compartían identificador.
+  const lastId = useRef(0);
 
   const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
@@ -15,7 +17,8 @@ export const ToastProvider = ({ children }) => {
 
   const addToast = useCallback(
     (message, type = "info", duration = 5000) => {
-      const id = Date.now().toString();
+      lastId.current += 1;
+      const id = lastId.current;
       setToasts((prev) => [...prev, { id, message, type }]);
 
       setTimeout(() => {
