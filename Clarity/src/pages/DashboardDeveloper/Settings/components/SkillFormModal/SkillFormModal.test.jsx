@@ -24,7 +24,7 @@ async function render(props) {
 
 const modal = () => document.body;
 const inputValues = () => [...modal().querySelectorAll("input, textarea")].map((field) => field.value);
-const saveButton = () => [...modal().querySelectorAll("button")].find((button) => /Guardar cambios|Crear habilidad|Guardando/.test(button.textContent));
+const saveButton = () => [...modal().querySelectorAll("button")].find((button) => /Guardar habilidad|Guardar habilidad|Guardando/.test(button.textContent));
 const setValue = (field, value) =>
   act(async () => {
     const prototype = field.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -49,7 +49,7 @@ describe("SkillFormModal: el formulario sigue a los datos que recibe", () => {
     await render({ initialData: items[0] });
     expect(inputValues()).toContain("Liderazgo");
     expect(inputValues()).toContain("Guiar equipos");
-    expect(modal().textContent).toContain("Editar habilidad de la taxonomía");
+    expect(modal().textContent).toContain("Editar habilidad");
     expect(saveButton().disabled).toBe(false);
   });
 
@@ -64,7 +64,7 @@ describe("SkillFormModal: el formulario sigue a los datos que recibe", () => {
   it("al crear una nueva no trae datos y el botón de crear queda bloqueado", async () => {
     await render({ initialData: null });
     expect(inputValues()).not.toContain("Liderazgo");
-    expect(modal().textContent).toContain("Agregar nueva habilidad");
+    expect(modal().textContent).toContain("Habilidad");
     expect(saveButton().disabled).toBe(true);
   });
 
@@ -100,7 +100,7 @@ describe("SkillFormModal: el formulario sigue a los datos que recibe", () => {
     await act(async () => {
       root.render(<SkillFormModal isOpen onClose={noop} onSave={noop} initialData={null} />);
     });
-    expect(modal().textContent).toContain("Agregar nueva habilidad");
+    expect(modal().textContent).toContain("Habilidad");
   });
 
   it("una habilidad con el nombre de otra existente se detecta como duplicada", async () => {

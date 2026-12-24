@@ -115,13 +115,13 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
   // Opciones formateadas para la selección de Categoría
   const categorySelectOptions = [
     ...existingCategories.map((c) => ({ value: c, label: c })),
-    { value: "__new__", label: "+ Crear nueva categoría…" },
+    { value: "__new__", label: "+ Crear categoría nueva" },
   ];
 
   // Opciones formateadas para la selección de Subcategoría
   const subcategorySelectOptions = [
     ...existingSubcategories.map((s) => ({ value: s, label: s })),
-    { value: "__new__", label: "+ Crear nueva subcategoría…" },
+    { value: "__new__", label: "+ Crear subcategoría nueva" },
   ];
 
   const footer = (
@@ -135,7 +135,7 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
         disabled={!isValid || isSubmitting}
         type="button"
       >
-        {isSubmitting ? "Guardando…" : isEditing ? "Guardar cambios" : "Crear habilidad"}
+        {isSubmitting ? "Guardando…" : "Guardar habilidad"}
       </Button>
     </>
   );
@@ -144,15 +144,15 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? "Editar habilidad de la taxonomía" : "Agregar nueva habilidad"}
-      size="md"
+      title={isEditing ? "Editar habilidad" : "Habilidad"}
+      size="sm"
       footer={footer}
     >
       <form onSubmit={handleSubmit} className="skill-form">
         {/* Selector de Categoría */}
         <div className="skill-form__group">
           <Select
-            label="Categoría *"
+            label="Categoría"
             options={categorySelectOptions}
             value={selectedCatOption}
             onChange={(val) => {
@@ -163,7 +163,7 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
           />
           {selectedCatOption === "__new__" && (
             <Input
-              label="Nueva categoría"
+              label="Nombre de la categoría nueva"
               placeholder="Escribe el nombre de la nueva categoría…"
               value={customCategory}
               onChange={(e) => setCustomCategory(e.target.value)}
@@ -176,7 +176,7 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
         {/* Selector de Subcategoría */}
         <div className="skill-form__group">
           <Select
-            label="Subcategoría *"
+            label="Subcategoría"
             options={subcategorySelectOptions}
             value={selectedSubOption}
             onChange={(val) => {
@@ -187,7 +187,7 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
           />
           {selectedSubOption === "__new__" && (
             <Input
-              label="Nueva subcategoría"
+              label="Nombre de la subcategoría nueva"
               placeholder="Escribe el nombre de la nueva subcategoría…"
               value={customSubcategory}
               onChange={(e) => setCustomSubcategory(e.target.value)}
@@ -199,8 +199,8 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
 
         {/* Nombre de la Habilidad */}
         <Input
-          label="Nombre de la habilidad *"
-          placeholder="Ej. Escucha activa, Desarrollo Frontend"
+          label="Habilidad"
+          placeholder="Ej.: Escucha activa"
           value={skill}
           onChange={(e) => setSkill(e.target.value)}
           error={isSkillDuplicate ? "Esta habilidad ya se encuentra registrada en la taxonomía." : undefined}
@@ -210,8 +210,8 @@ const SkillFormModal = ({ isOpen, onClose, onSave, initialData, items = NO_ITEMS
 
         {/* Descripción */}
         <Textarea
-          label="Descripción *"
-          placeholder="Escribe el alcance y propósito de esta habilidad…"
+          label="Descripción"
+          placeholder="Qué sabe hacer quien la domina"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={3}

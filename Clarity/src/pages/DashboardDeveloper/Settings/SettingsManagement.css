@@ -34,3 +34,17 @@
 [data-ui="app"] .taxonomy-skill-title { font-size: var(--text-sm); font-weight: var(--weight-medium); }
 [data-ui="app"] .taxonomy-description { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 [data-ui="app"] .settings-taxonomy-box .taxonomy-table tbody td { padding: var(--space-2) var(--space-4); height: 36px; }
+
+.taxonomy-drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--text-muted);
+}
+.taxonomy-drop strong { color: var(--text-primary); font-size: var(--text-sm); }
+.taxonomy-drop p { margin: 0; font-size: var(--text-xs); }
+.taxonomy-drop--over { border-color: var(--accent); background: var(--surface-selected); }

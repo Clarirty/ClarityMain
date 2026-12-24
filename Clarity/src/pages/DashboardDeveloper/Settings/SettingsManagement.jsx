@@ -7,9 +7,11 @@ import { Plus, Upload } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 
 import { parseTaxonomyFile } from "./utils/parseTaxonomyFile";
+import { skillsText, replacementSummary } from "./utils/taxonomyTexts";
 import TaxonomyTable from "./components/TaxonomyTable/TaxonomyTable";
 import SkillFormModal from "./components/SkillFormModal/SkillFormModal";
 import TaxonomyReplaceDialog from "./components/TaxonomyReplaceDialog/TaxonomyReplaceDialog";
+import TaxonomyImportDialog from "./components/TaxonomyImportDialog";
 import EmailTemplatesManager from "./components/EmailTemplates/EmailTemplatesManager";
 import {
   getTaxonomyItems,
@@ -22,16 +24,6 @@ import {
 import "./SettingsManagement.css";
 
 const CLOSED_REPLACE = { open: false, key: 0, fileName: "", items: [], problems: [], plan: null };
-const skillsText = (count) => `${count} ${count === 1 ? "habilidad" : "habilidades"}`;
-
-/** Resumen de lo que cambió al cargar o reemplazar la taxonomía, para el aviso final. */
-function replacementSummary(result) {
-  const parts = [`${result.kept} siguen`, `${result.created} nuevas`];
-  if (result.reassigned) parts.push(`${result.reassigned} reasignadas`);
-  if (result.dropped) parts.push(`${result.dropped} quitadas`);
-  return parts.join(", ");
-}
-
 /**
  * SettingsManagement — Módulo de Configuraciones para el rol Developer.
  * Gestiona la taxonomía global y la vista de los correos del sistema.
@@ -53,10 +45,10 @@ const SettingsManagement = () => {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [subcategoryFilter, setSubcategoryFilter] = useState("");
 
-  // Modales
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [replace, setReplace] = useState(CLOSED_REPLACE);
+  const [importing, setImporting] = useState(false);
   const { run, isBusy } = useInFlight();
 
   // Carga inicial
@@ -115,6 +107,7 @@ const SettingsManagement = () => {
     const ids = selectedIds;
     const ok = await confirm({
       title: "Eliminar habilidades seleccionadas",
+      level: 3,
       description: `Se eliminarán ${skillsText(ids.length)} de la taxonomía. Solo se pueden eliminar las que nadie usa: si alguna está en un curso, un examen o una asignación, no se elimina ninguna. Esta acción no se puede deshacer.`,
       confirmLabel: `Eliminar ${skillsText(ids.length)}`,
       tone: "danger",
@@ -156,13 +149,17 @@ const SettingsManagement = () => {
   };
 
   // Cargar / Reemplazar taxonomía: se lee el archivo, se muestra el plan y solo se aplica al confirmar.
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
+  const pickFile = () => fileInputRef.current?.click();
+
+  const handleFile = (file) => {
     if (!file) return;
+    setImporting(false);
     const reader = new FileReader();
     reader.onload = (event) => run(() => reviewFile(file.name, event.target.result), "import");
     reader.readAsArrayBuffer(file);
   };
+
+  const handleFileUpload = (e) => handleFile(e.target.files?.[0]);
 
   const reviewFile = async (fileName, buffer) => {
     try {
@@ -208,6 +205,7 @@ const SettingsManagement = () => {
   const handleDelete = async (item) => {
     const ok = await confirm({
       title: "Eliminar habilidad",
+      level: 3,
       description: `Se eliminará "${item.skill}" de la taxonomía. Solo se puede eliminar si nadie la usa (cursos, exámenes o asignaciones). Esta acción no se puede deshacer.`,
       confirmLabel: "Eliminar habilidad",
       tone: "danger",
@@ -227,7 +225,6 @@ const SettingsManagement = () => {
   return (
     <div className="settings-management">
 
-      {/* Encabezado Principal */}
       <SectionHeader
         title="Settings"
         subtitle={
@@ -247,15 +244,15 @@ const SettingsManagement = () => {
               />
 
               <Button
-                variant="outline"
-                iconLeft={<Upload size={18} />}
-                onClick={() => fileInputRef.current?.click()}
+                variant="secondary"
+                iconLeft={<Upload size={16} />}
+                onClick={() => setImporting(true)}
                 loading={isBusy("import")}
                 disabled={isLoading}
               >
-                {items.length === 0 ? "Cargar taxonomía" : "Reemplazar taxonomía"}
+                {items.length === 0 ? "Cargar taxonomía" : "Importar / reemplazar"}
               </Button>
-              <Button variant="primary" iconLeft={<Plus size={18} />} onClick={handleOpenCreate}>
+              <Button variant="primary" iconLeft={<Plus size={16} />} onClick={handleOpenCreate}>
                 Nueva habilidad
               </Button>
             </div>
@@ -322,7 +319,6 @@ const SettingsManagement = () => {
         <EmailTemplatesManager />
       )}
 
-      {/* Modal de Creación / Edición de Taxonomía */}
       <SkillFormModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -338,9 +334,13 @@ const SettingsManagement = () => {
         problems={replace.problems}
         plan={replace.plan}
         applying={isBusy("replace")}
+        onChangeFile={pickFile}
         onClose={closeReplace}
         onApply={handleApplyReplace}
       />
+      {importing && (
+        <TaxonomyImportDialog isLoad={items.length === 0} onPick={pickFile} onFile={handleFile} onClose={() => setImporting(false)} />
+      )}
       {confirmDialog}
     </div>
   );

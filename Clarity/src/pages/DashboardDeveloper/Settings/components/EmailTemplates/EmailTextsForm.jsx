@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Bold, RotateCcw, Save, Undo2 } from "lucide-react";
+import { Bold } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Select } from "@/components/form";
 import { useConfirm, useToast } from "@/components/feedback";
@@ -9,10 +9,10 @@ import { useInFlight } from "@/hooks/useInFlight";
 const MAX = { subject: 200, heading: 120, intro: 2000, outro: 2000 };
 
 const FIELDS = [
-  { key: "subject", label: "Asunto", rows: 1, group: "Cómo llega a la bandeja" },
-  { key: "heading", label: "Título dentro del correo", rows: 1, group: "Lo que dice el correo" },
-  { key: "intro", label: "Mensaje principal", rows: 4, group: "Lo que dice el correo" },
-  { key: "outro", label: "Mensaje final", rows: 3, group: "Lo que dice el correo" },
+  { key: "subject", label: "Asunto", rows: 1 },
+  { key: "heading", label: "Título dentro del correo", rows: 1 },
+  { key: "intro", label: "Mensaje principal", rows: 4 },
+  { key: "outro", label: "Mensaje final", rows: 3 },
 ];
 
 /**
@@ -89,27 +89,11 @@ const EmailTextsForm = ({ email, onSaved, onCancel, onDraftChange }) => {
 
   return (
     <form className="email-texts" onSubmit={(event) => { event.preventDefault(); if (changed) save(); }}>
-      {[...new Set(fields.map((field) => field.group))].map((group) => (
-      <section key={group} className="email-texts__group" aria-label={group}>
-        <h4 className="email-texts__group-title">
-          {group}
-          {group === fields[0].group && email.customized && <span className="email-texts__badge">Editado</span>}
-        </h4>
-      {fields.filter((field) => field.group === group).map((field) => (
+      <section className="email-texts__group" aria-label="Textos del correo">
+      {email.customized && <span className="email-texts__badge">Editado</span>}
+      {fields.map((field) => (
         <div key={field.key} className="email-texts__field">
-          <div className="email-texts__field-head">
-            <label htmlFor={`email-text-${field.key}`}>{field.label} <small>{draft[field.key].length}/{MAX[field.key]}</small></label>
-            <div className="email-texts__tools">
-              {field.rows > 1 && (
-                <button type="button" className="email-tool" disabled={busy} onClick={() => makeBold(field.key)} aria-label={`Negrita en ${field.label}`} title="Negrita">
-                  <Bold size={14} aria-hidden="true" />
-                </button>
-              )}
-              <Select className="email-tool--select" value="" disabled={busy} ariaLabel={`Insertar dato en ${field.label}`}
-                placeholder="Insertar dato…" onChange={value => insertVariable(field.key, value)}
-                options={email.variables.map(variable => ({ value: variable.key, label: variable.description }))} />
-            </div>
-          </div>
+          <label htmlFor={`email-text-${field.key}`}>{field.label} <small>{draft[field.key].length}/{MAX[field.key]}</small></label>
           <textarea
             id={`email-text-${field.key}`}
             ref={(node) => { inputs.current[field.key] = node; }}
@@ -121,16 +105,25 @@ const EmailTextsForm = ({ email, onSaved, onCancel, onDraftChange }) => {
             onKeyDown={(event) => { if (field.rows === 1 && event.key === "Enter") event.preventDefault(); }}
             onChange={(event) => setDraft((current) => ({ ...current, [field.key]: event.target.value }))}
           />
+          <div className="email-texts__tools">
+            {field.rows > 1 && (
+              <button type="button" className="email-tool" disabled={busy} onClick={() => makeBold(field.key)} aria-label={`Negrita en ${field.label}`} title="Negrita">
+                <Bold size={14} aria-hidden="true" />
+              </button>
+            )}
+            <Select className="email-tool--select" value="" disabled={busy} ariaLabel={`Insertar dato en ${field.label}`}
+              placeholder="{ } Insertar dato" onChange={value => insertVariable(field.key, value)}
+              options={email.variables.map(variable => ({ value: variable.key, label: variable.description }))} />
+          </div>
         </div>
       ))}
-      </section>
-      ))}
       <div className="email-texts__actions">
-        <span className="email-texts__status" role="status">{changed ? "Cambios sin guardar" : "Todo guardado"}</span>
-        <Button type="button" variant="ghost" iconLeft={<Undo2 size={16} />} disabled={busy} onClick={onCancel}>Cancelar</Button>
-        <Button type="button" variant="ghost" iconLeft={<RotateCcw size={16} />} disabled={busy || !email.customized} onClick={restore}>Restaurar original</Button>
-        <Button type="submit" iconLeft={<Save size={16} />} loading={busy} disabled={!changed}>Guardar cambios</Button>
+        <Button type="button" variant="ghost" disabled={busy || !email.customized} onClick={restore}>Restablecer</Button>
+        <span className="email-texts__status" role="status">{changed ? "Cambios sin guardar" : ""}</span>
+        {changed && <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>Descartar</Button>}
+        <Button type="submit" loading={busy} disabled={!changed}>Guardar textos</Button>
       </div>
+      </section>
       {confirmDialog}
     </form>
   );

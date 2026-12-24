@@ -67,15 +67,15 @@ describe("EmailTextsForm: editar los textos de un correo", () => {
 
   it("guardar queda deshabilitado hasta que algo cambia", async () => {
     await show();
-    expect(buttonByText("Guardar cambios").disabled).toBe(true);
+    expect(buttonByText("Guardar textos").disabled).toBe(true);
     await type(field("subject"), "Otro asunto");
-    expect(buttonByText("Guardar cambios").disabled).toBe(false);
+    expect(buttonByText("Guardar textos").disabled).toBe(false);
   });
 
   it("guardar envía los textos y entrega el correo actualizado", async () => {
     await show();
     await type(field("heading"), "Bienvenido");
-    await act(async () => buttonByText("Guardar cambios").click());
+    await act(async () => buttonByText("Guardar textos").click());
     expect(apiRequest).toHaveBeenCalledWith("/templates/invitation", { method: "PUT", body: { ...DEFAULTS, heading: "Bienvenido" } });
     expect(onSaved).toHaveBeenCalledWith({ id: "invitation" });
   });
@@ -85,7 +85,7 @@ describe("EmailTextsForm: editar los textos de un correo", () => {
     apiRequest.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
     await show();
     await type(field("subject"), "Distinto");
-    const save = buttonByText("Guardar cambios");
+    const save = buttonByText("Guardar textos");
     await act(async () => {
       save.click();
       save.click();
@@ -98,7 +98,7 @@ describe("EmailTextsForm: editar los textos de un correo", () => {
     apiRequest.mockRejectedValue(new Error("El asunto usa {{x}}, que no existe en este correo."));
     await show();
     await type(field("subject"), "Hola {{x}}");
-    await act(async () => buttonByText("Guardar cambios").click());
+    await act(async () => buttonByText("Guardar textos").click());
     expect(onSaved).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain("que no existe en este correo");
   });
@@ -123,7 +123,7 @@ describe("EmailTextsForm: editar los textos de un correo", () => {
 
   it("restaurar pide confirmación y solo entonces borra lo editado", async () => {
     await show({ email: { customized: true, texts: { ...DEFAULTS, subject: "Editado" } } });
-    await act(async () => buttonByText("Restaurar original").click());
+    await act(async () => buttonByText("Restablecer").click());
     expect(apiRequest).not.toHaveBeenCalled();
     const confirmButton = [...document.body.querySelectorAll("button")].find((button) => button.textContent.trim() === "Restaurar");
     await act(async () => confirmButton.click());
@@ -132,7 +132,7 @@ describe("EmailTextsForm: editar los textos de un correo", () => {
 
   it("sin nada editado no hay nada que restaurar", async () => {
     await show();
-    expect(buttonByText("Restaurar original").disabled).toBe(true);
+    expect(buttonByText("Restablecer").disabled).toBe(true);
   });
 });
 
@@ -154,7 +154,7 @@ describe("EmailTextsForm: borrador y descartar", () => {
     });
     await type(field("heading"), "Nuevo");
     expect(document.body.textContent).toContain("Cambios sin guardar");
-    await act(async () => buttonByText("Cancelar").click());
+    await act(async () => buttonByText("Descartar").click());
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(apiRequest).not.toHaveBeenCalled();
   });
