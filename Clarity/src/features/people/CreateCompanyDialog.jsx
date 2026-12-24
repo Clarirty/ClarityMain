@@ -26,6 +26,7 @@ const COMPANY_COPY = {
  *
  * También sirve para crear proveedores de cursos: se le pasa `create` (la
  * llamada al backend) y `copy` (los textos) — el formulario es el mismo.
+ * Opcionales en `copy`: `submit` (texto del botón de envío, si no es `action`) e `icon` (del botón que abre).
  */
 const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
   const toast = useToast();
@@ -69,7 +70,7 @@ const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
 
   return (
     <>
-      <Button iconLeft={<Plus size={16} />} onClick={() => setOpen(true)}>
+      <Button iconLeft={copy.icon ?? <Plus size={16} />} onClick={() => setOpen(true)}>
         {copy.action}
       </Button>
 
@@ -114,7 +115,7 @@ const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
               Cancelar
             </Button>
             <Button type="submit" loading={isSubmitting}>
-              {copy.action}
+              {copy.submit ?? copy.action}
             </Button>
           </div>
         </form>

@@ -1,0 +1,28 @@
+/* Equipo del proveedor (capturas PrvEquipo*). */
+.provider-team-page { display: flex; flex-direction: column; gap: var(--space-4); }
+.provider-team-page > .section-header { margin-bottom: 0; }
+.provider-team-card { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); overflow: hidden; }
+.provider-team-card tbody th { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle); text-align: left; font-weight: var(--weight-regular); }
+.provider-team-card tbody tr:last-child th { border-bottom: 0; }
+.provider-team-person { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.provider-team-person > span:last-child { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.provider-team-person__name { font-weight: var(--weight-medium); color: var(--text-primary); }
+.provider-team-person__email { font-size: var(--text-xs); color: var(--text-secondary); }
+.provider-team-badges { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.provider-team-badges .badge { display: inline-flex; align-items: center; gap: var(--space-1); }
+.provider-team-badges .badge--neutral { background: transparent; border: 1px solid var(--border-strong); color: var(--text-secondary); }
+.provider-team-self { padding-right: var(--space-2); font-size: var(--text-xs); color: var(--text-secondary); }
+.provider-invitations h2 { margin: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-default); font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.provider-invitations ul { list-style: none; margin: 0; padding: 0; }
+.provider-invitations li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-subtle); }
+.provider-invitations li:last-child { border-bottom: 0; }
+.provider-invitations li > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.provider-invitations__email { font-size: var(--text-sm); color: var(--text-primary); }
+.provider-invitations__meta { font-size: var(--text-xs); color: var(--text-secondary); }
+@media (max-width: 640px) {
+  .provider-team-card .data-table thead { display: none; }
+  .provider-team-card .data-table tr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--border-subtle); }
+  .provider-team-card .data-table tr:last-child { border-bottom: 0; }
+  .provider-team-card .data-table tbody th, [data-ui="app"] .provider-team-card .data-table tbody td { display: block; width: auto; height: auto; padding: 0; border: 0; }
+  .provider-team-card .data-table tbody th { flex-basis: 100%; }
+}
