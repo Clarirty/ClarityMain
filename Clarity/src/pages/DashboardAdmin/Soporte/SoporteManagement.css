@@ -7,7 +7,7 @@
 
 /* Tres contadores en una franja con divisiones. */
 .soporte-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
-.soporte-stats__item { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
+.soporte-stats__item { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-1); padding: var(--space-3) var(--space-4); }
 .soporte-stats__item + .soporte-stats__item { border-left: 1px solid var(--border-default); }
 .soporte-stats dt { color: var(--text-secondary); font-size: var(--text-xs); }
 .soporte-stats dd { margin: 0; color: var(--text-primary); font-size: var(--text-2xl); font-weight: var(--weight-semibold); line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -33,3 +33,25 @@
   .soporte-stats__item { padding: var(--space-3); }
   .soporte-management__header .button { width: 100%; }
 }
+
+/* Lista y detalle lado a lado, como en la captura: lista compacta de 360 px y la conversación a la derecha. */
+.soporte-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.soporte-split--detail { grid-template-columns: 360px minmax(0, 1fr); }
+.soporte-split .admin-tickets-list { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); overflow: hidden; }
+.soporte-split .admin-ticket-row { gap: var(--space-1); padding: var(--space-3) var(--space-4); border-left: 2px solid transparent; }
+.soporte-split .admin-ticket-row.is-active { border-left-color: var(--accent); background: var(--surface-selected); }
+.soporte-split .admin-ticket-row strong { font-size: var(--text-sm); }
+.soporte-stats__item--resolved dd { color: var(--text-primary); }
+.soporte-stats__item dt .badge { gap: var(--space-1); }
+.soporte-management .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.ticket-detail-inline { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.ticket-detail-inline__head { padding: var(--space-4); border-bottom: 1px solid var(--border-default); }
+.ticket-detail-inline__head h2 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.ticket-detail-inline__head p { margin: 2px 0 0; font-size: var(--text-xs); color: var(--text-secondary); }
+.ticket-detail-inline__body { padding: var(--space-4); }
+.ticket-detail-inline .ticket-detail-panel__thread { max-height: 480px; overflow: auto; }
+@media (max-width: 1023px) { .soporte-split--detail { grid-template-columns: minmax(0, 1fr); } }
+.ticket-detail-inline .ticket-detail-panel { padding: 0; gap: var(--space-4); }
+.ticket-detail-inline .ticket-detail-panel__bar { padding: 0; }
+.ticket-detail-inline .ticket-detail-panel__thread { padding: 0; border: 0; background: transparent; }

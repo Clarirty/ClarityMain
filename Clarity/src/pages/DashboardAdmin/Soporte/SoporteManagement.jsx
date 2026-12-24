@@ -4,7 +4,7 @@ import { TicketFormModal } from "@/components/feedback";
 import { getTickets } from "@/features/tickets/services/ticketService";
 import { mapTicketData } from "@/features/tickets/utils/ticketMapper";
 import { Badge, EmptyState, Button } from "@/components/ui";
-import { MessageSquare, Plus } from "lucide-react";
+import { CheckCircle2, Loader, MessageSquare, MessageSquareText, Plus } from "lucide-react";
 import { useToast, LoadingState } from "@/components/feedback";
 import TicketDetailPanel from "./components/TicketDetailPanel";
 import "./SoporteManagement.css";
@@ -19,6 +19,16 @@ const SoporteManagement = () => {
   const [tickets, setTickets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [openTicketId, setOpenTicketId] = useState(null);
+  // Pantalla ancha: lista y detalle lado a lado (como en la captura). Angosta: el detalle abre como panel lateral.
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1024px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia?.("(min-width: 1024px)");
+    if (!query) return undefined;
+    const update = () => setWide(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const activeTicketId = openTicketId ?? (wide ? tickets[0]?.id ?? null : null);
   const [searchParams, setSearchParams] = useSearchParams();
   const quotaRequest = searchParams.get("newTicket") === "course-quota";
   const ticketDefaults = quotaRequest ? {
@@ -60,9 +70,9 @@ const SoporteManagement = () => {
 
   const count = (...keys) => tickets.filter(t => keys.includes(t.statusKey)).length;
   const stats = [
-    { id: "open", label: "En curso", value: count("pending", "in_progress") },
-    { id: "resolved", label: "Por cerrar", value: count("resolved") },
-    { id: "closed", label: "Cerradas", value: count("closed") },
+    { id: "open", label: "En curso", value: count("pending", "in_progress"), variant: "info", icon: Loader },
+    { id: "resolved", label: "Por cerrar", value: count("resolved"), variant: "warning", icon: MessageSquareText },
+    { id: "closed", label: "Cerradas", value: count("closed"), variant: "success", icon: CheckCircle2 },
   ];
 
   return (
@@ -76,23 +86,22 @@ const SoporteManagement = () => {
       </header>
 
       <dl className="soporte-stats" aria-label="Estado de tus solicitudes">
-        {stats.map(stat => <div key={stat.id} className={`soporte-stats__item soporte-stats__item--${stat.id}`}><dt>{stat.label}</dt><dd>{isLoading ? "—" : stat.value}</dd></div>)}
+        {stats.map(stat => { const Icon = stat.icon; return <div key={stat.id} className={`soporte-stats__item soporte-stats__item--${stat.id}`}><dd>{isLoading ? "—" : stat.value}</dd><dt><Badge variant={stat.variant}><Icon size={12} aria-hidden="true" /> {stat.label}</Badge></dt></div>; })}
       </dl>
 
+      <div className={`soporte-split${wide && activeTicketId ? " soporte-split--detail" : ""}`}>
       <section className="tickets-admin-list" aria-labelledby="soporte-list-title">
-        <h2 id="soporte-list-title">Solicitudes de tu empresa</h2>
+        <h2 id="soporte-list-title" className="sr-only">Solicitudes de tu empresa</h2>
         {isLoading ? (
           <LoadingState label="Cargando tus solicitudes…" inline />
         ) : tickets.length > 0 ? (
           <ul className="admin-tickets-list">
             {tickets.map(ticket => (
               <li key={ticket.id}>
-                <button type="button" className={`admin-ticket-row${ticket.statusKey === "resolved" ? " admin-ticket-row--attention" : ""}`}
+                <button type="button" className={`admin-ticket-row${ticket.statusKey === "resolved" ? " admin-ticket-row--attention" : ""}${ticket.id === activeTicketId ? " is-active" : ""}`} aria-current={ticket.id === activeTicketId ? "true" : undefined}
                   aria-label={`Abrir la solicitud ${ticket.title}`} onClick={() => setOpenTicketId(ticket.id)}>
                   <span className="admin-ticket-row__meta"><span>{ticket.reference} · {ticket.date}</span><Badge variant={ticket.statusVariant}>{ticket.status}</Badge></span>
                   <strong>{ticket.title}</strong>
-                  {ticket.description && <span className="admin-ticket-row__desc">{ticket.description}</span>}
-                  <span className="admin-ticket-row__foot"><span>Prioridad {String(ticket.priority || "").toLowerCase()}</span><span className="admin-ticket-row__count"><MessageSquare size={14} aria-hidden="true" />{ticket.messageCount}<span className="sr-only"> mensajes</span></span></span>
                 </button>
               </li>
             ))}
@@ -107,9 +116,10 @@ const SoporteManagement = () => {
         )}
       </section>
 
-      {openTicketId && (
-        <TicketDetailPanel key={openTicketId} ticketId={openTicketId} onClose={() => setOpenTicketId(null)} onChanged={fetchMyTickets} />
+      {activeTicketId && (
+        <TicketDetailPanel key={activeTicketId} ticketId={activeTicketId} inline={wide} onClose={() => setOpenTicketId(null)} onChanged={fetchMyTickets} />
       )}
+      </div>
 
       <TicketFormModal 
         key={quotaRequest ? "quota-request" : "new-ticket"}

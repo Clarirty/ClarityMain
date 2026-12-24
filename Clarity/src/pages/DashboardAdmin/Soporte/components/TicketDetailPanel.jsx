@@ -17,7 +17,7 @@ const MAX_REPLY = 2000;
  * solicitud y su contexto, y abajo, siempre a la vista, la caja para responder. Cuando el equipo la marca como
  * completada, puede cerrarla o escribir para reabrirla.
  */
-export default function TicketDetailPanel({ ticketId, onClose, onChanged }) {
+export default function TicketDetailPanel({ ticketId, onClose, onChanged, inline = false }) {
   const toast = useToast();
   const { user } = useAuth();
   const [ticket, setTicket] = useState(null);
@@ -79,15 +79,8 @@ export default function TicketDetailPanel({ ticketId, onClose, onChanged }) {
   const isClosed = ticket?.statusKey === "closed";
   const isResolved = ticket?.statusKey === "resolved";
 
-  return (
-    <SlideOver
-      isOpen
-      onClose={onClose}
-      size="lg"
-      bodyClassName={ticket ? "ticket-detail-panel__body" : ""}
-      title={ticket?.title || "Solicitud de soporte"}
-      description={ticket ? `${ticket.reference} · ${ticket.categoryLabel} · enviada ${ticket.createdLabel}` : undefined}
-    >
+  const content = (
+    <>
       {error && <Alert variant="danger" icon={<Info size={18} />}>{error}</Alert>}
       {!ticket && !error && <LoadingState label="Cargando la solicitud…" />}
       {ticket && (
@@ -159,6 +152,32 @@ export default function TicketDetailPanel({ ticketId, onClose, onChanged }) {
         description="Quedará cerrada y ya no podrás comentar en ella. Si necesitas algo más, tendrás que crear una solicitud nueva."
         confirmLabel="Cerrar solicitud"
       />
+    </>
+  );
+
+  // En pantallas anchas va junto a la lista (como en la captura); en angostas, como panel lateral.
+  if (inline) {
+    return (
+      <section className="ticket-detail-inline" aria-label={ticket?.title || "Solicitud de soporte"}>
+        <header className="ticket-detail-inline__head">
+          <h2>{ticket?.title || "Solicitud de soporte"}</h2>
+          {ticket && <p>{ticket.reference} · {ticket.categoryLabel} · enviada {ticket.createdLabel}</p>}
+        </header>
+        <div className="ticket-detail-inline__body">{content}</div>
+      </section>
+    );
+  }
+
+  return (
+    <SlideOver
+      isOpen
+      onClose={onClose}
+      size="lg"
+      bodyClassName={ticket ? "ticket-detail-panel__body" : ""}
+      title={ticket?.title || "Solicitud de soporte"}
+      description={ticket ? `${ticket.reference} · ${ticket.categoryLabel} · enviada ${ticket.createdLabel}` : undefined}
+    >
+      {content}
     </SlideOver>
   );
 }
