@@ -128,12 +128,11 @@ describe("Desafíos (trabajador)", () => {
     await act(async () => { button.click(); });
     const calendar = document.querySelector(".streak-calendar");
     expect(calendar.textContent).toContain("Diciembre de 2026");
-    expect(calendar.textContent).toContain("2 días con práctica · 1 dorado");
     expect(document.querySelectorAll(".streak-calendar__cell.is-gold")).toHaveLength(1);
     const overview = document.querySelector(".streak-overview");
-    expect(overview.firstElementChild.className).toBe("streak-overview__stats");
-    expect([...overview.querySelectorAll(".streak-overview__stats > div")].map((item) => item.textContent)).toEqual(["Mejor racha5 días", "Días con práctica2", "Días dorados1"]);
-    expect(overview.lastElementChild.className).toBe("streak-overview__how");
+    expect(overview.querySelector(".streak-overview__head").textContent).toContain("Mejor racha: 5 días");
+    expect(overview.querySelectorAll(".streak-week__day")).toHaveLength(7);
+    expect(calendar.querySelectorAll(".streak-calendar__cell.is-done")).toHaveLength(2);
   });
 
   it("en rutina el desafío del día ocupa el ancho", async () => {

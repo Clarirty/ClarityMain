@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { CheckCircle2, Flame, Info, RotateCcw, Target } from "lucide-react";
+import { CheckCircle2, Clock, Flame, LoaderCircle, Minus, Zap } from "lucide-react";
 import { SectionBlock } from "@/components/layout";
 import { Badge, Button, EmptyState, SlideOver } from "@/components/ui";
-import { LoadingState } from "@/components/feedback";
+import { LoadError, Skeleton } from "@/components/feedback";
 import ChallengePlayer from "@/features/challenges/components/ChallengePlayer/ChallengePlayer";
-import { listChallenges } from "@/features/challenges/services/challengeService";
+import ChallengeContextDrawer from "@/features/challenges/components/ChallengeContextDrawer/ChallengeContextDrawer";
+import { getChallenge, listChallenges } from "@/features/challenges/services/challengeService";
 import { useStreak } from "@/features/streak/streakContext";
 import StreakPanel from "@/features/streak/components/StreakPanel";
 import StreakOverview from "@/features/streak/components/StreakOverview";
@@ -18,39 +19,57 @@ const actionOf = (challenge) => {
   return "Empezar";
 };
 
-/** Estado del desafío como badge: hecho, en curso o nuevo. El puntaje va aparte, en la línea de datos. */
-const StatusBadge = ({ challenge }) => {
-  if (challenge.done_today || challenge.progress.status === "completed") {
-    return <Badge variant="success">{challenge.done_today ? "Hecho hoy" : "Completado"}</Badge>;
-  }
-  if (challenge.progress.status === "in_progress") return <Badge variant="info">En curso</Badge>;
-  return <Badge variant="neutral">Nuevo</Badge>;
+/** Estado del desafío: hecho, en curso (o a medias de otro día), pendiente de hoy o sin empezar. */
+const StatusBadge = ({ challenge, today }) => {
+  const [variant, Icon, label] = challenge.done_today || challenge.progress.status === "completed"
+    ? ["success", CheckCircle2, challenge.done_today ? "Hecho hoy" : "Completado"]
+    : challenge.progress.status === "in_progress"
+      ? today ? ["info", LoaderCircle, "En curso"] : ["neutral", Minus, "Sin terminar"]
+      : today ? ["warning", Clock, "Pendiente"] : ["neutral", Minus, "Sin empezar"];
+  return <Badge variant={variant} dot={false}><Icon size={12} aria-hidden="true" />{label}</Badge>;
 };
 
-const ChallengeCard = ({ challenge, onOpen }) => {
+const DAY = 86400000;
+/** "Ayer", "Lunes" o "18 dic": cuándo se terminó. */
+const whenLabel = (value, now) => {
+  if (!value) return null;
+  const days = Math.floor((new Date(now).setHours(0, 0, 0, 0) - new Date(value).setHours(0, 0, 0, 0)) / DAY);
+  if (days <= 0) return "Hoy";
+  if (days === 1) return "Ayer";
+  if (days < 7) {
+    const name = new Intl.DateTimeFormat("es-CO", { weekday: "long" }).format(new Date(value));
+    return name.charAt(0).toLocaleUpperCase("es") + name.slice(1);
+  }
+  return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" }).format(new Date(value)).replace(" de ", " ").replace(".", "");
+};
+
+const ChallengeCard = ({ challenge, today = false, onOpen, onContext }) => {
+  const [now] = useState(() => Date.now());
   const finished = challenge.done_today || challenge.progress.status === "completed";
+  const when = today ? null : whenLabel(challenge.progress.completed_at, now);
   return (
-  <article className={`desafio-card${challenge.done_today ? " desafio-card--done" : ""}`}>
-    <div className="desafio-card__top">
-      <span className="desafio-card__format">{challenge.format} · {challenge.level}</span>
-      <StatusBadge challenge={challenge} />
-    </div>
-    <h3 className="desafio-card__title">{challenge.title}</h3>
-    <p className="desafio-card__meta">
-      {challenge.competency} · {challenge.minutes} min
-      {finished && <> · <span className="desafio-card__score">mejor puntaje {challenge.progress.best_score}</span></>}
-    </p>
-    <div className="desafio-card__foot">
+    <article className={`desafio-card${challenge.done_today ? " desafio-card--done" : ""}`}>
+      <div className="desafio-card__top">
+        <Badge variant="neutral" dot={false}>{challenge.format}</Badge>
+        <StatusBadge challenge={challenge} today={today} />
+      </div>
+      <h3 className="desafio-card__title">{challenge.title}</h3>
+      <p className="desafio-card__meta">
+        {when && <>{when} · </>}{challenge.minutes} min
+        {finished && <> · <span className="desafio-card__score">mejor puntaje {challenge.progress.best_score}</span></>}
+      </p>
+      <div className="desafio-card__foot">
         <Button
           size="sm"
-          variant={challenge.done_today || challenge.progress.status === "completed" ? "outline" : "primary"}
+          variant={finished || challenge.progress.status === "in_progress" ? "outline" : "primary"}
           aria-label={`${actionOf(challenge)}: ${challenge.title}`}
           onClick={() => onOpen(challenge.id)}
         >
           {actionOf(challenge)}
         </Button>
-    </div>
-  </article>
+        <Button size="sm" variant="ghost" aria-label={`Ver contexto: ${challenge.title}`} onClick={() => onContext(challenge)}>Ver contexto</Button>
+      </div>
+    </article>
   );
 };
 
@@ -99,6 +118,14 @@ const Desafios = () => {
   const [reloadKey, setReloadKey] = useState(0);
   const streak = useStreak();
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [context, setContext] = useState(null); // { card, challenge, error } del desafío cuyo contexto se está viendo
+
+  const openContext = (card) => {
+    setContext({ card, challenge: null, error: "" });
+    getChallenge(card.id)
+      .then((result) => setContext((current) => (current?.card.id === card.id ? { ...current, challenge: result.challenge } : current)))
+      .catch((cause) => setContext((current) => (current?.card.id === card.id ? { ...current, error: cause.message || "No pudimos cargar el contexto." } : current)));
+  };
 
   useEffect(() => {
     if (challengeId) return undefined;
@@ -132,26 +159,31 @@ const Desafios = () => {
         </div>
       </SectionBlock>
       {streak.days && (
-        <SlideOver isOpen={calendarOpen} onClose={() => setCalendarOpen(false)} title="Tu racha" description="Tus días de práctica, mes a mes.">
+        <SlideOver isOpen={calendarOpen} onClose={() => setCalendarOpen(false)} title="Tu racha" footer={<Button variant="outline" onClick={() => setCalendarOpen(false)}>Cerrar</Button>}>
           <StreakOverview streak={streak} />
         </SlideOver>
       )}
     </>
   ) : null;
 
-  if (isLoading) return <div className="desafios-container">{header}<LoadingState label="Cargando desafíos…" /></div>;
+  if (isLoading) return (
+    <div className="desafios-container">
+      {header}
+      <div className="desafios-skeleton" role="status" aria-label="Cargando desafíos…">{[0, 1, 2].map((key) => <Skeleton key={key} height={140} />)}</div>
+    </div>
+  );
 
   if (error) {
     return (
       <div className="desafios-container">
         {header}
-        {streakBlock}
-        <EmptyState
-          icon={<Info size={32} />}
-          title="No pudimos cargar los desafíos"
-          description={error}
-          action={<Button variant="outline" iconLeft={<RotateCcw size={16} />} onClick={() => { setIsLoading(true); setReloadKey((key) => key + 1); }}>Reintentar</Button>}
-        />
+        <div className="load-error-card">
+          <LoadError
+            title="No pudimos cargar tus desafíos"
+            description={`${error} Lo que ya guardaste está a salvo; intenta de nuevo.`}
+            onRetry={() => { setIsLoading(true); setReloadKey((key) => key + 1); }}
+          />
+        </div>
       </div>
     );
   }
@@ -164,12 +196,13 @@ const Desafios = () => {
       {header}
 
       {today.challenges.length === 0 && history.length === 0 ? (
-        <EmptyState
-          variant="soft"
-          icon={<Target size={32} />}
-          title="Pronto tendrás desafíos aquí"
-          description="Estamos preparando ejercicios prácticos para tus competencias. Cuando haya uno publicado, te tocará el primero."
-        />
+        <div className="desafios-empty">
+          <EmptyState
+            icon={<Zap size={24} />}
+            title="Pronto tendrás desafíos aquí"
+            description="Estamos preparando ejercicios prácticos para tus competencias. Cuando haya uno publicado, te tocará el primero."
+          />
+        </div>
       ) : null}
       {today.challenges.length === 0 && history.length === 0 ? streakBlock : (
         <>
@@ -179,7 +212,7 @@ const Desafios = () => {
                 {intensive && <TodayIntro today={today} />}
                 <div className="desafios-today__list">
                   {today.challenges.map((challenge) => (
-                    <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} />
+                    <ChallengeCard key={challenge.id} challenge={challenge} today onOpen={open} onContext={openContext} />
                   ))}
                 </div>
               </SectionBlock>
@@ -199,12 +232,20 @@ const Desafios = () => {
           {history.length > 0 && (
             <SectionBlock title="Tus desafíos anteriores" className="desafios-group">
               <div className="desafios-grid">
-                {history.map((challenge) => <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} />)}
+                {history.map((challenge) => <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} onContext={openContext} />)}
               </div>
             </SectionBlock>
           )}
         </>
       )}
+      <ChallengeContextDrawer
+        isOpen={Boolean(context)}
+        challenge={context?.challenge}
+        error={context?.error}
+        actionLabel={context ? actionOf(context.card) : undefined}
+        onClose={() => setContext(null)}
+        onStart={() => { const id = context.card.id; setContext(null); open(id); }}
+      />
     </div>
   );
 };

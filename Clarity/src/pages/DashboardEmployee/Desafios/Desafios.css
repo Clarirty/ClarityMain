@@ -40,3 +40,7 @@
 @media (max-width: 560px) {
   .desafios-today__intro--intensive { flex-wrap: wrap; }
 }
+
+.desafios-empty { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.desafios-empty .empty-state-container { border: 0; background: transparent; }
+.desafios-skeleton { display: flex; flex-direction: column; gap: var(--space-4); }

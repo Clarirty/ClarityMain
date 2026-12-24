@@ -1,0 +1,11 @@
+.challenge-context { display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-primary); }
+.challenge-context p { margin: 0; line-height: var(--leading-normal); }
+.challenge-context h4 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.challenge-context ul { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.challenge-context li { display: flex; gap: var(--space-2); }
+.challenge-context li svg { flex: none; margin-top: 2px; }
+.challenge-context dl { margin: 0; }
+.challenge-context dl > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-default); }
+.challenge-context dt { color: var(--text-secondary); }
+.challenge-context dd { margin: 0; }
+.challenge-context__error { color: var(--danger-fg); }

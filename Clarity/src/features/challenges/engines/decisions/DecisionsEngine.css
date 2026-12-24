@@ -1,26 +1,15 @@
-/*
- * Motor "Decisiones": el espacio de trabajo arriba (con su propio scroll) y la decisión, el comentario o el
- * resultado abajo. En escritorio el espacio de trabajo toma todo el alto libre, así la página no crece.
- */
+/* Motor "Decisiones": el espacio de trabajo (hoja o tablero) arriba y la decisión o el comentario debajo. */
 
 /* ─── Espacio de trabajo ───────────────────────────────── */
 .decisions-space {
   display: flex;
   flex-direction: column;
-  min-height: 260px;
-  max-height: 460px;
+  min-height: 220px;
+  max-height: 480px;
   padding: 0;
   overflow: hidden;
 }
 
-/*
- * Escritorio: la hoja o el tablero es el protagonista y se queda con al menos la mitad del alto; la pregunta
- * toma solo lo que necesita (y si no le alcanza, hace scroll ella, no la hoja). En el resultado cede espacio.
- */
-@media (min-width: 1025px) and (min-height: 620px) {
-  .decisions-space { flex: 1 1 0; min-height: 50%; max-height: none; }
-  .decisions-space--resting { min-height: 140px; }
-}
 
 /* ─── Hoja de cálculo ──────────────────────────────────── */
 .sheet,
@@ -299,7 +288,7 @@
   padding: var(--space-3) var(--space-4);
 }
 
-.decisions-step:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+.decisions-step:focus-visible { outline: none; outline: var(--focus-ring); }
 
 .decisions-step__head {
   display: flex;
@@ -359,7 +348,7 @@
 
 .decisions-option:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-hover); }
 .decisions-option:active:not(:disabled) { background: var(--surface-selected); }
-.decisions-option:focus-visible { outline: none; box-shadow: var(--glow-cyan); }
+.decisions-option:focus-visible { outline: none; outline: var(--focus-ring); }
 .decisions-option:disabled { cursor: default; opacity: 0.55; }
 
 /* La elegida mientras se revisa: se queda encendida y late suave. */
@@ -449,12 +438,6 @@
 .decisions-feedback__actions {
   display: flex;
   justify-content: flex-end;
-}
-
-/* Escritorio: si a la pregunta o al comentario no les alcanza el alto, hacen scroll ellos y no la hoja. */
-@media (min-width: 1025px) and (min-height: 620px) {
-  .decisions-step,
-  .decisions-feedback { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 }
 
 @media (prefers-reduced-motion: reduce) {

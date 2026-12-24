@@ -1,5 +1,5 @@
 import React from "react";
-import { Minus } from "lucide-react";
+import { Minus, Star } from "lucide-react";
 import FlameIcon from "./FlameIcon";
 
 const DAY_NAMES = { L: "lunes", M: "martes", X: "miércoles", J: "jueves", V: "viernes", S: "sábado", D: "domingo" };
@@ -17,7 +17,7 @@ const StreakWeek = ({ week, celebrate = false }) => (
       return (
         <li key={day.day} className={`streak-week__day streak-week__day--${state}${day.gold ? " streak-week__day--gold" : ""}${celebrate && day.today && day.done ? " streak-week__day--celebrate" : ""}`}>
           <span className="streak-week__dot" aria-label={`${DAY_NAMES[day.label] || day.label}: ${status}`}>
-            {day.done || day.today ? <FlameIcon size={16} lit={day.done} gold={day.gold} /> : <Minus size={12} aria-hidden="true" />}
+            {day.gold ? <Star size={16} fill="currentColor" aria-hidden="true" /> : day.done || day.today ? <FlameIcon size={16} lit={day.done} /> : <Minus size={12} aria-hidden="true" />}
           </span>
           <span className="streak-week__label" aria-hidden="true">{day.label}</span>
         </li>
