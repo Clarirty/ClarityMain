@@ -14,7 +14,7 @@ import "./ChallengeShell.css";
  * @param {string}  exitLabel - Nombre del botón de salida
  * @param {boolean} wide      - Columna ancha (hoja de cálculo y tablero)
  */
-const ChallengeShell = ({ label, segments, stepLabel, phase, tag, exitLabel = "Salir del desafío", wide = false, children, onExit }) => {
+const ChallengeShell = ({ label, segments, stepLabel, phase, tag, exitLabel = "Salir del desafío", trackLabel = "Avance del desafío", wide = false, children, onExit }) => {
   // Mientras está abierto, la página de fondo no se desplaza.
   useEffect(() => {
     const previous = document.body.style.overflow;
@@ -29,7 +29,7 @@ const ChallengeShell = ({ label, segments, stepLabel, phase, tag, exitLabel = "S
         <button type="button" className="challenge-full__exit" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
           <X size={18} aria-hidden="true" />
         </button>
-        <div className="challenge-full__track" role="progressbar" aria-label="Avance del desafío" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={stepLabel}>
+        <div className="challenge-full__track" role="progressbar" aria-label={trackLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={stepLabel}>
           <span style={{ width: `${percent}%` }} />
         </div>
         <span className="challenge-full__sr">{stepLabel}</span>

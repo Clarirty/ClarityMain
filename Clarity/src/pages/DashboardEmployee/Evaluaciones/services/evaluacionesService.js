@@ -8,7 +8,9 @@ import { apiRequest } from '@/lib/apiRequest';
 
 const MINUTES_PER_QUESTION = 1.5;
 
-const formatDate = value => new Date(value).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+// «1 dic 2026», sin «de» ni punto en el mes.
+const shortDate = (value, options) => new Date(value).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', ...options }).replace(/ de /g, ' ').replace('.', '');
+const formatDate = value => shortDate(value, { year: 'numeric' });
 
 /**
  * Lo que la persona tiene por responder. `state`: 'ready' (hay examen), 'preparing' (le corresponde pero aún se está preparando) o 'none'.
@@ -38,7 +40,7 @@ export const toExamCard = exam => ({
   status: 'available',
   nextScheduledDate: null,
   type: 'diagnostic',
-  dueText: exam.dueAt ? `Antes del ${new Date(exam.dueAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '')}` : null,
+  dueText: exam.dueAt ? `Antes del ${shortDate(exam.dueAt)}` : null,
 });
 
 /** @returns {Promise<{id: string, examTitle: string, date: string, globalScore: number, maxScore: number, competencyScores: {name: string, score: number}[], status: 'completed'}[]>} */
