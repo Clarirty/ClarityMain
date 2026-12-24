@@ -60,8 +60,7 @@ describe("Desafíos (trabajador)", () => {
       history: [challenge("ayer", { status: "completed", best: 90 }), challenge("medias", { status: "in_progress" })],
     });
     await render();
-    expect(text()).toContain("Tu desafío de hoy");
-    expect(text()).toContain("Cada día te toca un desafío al azar");
+    expect(text()).toContain("Para hoy");
     expect(text()).toContain("Tus desafíos anteriores");
     expect(text()).toContain("Completado");
     expect(text()).toContain("mejor puntaje 90");
@@ -75,7 +74,7 @@ describe("Desafíos (trabajador)", () => {
       history: [],
     });
     await render();
-    expect(text()).toContain("Tus desafíos de hoy");
+    expect(text()).toContain("Para hoy");
     expect(text()).toContain("Modo intensivo");
     expect(text()).toContain("quedó en 52 de 70 dos veces: hoy te tocan 3");
     expect(text()).toContain("Llevas 1 de 3");
@@ -123,8 +122,7 @@ describe("Desafíos (trabajador)", () => {
     });
     const panel = container.querySelector(".desafios-streak .streak-panel");
     expect(panel).not.toBeNull();
-    expect(panel.textContent).toContain("3 días de racha");
-    expect(panel.textContent).toContain("Mejor racha: 5 días");
+    expect(panel.textContent).toContain("3 días");
     expect(container.querySelectorAll(".streak-panel")).toHaveLength(1);
     const button = [...panel.querySelectorAll("button")].find((node) => node.textContent === "Ver calendario");
     await act(async () => { button.click(); });
@@ -155,7 +153,7 @@ describe("Desafíos (trabajador)", () => {
     listChallenges.mockResolvedValue({ today: today([]), history: [challenge("ayer", { status: "completed", best: 90 })] });
     await render();
     expect(text()).toContain("Ya hiciste todos los desafíos publicados para ti.");
-    expect(text()).not.toContain("Tu desafío de hoy");
+    expect(container.querySelector(".desafios-today__list")).toBeNull();
     expect(container.querySelector('button[aria-label="Repasar: Desafío ayer"]')).not.toBeNull();
   });
 

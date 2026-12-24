@@ -15,6 +15,21 @@ import "./Streak.css";
  */
 const StreakPanel = ({ streak, headingId = "streak-panel-title", variant = "default", onOpenCalendar }) => {
   const hero = variant === "hero";
+  if (!hero && onOpenCalendar) {
+    // En la página de Desafíos: cifra y calendario arriba, mensaje y la semana debajo, sin pie.
+    return (
+      <div className={`streak-panel streak-panel--compact${streak.gold_today ? " streak-panel--gold" : ""}`}>
+        <div className="streak-panel__top">
+          <h2 id={headingId} className="streak-panel__count">
+            <FlameIcon size={22} lit gold={streak.gold_today} /> {streakDays(streak.current)}
+          </h2>
+          <Button size="sm" variant="ghost" iconLeft={<CalendarDays size={16} />} onClick={onOpenCalendar}>Ver calendario</Button>
+        </div>
+        <p className="streak-panel__message">{streakMessage(streak)}</p>
+        <StreakWeek week={streak.week} />
+      </div>
+    );
+  }
   return (
     <div className={`streak-panel${hero ? " streak-panel--hero" : ""}${streak.gold_today ? " streak-panel--gold" : ""}`}>
       <div className="streak-panel__head">

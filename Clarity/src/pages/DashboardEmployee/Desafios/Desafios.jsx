@@ -40,7 +40,6 @@ const ChallengeCard = ({ challenge, onOpen }) => {
       {challenge.competency} · {challenge.minutes} min
       {finished && <> · <span className="desafio-card__score">mejor puntaje {challenge.progress.best_score}</span></>}
     </p>
-    <p className="desafio-card__summary">{challenge.summary}</p>
     <div className="desafio-card__foot">
         <Button
           size="sm"
@@ -120,7 +119,7 @@ const Desafios = () => {
   const header = (
     <header className="desafios-head">
       <h1>Desafíos</h1>
-      <p>Practica con situaciones reales de tu trabajo. Cada desafío te dice al instante qué hiciste bien y qué mejorar.</p>
+      <p>Cinco minutos al día para practicar tu cargo.</p>
     </header>
   );
 
@@ -176,8 +175,8 @@ const Desafios = () => {
         <>
           <div className="desafios-split">
             {today.challenges.length > 0 ? (
-              <SectionBlock title={intensive ? "Tus desafíos de hoy" : "Tu desafío de hoy"} className="desafios-today">
-                <TodayIntro today={today} />
+              <SectionBlock title="Para hoy" className="desafios-today">
+                {intensive && <TodayIntro today={today} />}
                 <div className="desafios-today__list">
                   {today.challenges.map((challenge) => (
                     <ChallengeCard key={challenge.id} challenge={challenge} onOpen={open} />

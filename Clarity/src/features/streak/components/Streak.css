@@ -380,3 +380,21 @@
 [data-ui="app"] .streak-week__day--future .streak-week__dot { opacity: 1; background: var(--surface-sunken); border-color: transparent; }
 [data-ui="app"] .streak-week__day--missed .streak-week__dot { background: var(--surface-card); }
 [data-ui="app"] .streak-panel__foot { color: var(--text-secondary); }
+
+/* Racha compacta (página de Desafíos), como en la captura: «🔥 12 días» y «Ver calendario» arriba, mensaje y semana. */
+[data-ui="app"] .streak-panel--compact { display: flex; flex-direction: column; gap: var(--space-3); }
+[data-ui="app"] .streak-panel__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+[data-ui="app"] .streak-panel--compact .streak-panel__count { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
+[data-ui="app"] .streak-panel--compact .streak-panel__message { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+[data-ui="app"] .streak-panel--compact .streak-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-2); }
+[data-ui="app"] .streak-panel--compact .streak-week__dot { width: 100%; max-width: 40px; height: 40px; }
+
+/* La semana: el día va debajo del cuadro; los días con práctica llevan la llama, los demás una raya. */
+[data-ui="app"] .streak-week__day { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+[data-ui="app"] .streak-week__dot { display: grid; place-items: center; color: var(--text-muted); }
+[data-ui="app"] .streak-week__day--done .streak-week__dot { color: var(--streak-fg); }
+[data-ui="app"] .streak-week__day--today:not(.streak-week__day--done) .streak-week__dot { border: 1.5px dashed var(--streak); background: var(--surface-card); }
+[data-ui="app"] .streak-week__day--future .streak-week__dot { background: var(--surface-card); border-color: var(--border-default); }
+[data-ui="app"] .streak-week__label { color: var(--text-secondary); }
+[data-ui="app"] .streak-week__day--done .streak-week__label,
+[data-ui="app"] .streak-week__day--today .streak-week__label { color: var(--text-secondary); }
