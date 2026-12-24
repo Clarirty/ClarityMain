@@ -1,78 +1,59 @@
 import React, { useEffect, useState } from "react";
-import { Pencil, Settings2, Upload, UserPlus, Users as UsersIcon } from "lucide-react";
-import { ActionMenu, Avatar, Badge, Button, InlineEmpty, PanelSection, SlideOver } from "@/components/ui";
-import { Select, Switch } from "@/components/form";
+import { ActionMenu, Badge, SlideOver, Tabs } from "@/components/ui";
+import { Modal, useToast } from "@/components/feedback";
 import { useInFlight } from "@/hooks/useInFlight";
 import { useAuth } from "@/auth/useAuth";
 import { canRunTeamActions } from "@/auth/clarityRole";
-import { Modal, Spinner, useToast } from "@/components/feedback";
 import InviteUserForm from "../InviteUserDialog/InviteUserForm";
 import UploadEmployeesForm from "../UploadEmployeesDialog/UploadEmployeesForm";
-import MembershipActions from "../MembershipActions/MembershipActions";
-import RoleSelect from "../RoleSelect/RoleSelect";
 import CompanyPositionsCard from "../CompanyPositionsCard/CompanyPositionsCard";
-import CompanyContextCard from "../CompanyContextCard/CompanyContextCard";
-import CompanyCourseCapacityView from "../CompanyCourseCapacityView/CompanyCourseCapacityView";
+import CompanyCapacityModal from "../CompanyCapacityModal/CompanyCapacityModal";
 import CompanyConfirmations from "./CompanyConfirmations";
-import PendingInvitationsSection from "../PendingInvitationsSection/PendingInvitationsSection";
+import CompanyOverviewTab from "./CompanyOverviewTab";
+import CompanyMembersTab from "./CompanyMembersTab";
+import { useCargoEdit } from "../../hooks/useCargoEdit";
 import {
-  deactivateMembership,
   deleteCompany,
+  getCompanyCourseCapacity,
   listCompanyInvitations,
   listCompanyMembers,
   listCompanyPositions,
-  reactivateMembership,
-  deleteMembership,
   setAdminsTrain,
   setCompanyStatus,
-  updateEmployeeCargo,
-  updateMembershipRole,
 } from "../../services/adminService";
-import { ACCESS_STATUS_LABEL, ACCESS_STATUS_VARIANT, COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from "@/features/people/status";
+import { COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from "@/features/people/status";
 import "./CompanyDetailPanel.css";
 import { formatDate } from "@/lib/formatDate";
 
-
 /**
- * Panel deslizante con el detalle de una empresa: info básica, miembros
- * (invitar/cargar Excel/suspender/reactivar/eliminar) e invitaciones
- * pendientes (revocar). Puerto de ClarityAuth/components/companies/company-detail-panel.tsx.
- *
- * "Invitar usuario" y "Cargar Excel" se abren como diálogos sobre el panel. La lista de miembros usa un
- * layout compacto (no tabla de columnas) para que siga siendo legible con pocas o muchas filas.
+ * Panel deslizante con el detalle de una empresa en tres pestañas: Resumen, Cargos y Usuarios.
+ * «Invitar usuario», «Cargar Excel» y el cupo de cursos se abren como diálogos sobre el panel.
  */
 const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged }) => {
   const canRunActions = canRunTeamActions(useAuth().user);
   const toast = useToast();
   const [members, setMembers] = useState(null);
   const [invitations, setInvitations] = useState(null);
-  const [company, setCompany] = useState(initialCompany);
-  const [view, setView] = useState("detail"); // 'detail' | 'invite' | 'upload'
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
-  const { run, isBusy } = useInFlight();
-  const isDeleting = isBusy("delete");
-
-  // Edición inline del cargo registrado (employee_records) — distinta del
-  // catálogo de cargos de la empresa (CompanyPositionsCard): esto corrige el
-  // dato puntual de UNA persona, típicamente para resolver un conflicto de
-  // cargo del lado de la empresa (ver identityService.reconcileCargoStatus).
   const [positions, setPositions] = useState(null);
-  const [editingCargoEmail, setEditingCargoEmail] = useState(null);
-  const [cargoDraft, setCargoDraft] = useState("");
-  const isSavingCargo = isBusy("cargo");
+  const [capacity, setCapacity] = useState(null);
+  const [company, setCompany] = useState(initialCompany);
+  const [tab, setTab] = useState("resumen");
+  const [dialog, setDialog] = useState(null); // 'invite' | 'upload' | 'capacity' | 'delete' | 'deactivate'
+  const flight = useInFlight();
+  const { run, isBusy } = flight;
 
-  // Si cambia la empresa (el panel se reutiliza, no se remonta, al elegir
-  // otra fila mientras ya está abierto) hay que volver a "cargando" — se
-  // ajusta acá, durante el render, no dentro del efecto: es el patrón que
-  // React recomienda para "sincronizar estado con una prop que cambió".
+  // Si cambia la empresa (el panel se reutiliza al elegir otra fila mientras ya está abierto) hay que
+  // volver a "cargando": se ajusta durante el render, no dentro de un efecto.
   const [loadedOrgId, setLoadedOrgId] = useState(organizationId);
   if (loadedOrgId !== organizationId) {
     setLoadedOrgId(organizationId);
     setMembers(null);
     setInvitations(null);
+    setPositions(null);
+    setCapacity(null);
     setCompany(initialCompany);
-    setView("detail");
+    setTab("resumen");
+    setDialog(null);
   }
 
   const load = React.useCallback(() => {
@@ -87,30 +68,36 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
       });
   }, [organizationId]);
 
+  const loadPositions = React.useCallback(() => {
+    listCompanyPositions(organizationId).then(setPositions).catch(() => setPositions([]));
+  }, [organizationId]);
+
   useEffect(() => {
     load();
-  }, [load]);
+    loadPositions();
+    // Sin cupo el resumen sigue sirviendo: la cifra queda en «—».
+    getCompanyCourseCapacity(organizationId).then(setCapacity).catch(() => setCapacity(null));
+  }, [load, loadPositions, organizationId]);
 
   const refresh = () => {
     load();
     onChanged?.();
   };
-
-  const toggleCompanyStatus = () => run(changeCompanyStatus, "status");
+  const cargo = useCargoEdit(organizationId, flight, refresh);
+  const closeDialog = () => setDialog(null);
 
   const changeCompanyStatus = async () => {
     const next = company.status === "active" ? "inactive" : "active";
     try {
       await setCompanyStatus(organizationId, next);
       setCompany((c) => ({ ...c, status: next }));
-      setConfirmDeactivate(false);
+      closeDialog();
       onChanged?.();
     } catch (err) {
       toast.error(err.message || "No pudimos actualizar el estado.");
     }
   };
-
-  const toggleAdminsTrain = (event) => run(() => changeAdminsTrain(event.target.checked), "admins-train");
+  const toggleCompanyStatus = () => run(changeCompanyStatus, "status");
 
   const changeAdminsTrain = async (enabled) => {
     try {
@@ -120,37 +107,6 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
       toast.error(err.message || "No pudimos guardar el cambio.");
     }
   };
-
-  const startEditCargo = (member) => {
-    if (positions === null) {
-      listCompanyPositions(organizationId)
-        .then(setPositions)
-        .catch(() => setPositions([]));
-    }
-    setEditingCargoEmail(member.email);
-    setCargoDraft(member.cargo ?? "");
-  };
-
-  const handleSaveCargo = () => {
-    if (!cargoDraft) {
-      toast.error("Elige un cargo.");
-      return undefined;
-    }
-    return run(saveCargo, "cargo");
-  };
-
-  const saveCargo = async () => {
-    try {
-      await updateEmployeeCargo(organizationId, editingCargoEmail, cargoDraft);
-      toast.success("Cargo actualizado. Si había un conflicto, se resuelve solo la próxima vez que la persona entre.");
-      setEditingCargoEmail(null);
-      refresh();
-    } catch (err) {
-      toast.error(err.message || "No pudimos actualizar el cargo.");
-    }
-  };
-
-  const handleDeleteCompany = () => run(removeCompany, "delete");
 
   const removeCompany = async () => {
     try {
@@ -163,168 +119,75 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
     }
   };
 
-  if (view === "company-settings") {
-    return <CompanyCourseCapacityView organizationId={organizationId} companyName={company.name} onBack={() => setView("detail")} onClose={onClose} />;
-  }
+  const menu = [
+    ...(canRunActions ? [{ label: company.status === "active" ? "Marcar como inactiva" : "Marcar como activa", onClick: () => (company.status === "active" ? setDialog("deactivate") : toggleCompanyStatus()) }] : []),
+    { label: "Cambiar cupo de cursos", onClick: () => capacity && setDialog("capacity"), disabled: !capacity },
+    { label: "Eliminar empresa", danger: true, onClick: () => setDialog("delete") },
+  ];
+  const tabs = [
+    { id: "resumen", label: "Resumen" },
+    { id: "cargos", label: "Cargos", count: positions?.length },
+    { id: "usuarios", label: "Usuarios", count: members?.length },
+  ];
 
   return (
-    <SlideOver isOpen onClose={onClose} title={company.name} description={`Empresa desde ${formatDate(company.createdAt)}`}>
-      <PanelSection>
-        <div className="company-info-list">
-          <div className="company-info-row">
-            <span className="company-info-label">Correo del administrador</span>
-            <span className="company-info-value">{company.adminEmail ?? "—"}</span>
-          </div>
-          <div className="company-info-row">
-            <span className="company-info-label">Estado</span>
-            <div className="company-info-value" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <Badge variant={COMPANY_STATUS_VARIANT[company.status]}>{COMPANY_STATUS_LABEL[company.status]}</Badge>
-              <ActionMenu
-                items={[
-                  ...(canRunActions ? [{ label: company.status === "active" ? "Marcar como inactiva" : "Marcar como activa", onClick: () => (company.status === "active" ? setConfirmDeactivate(true) : toggleCompanyStatus()) }] : []),
-                  {
-                    label: "Eliminar empresa",
-                    danger: true,
-                    onClick: () => setShowDeleteConfirm(true),
-                  },
-                ]}
-                ariaLabel="Cambiar estado de la empresa"
-              />
-            </div>
-          </div>
-          <div className="company-info-row">
-            <span className="company-info-label">Administradores también se capacitan</span>
-            <div className="company-info-value">
-              <Switch checked={Boolean(company.adminsTrain)} onChange={toggleAdminsTrain} />
-            </div>
-          </div>
-          <div className="company-info-row">
-            <span className="company-info-label">ID de organización</span>
-            <span className="company-info-value company-info-value--mono">{organizationId}</span>
-          </div>
-        </div>
-        <div className="company-panel-settings-action"><Button variant="ghost" size="sm" iconLeft={<Settings2 size={16} />} onClick={() => setView("company-settings")}>Configuración</Button></div>
-      </PanelSection>
-
-      <CompanyContextCard organizationId={organizationId} />
-
-      <CompanyPositionsCard organizationId={organizationId} />
-
-      <PanelSection
-        title={`Usuarios${members && members.length > 0 ? ` (${members.length})` : ""}`}
-        actions={
-          <>
-            <Button variant="secondary" size="sm" iconLeft={<Upload size={16} />} onClick={() => setView("upload")}>
-              Cargar Excel
-            </Button>
-            <Button variant="secondary" size="sm" iconLeft={<UserPlus size={16} />} onClick={() => setView("invite")}>
-              Invitar usuario
-            </Button>
-          </>
-        }
-      >
-        {members === null ? (
-          <div className="company-section-loading">
-            <Spinner />
-          </div>
-        ) : members.length === 0 ? (
-          <InlineEmpty icon={<UsersIcon size={14} />}>Todavía no hay usuarios en esta empresa.</InlineEmpty>
-        ) : (
-          <div className="company-member-list">
-            {members.map((member) => (
-              <div className="company-member-row" key={member.membershipId}>
-                <Avatar name={member.name} size="sm" />
-                <div className="company-member-info">
-                  <p className="company-member-name">{member.name}</p>
-                  <p className="company-member-email">{member.email}</p>
-
-                  {editingCargoEmail === member.email ? (
-                    <div className="company-member-cargo-edit">
-                      <Select
-                        placeholder={positions === null ? "Cargando cargos..." : "Seleccionar cargo"}
-                        value={cargoDraft}
-                        onChange={setCargoDraft}
-                        options={(positions ?? []).map((p) => ({ value: p.name, label: p.name }))}
-                        fullWidth
-                      />
-                      <div className="company-member-cargo-edit-actions">
-                        <Button variant="ghost" size="sm" onClick={() => setEditingCargoEmail(null)} disabled={isSavingCargo}>
-                          Cancelar
-                        </Button>
-                        <Button variant="primary" size="sm" onClick={handleSaveCargo} loading={isSavingCargo}>
-                          Guardar
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="company-member-sub">
-                      <span className="company-member-sub-text">
-                        {member.cedula ?? "—"} · {member.cargo ?? "—"}
-                      </span>
-                      <button
-                        type="button"
-                        className="company-member-cargo-edit-btn"
-                        onClick={() => startEditCargo(member)}
-                        aria-label={`Editar cargo de ${member.name}`}
-                      >
-                        <Pencil size={12} />
-                      </button>
-                      {member.cargoStatus === "mismatch" && (
-                        <Badge variant="warning" className="company-member-cargo-badge">
-                          Conflicto de cargo
-                        </Badge>
-                      )}
-                    </p>
-                  )}
-                </div>
-                <div className="company-member-meta">
-                  <RoleSelect
-                    roleSlug={member.roleSlug}
-                    onChange={(roleSlug) => updateMembershipRole(organizationId, member.membershipId, roleSlug).then(refresh)}
-                  />
-                  <Badge variant={ACCESS_STATUS_VARIANT[member.status]}>{ACCESS_STATUS_LABEL[member.status]}</Badge>
-                  <MembershipActions
-                    status={member.status}
-                    membershipId={member.membershipId}
-                    entityLabel="acceso"
-                    onDeactivate={(id) => deactivateMembership(organizationId, id).then(refresh)}
-                    onReactivate={(id) => reactivateMembership(organizationId, id).then(refresh)}
-                    onDelete={(id) => deleteMembership(organizationId, id).then(refresh)}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </PanelSection>
-
-      <PendingInvitationsSection organizationId={organizationId} invitations={invitations} onChanged={refresh} />
-
-      <Modal isOpen={view === "invite"} onClose={() => setView("detail")} title="Invitar usuario" size="sm">
-        <InviteUserForm
-          fixedOrganizationId={organizationId}
-          onCancel={() => setView("detail")}
-          onInvited={() => {
-            refresh();
-            setView("detail");
-          }}
+    <SlideOver
+      isOpen
+      onClose={onClose}
+      size="lg"
+      title={company.name}
+      description={`Empresa desde ${formatDate(company.createdAt)}`}
+      badge={<Badge variant={COMPANY_STATUS_VARIANT[company.status]}>{COMPANY_STATUS_LABEL[company.status]}</Badge>}
+      actions={<ActionMenu items={menu} ariaLabel="Cambiar estado de la empresa" />}
+      toolbar={<Tabs variant="line" ariaLabel="Secciones de la empresa" tabs={tabs} activeTab={tab} onChange={setTab} />}
+    >
+      {tab === "resumen" && (
+        <CompanyOverviewTab
+          organizationId={organizationId}
+          company={company}
+          members={members}
+          positions={positions}
+          capacity={capacity}
+          onExpandCapacity={() => setDialog("capacity")}
+          onToggleAdminsTrain={(event) => { const enabled = event.target.checked; run(() => changeAdminsTrain(enabled), "admins-train"); }}
         />
+      )}
+      {tab === "cargos" && <CompanyPositionsCard organizationId={organizationId} positions={positions} members={members} onChanged={loadPositions} />}
+      {tab === "usuarios" && (
+        <CompanyMembersTab
+          organizationId={organizationId}
+          members={members}
+          invitations={invitations}
+          positions={positions}
+          cargo={cargo}
+          onInvite={() => setDialog("invite")}
+          onUpload={() => setDialog("upload")}
+          refresh={refresh}
+        />
+      )}
+
+      <Modal isOpen={dialog === "invite"} onClose={closeDialog} title="Invitar usuario" size="sm">
+        <InviteUserForm fixedOrganizationId={organizationId} onCancel={closeDialog} onInvited={() => { refresh(); closeDialog(); }} />
       </Modal>
 
-      <Modal isOpen={view === "upload"} onClose={() => setView("detail")} title="Cargar personas desde Excel" size="lg">
-        <UploadEmployeesForm organizationId={organizationId} onCancel={() => setView("detail")} onUploaded={refresh} />
+      <Modal isOpen={dialog === "upload"} onClose={closeDialog} title="Cargar personas desde Excel" size="lg">
+        <UploadEmployeesForm organizationId={organizationId} onCancel={closeDialog} onUploaded={refresh} />
       </Modal>
+
+      {dialog === "capacity" && capacity && (
+        <CompanyCapacityModal capacity={capacity} onClose={closeDialog} onSaved={(limit) => { setCapacity((current) => ({ ...current, limit })); closeDialog(); }} />
+      )}
 
       <CompanyConfirmations
         companyName={company.name}
-        confirmDeactivate={confirmDeactivate}
-        onCancelDeactivate={() => setConfirmDeactivate(false)}
+        confirmDeactivate={dialog === "deactivate"}
+        onCancelDeactivate={closeDialog}
         onDeactivate={toggleCompanyStatus}
         isDeactivating={isBusy("status")}
-        showDelete={showDeleteConfirm}
-        onCancelDelete={() => setShowDeleteConfirm(false)}
-        onDelete={handleDeleteCompany}
-        isDeleting={isDeleting}
+        showDelete={dialog === "delete"}
+        onCancelDelete={closeDialog}
+        onDelete={() => run(removeCompany, "delete")}
+        isDeleting={isBusy("delete")}
       />
     </SlideOver>
   );
