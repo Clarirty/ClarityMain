@@ -4,7 +4,7 @@ import { SectionBlock } from '@/components/layout';
 import { Badge, Button, EmptyState } from '@/components/ui';
 import { Alert, LoadError, Skeleton, useToast } from '@/components/feedback';
 import { Input } from '@/components/form';
-import { BookOpen, CheckCircle2, ClipboardCheck, Info, Search, SearchX, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, Info, Search, SearchX, TriangleAlert } from 'lucide-react';
 import { Carousel } from '@/components/ui';
 import LearnerCourseCard from './components/LearnerCourseCard';
 import CoursePreviewDrawer from './components/CoursePreviewDrawer';
@@ -146,8 +146,9 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
   }
   return <div className="learning-explore" aria-busy={data.loading}>
     <header className="learning-explore__head">
-      <h1>Cursos</h1>
-      {data.hasLoaded && <p>{`${inProgress} en curso · ${finished} ${finished === 1 ? 'completado' : 'completados'}`}</p>}
+      <h1>{search ? 'Resultados' : 'Cursos'}</h1>
+      {data.hasLoaded && <p aria-live="polite">{search ? `${courses.length} ${courses.length === 1 ? 'curso' : 'cursos'} para «${search.trim()}»` : `${inProgress} en curso · ${finished} ${finished === 1 ? 'completado' : 'completados'}`}</p>}
+      {search && <Button className="learning-explore__back" variant="ghost" iconLeft={<ArrowLeft size={16} />} onClick={() => setSearch('')}>Volver a Cursos</Button>}
     </header>
     {!data.hasLoaded ? data.error ? <div className="load-error-card"><LoadError title="No pudimos cargar tus cursos" description={`${data.error.message} Lo que ya guardaste está a salvo; intenta de nuevo.`} onRetry={() => data.reload()} /></div> : <div className="learning-grid" role="status" aria-label="Cargando tus cursos y objetivos…">{[0, 1, 2].map(key => <Skeleton key={key} height={280} />)}</div> : <>
       {data.error && <Alert variant="warning" icon={<TriangleAlert size={18} />}><span className="learning-stale"><span><strong>No pudimos actualizar tu avance</strong>{data.error.message} Ves el último dato guardado.</span><Button size="sm" variant="outline" onClick={() => data.reload()}>Reintentar</Button></span></Alert>}
@@ -157,7 +158,7 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
         <Input id="learning-course-search" aria-label="Buscar cursos" placeholder="Título, tema o competencia" iconLeft={<Search size={16} aria-hidden="true" />} value={search} onChange={event => setSearch(event.target.value)} />
         <Button type="submit" variant="outline">Buscar</Button>
       </form>
-      {search ? courses.length ? <LearningSection title="Resultados" courses={courses} action={<span className="learning-section__count">{courses.length}</span>}>{renderGrid(courses, true)}</LearningSection> : <EmptyState variant="soft" icon={<SearchX size={28} />} title="No encontramos cursos con esa búsqueda" description="Prueba otro término para seguir explorando." action={<Button variant="outline" onClick={() => setSearch('')}>Limpiar búsqueda</Button>} /> : <>
+      {search ? courses.length ? renderGrid(courses, true) : <EmptyState variant="soft" icon={<SearchX size={28} />} title="No encontramos cursos con esa búsqueda" description="Prueba otro término para seguir explorando." action={<Button variant="outline" onClick={() => setSearch('')}>Limpiar búsqueda</Button>} /> : <>
         <LearningSection title="Asignados para ti" courses={sections.assigned} emptyIcon={<ClipboardCheck size={24} />} emptyTitle="No tienes cursos asignados" emptyDescription="Cuando tu empresa o tu diagnóstico te asignen un curso, aparecerá aquí.">{renderGrid(sections.assigned, true)}</LearningSection>
         <SectionBlock className="learning-section" title="Tu espacio personal">
           <div className="learning-personal">

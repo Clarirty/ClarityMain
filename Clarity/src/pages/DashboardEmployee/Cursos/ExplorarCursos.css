@@ -56,3 +56,6 @@
 .learning-done__row strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
 .learning-done__row span { font-size: var(--text-xs); color: var(--text-secondary); }
 @media (max-width: 600px) { .learning-done__row { flex-wrap: wrap; } }
+.learning-explore__head { position: relative; }
+.learning-explore__head .learning-explore__back { position: absolute; top: var(--space-2); right: 0; }
+@media (max-width: 560px) { .learning-explore__head .learning-explore__back { position: static; align-self: flex-start; } }
