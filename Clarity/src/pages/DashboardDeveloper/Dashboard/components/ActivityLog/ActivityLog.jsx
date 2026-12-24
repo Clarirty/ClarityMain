@@ -1,82 +1,44 @@
 import React from "react";
-import { Badge, Button, Timeline, TimelineItem } from "@/components/ui";
-import { Ticket, UserPlus, BookOpen } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { STATUS_MAP, formatMoment } from "@/features/tickets/utils/ticketMapper";
 import { plural } from "@/lib/plural";
 import DashboardCard from "../DashboardCard/DashboardCard";
 import "./ActivityLog.css";
 
+const timeOf = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Date();
+  if (date.toDateString() === today.toDateString()) return date.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return date.toLocaleDateString("es-CO", { day: "numeric", month: "short" }).replace(".", "");
+};
+
 /**
- * ActivityLog — Línea de tiempo con la actividad reciente de la plataforma.
- * Muestra los últimos tickets y un resumen del catálogo y de la comunidad.
- *
- * @param {Object} metrics - Métricas para derivar actividades recientes
+ * ActivityLog — lo último que pasó en la plataforma, como en la captura: hora en monoespaciada y una línea de texto.
+ * Con lo que ya trae /dashboard/metrics: los tickets recientes y el tamaño del catálogo y de la comunidad.
  */
 const ActivityLog = ({ metrics = {} }) => {
-  const navigate = useNavigate();
   const recentTickets = metrics.tickets?.recent || [];
   const publishedCourses = metrics.courses?.published || 0;
   const activeUsers = metrics.users?.active || 0;
+  const items = [
+    ...recentTickets.slice(0, 4).map((ticket) => ({
+      id: ticket.id,
+      time: timeOf(ticket.created_at),
+      text: <>{ticket.users?.full_name || ticket.companies?.name || "Alguien"} reportó «{ticket.title}»</>,
+    })),
+    { id: "courses", time: "Hoy", text: <>Catálogo: {plural(publishedCourses, "curso activo", "cursos activos")} en plataforma</> },
+    { id: "users", time: "Hoy", text: <>Comunidad: {plural(activeUsers, "usuario activo", "usuarios activos")}</> },
+  ];
 
   return (
-    <DashboardCard
-      title="Actividad reciente del sistema"
-      subtitle="Últimas incidencias y estado de la plataforma"
-      action={
-        <Button variant="ghost" size="sm" onClick={() => navigate("/developer/tickets")}>
-          Ver tickets
-        </Button>
-      }
-    >
-      <div className="activity-log__body">
-        <Timeline>
-          {recentTickets.length > 0 ? (
-            recentTickets.slice(0, 3).map((ticket) => {
-              const status = STATUS_MAP[ticket.status] || { label: ticket.status, variant: "neutral" };
-              return (
-                <TimelineItem
-                  key={ticket.id}
-                  icon={<Ticket size={16} color="var(--blue-700)" />}
-                  content={
-                    <span>
-                      Ticket reportado: <strong>{ticket.title}</strong> por {ticket.users?.full_name || ticket.companies?.name || "Usuario"}
-                    </span>
-                  }
-                  time={formatMoment(ticket.created_at)}
-                  rightContent={<Badge variant={status.variant}>{status.label}</Badge>}
-                />
-              );
-            })
-          ) : (
-            <TimelineItem
-              icon={<Ticket size={16} color="var(--success-fg)" />}
-              content="Sistema operativo sin incidencias pendientes"
-              rightContent={<Badge variant="success">Estable</Badge>}
-            />
-          )}
-
-          <TimelineItem
-            icon={<BookOpen size={16} color="var(--success-fg)" />}
-            content={
-              <span>
-                Catálogo de cursos: <strong>{plural(publishedCourses, "curso activo", "cursos activos")}</strong> en plataforma
-              </span>
-            }
-            rightContent={<Badge variant="neutral">LMS</Badge>}
-          />
-
-          <TimelineItem
-            icon={<UserPlus size={16} color="var(--accent)" />}
-            content={
-              <span>
-                Comunidad: <strong>{plural(activeUsers, "usuario activo", "usuarios activos")}</strong>
-              </span>
-            }
-            rightContent={<Badge variant="neutral">Cuentas</Badge>}
-          />
-        </Timeline>
-      </div>
+    <DashboardCard title="Actividad reciente del sistema">
+      <ol className="activity-log__list">
+        {items.map((item) => (
+          <li key={item.id}>
+            <time>{item.time}</time>
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ol>
     </DashboardCard>
   );
 };
