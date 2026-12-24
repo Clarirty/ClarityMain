@@ -116,13 +116,14 @@ const DashboardProveedor = () => {
   // Sin cursos todavía, la pantalla es solo el primer paso.
   const showTeam = isOwner && !isNew && Boolean(team?.members);
   const goToCourses = () => navigate("/provider/cursos");
+  const openWizard = (courseId = null) => navigate("/provider/cursos", { state: { wizard: { courseId } } });
   const providerName = user?.providerName ?? user?.providerAccess?.providerName;
 
   const header = (
     <SectionHeader
       title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
       subtitle={`${user?.full_name || user?.name || "Tu cuenta"} · ${isOwner ? "jefe del proveedor" : "profesor"}`}
-      actions={isNew ? undefined : <Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear curso</Button>}
+      actions={isNew ? undefined : <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => openWizard()}>Crear curso</Button>}
     />
   );
 
@@ -169,7 +170,7 @@ const DashboardProveedor = () => {
                 icon={<Rocket size={24} />}
                 title="Empieza aquí: crea tu primer curso"
                 description="Son tres pasos y puedes guardarlo como borrador cuando quieras."
-                action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear mi primer curso</Button>}
+                action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => openWizard()}>Crear mi primer curso</Button>}
               />
             </div>
           ) : (
@@ -192,7 +193,7 @@ const DashboardProveedor = () => {
                                 : "Aún no lo envías a revisión"}
                             </span>
                           </div>
-                          <Button variant={rejected ? "primary" : "outline"} size="sm" onClick={goToCourses}>
+                          <Button variant={rejected ? "primary" : "outline"} size="sm" onClick={() => openWizard(course.id)}>
                             {rejected ? "Corregir" : "Continuar"}
                           </Button>
                         </li>

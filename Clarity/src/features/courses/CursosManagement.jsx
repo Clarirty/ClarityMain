@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { LoadError, RowsSkeleton, Spinner, useToast } from "@/components/feedback";
 import { EmptyState, Button, SlideOver } from "@/components/ui";
 import { BookOpen, Gauge, Plus, SearchX } from "lucide-react";
@@ -39,7 +39,7 @@ import "./CursosManagement.css";
  * La lógica vive en hooks: useCourseCatalog (carga, filtros, estadísticas) y
  * useCourseActions (guardar, borrar, revisión y versiones).
  */
-const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false, companyAccess = false }) => {
+const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false, companyAccess = false, wizardRequest = null, onWizardRequestHandled }) => {
   const { user } = useAuth();
   // El servidor registra al revisor con su id de `users`.
   const myReviewerId = user?.id ?? null;
@@ -89,6 +89,20 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
 
   const openEditWizard = withFullContent(showCourse("wizard"));
   const openPreview = withFullContent(showCourse("preview"));
+
+  // Desde el dashboard se puede llegar pidiendo el asistente (nuevo o de un curso concreto), una sola vez.
+  const wizardRequested = useRef(false);
+  useEffect(() => {
+    if (!wizardRequest || catalog.isLoading || wizardRequested.current) return;
+    wizardRequested.current = true;
+    onWizardRequestHandled?.();
+    // Fuera del efecto: abrir el asistente cambia estado.
+    Promise.resolve().then(() => {
+      if (!wizardRequest.courseId) { openCreateWizard(); return; }
+      const course = catalog.familyByCourseId.get(wizardRequest.courseId)?.versions.find((item) => item.id === wizardRequest.courseId);
+      if (course) openEditWizard(course);
+    });
+  });
 
   const actions = useCourseActions({
     api,
