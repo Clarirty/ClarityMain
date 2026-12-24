@@ -36,7 +36,7 @@ describe("Evaluaciones: estados del examen", () => {
     respond({ exam: { id: "e1", version: 1, jobTitle: "Analista", dueAt: "2026-12-10T12:00:00.000Z", questions: [{ id: "q1", question: "P", options: ["a", "b"] }] }, state: "ready", dueDays: 7 });
     await show();
     expect(container.textContent).toContain("Examen diagnóstico: Analista");
-    expect(container.textContent).toContain("Fecha límite:");
+    expect(container.textContent).toContain("Antes del");
   });
 });
 

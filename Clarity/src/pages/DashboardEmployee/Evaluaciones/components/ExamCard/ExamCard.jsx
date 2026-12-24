@@ -13,7 +13,6 @@ const ExamCard = ({ exam, onStart }) => {
       </div>
       <h3 className="exam-card__title">{exam.title}</h3>
       <p className="exam-card__meta">{exam.totalQuestions} preguntas · unos {exam.durationMinutes} minutos</p>
-      <p className="exam-card__description">{exam.description}</p>
       {exam.competencies.length > 0 && (
         <ul className="exam-card__competencies" aria-label="Competencias evaluadas">
           {exam.competencies.map((comp) => <li key={comp}>{comp}</li>)}

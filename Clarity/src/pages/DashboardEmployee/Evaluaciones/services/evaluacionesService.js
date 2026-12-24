@@ -38,7 +38,7 @@ export const toExamCard = exam => ({
   status: 'available',
   nextScheduledDate: null,
   type: 'diagnostic',
-  dueText: exam.dueAt ? `Fecha límite: ${formatDate(exam.dueAt)}` : null,
+  dueText: exam.dueAt ? `Antes del ${new Date(exam.dueAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '')}` : null,
 });
 
 /** @returns {Promise<{id: string, examTitle: string, date: string, globalScore: number, maxScore: number, competencyScores: {name: string, score: number}[], status: 'completed'}[]>} */

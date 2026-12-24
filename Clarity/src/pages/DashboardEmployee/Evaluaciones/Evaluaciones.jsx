@@ -49,7 +49,7 @@ const Evaluaciones = () => {
       <p>{subtitle}</p>
     </header>
   );
-  const SUBTITLE = "Diagnósticos para saber dónde estás y guiar tu plan de desarrollo. No son para calificarte.";
+  const SUBTITLE = "Diagnósticos para saber dónde estás. No son para calificarte.";
 
   if (isLoading) {
     return (
@@ -109,7 +109,7 @@ const Evaluaciones = () => {
         )}
       </SectionBlock>
 
-      <SectionBlock title="Historial" action={history.length > 0 ? <span className="evaluaciones-count">{history.length} {history.length === 1 ? "evaluación" : "evaluaciones"}</span> : null}>
+      <SectionBlock title="Historial">
 
         {history.length === 0 ? (
           <EmptyState
