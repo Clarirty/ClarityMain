@@ -52,7 +52,7 @@ const Rendimiento = ({ basePath = "/employee" }) => {
   const header = (
     <header className="rendimiento-head">
       <h1>Rendimiento</h1>
-      <p>Cómo vas en cada competencia: cuáles están en la meta, cuáles conviene reforzar y cómo cambiaron entre tus exámenes diagnósticos.</p>
+      <p>Cómo vas frente a lo que pide tu cargo.</p>
     </header>
   );
 

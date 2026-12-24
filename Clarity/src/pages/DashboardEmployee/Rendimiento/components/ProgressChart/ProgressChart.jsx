@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { SectionBlock } from "@/components/layout";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import "./ProgressChart.css";
 
@@ -59,9 +60,9 @@ const ProgressChart = ({ history, competencies, threshold = 70, styles, selected
     .map(item => ({ key: item.skill_id, label: item.name, ...styles.get(item.skill_id) }));
 
   return (
-    <section className="progress-chart-card" aria-labelledby="progress-chart-title">
+    <SectionBlock title="Tu progreso entre diagnósticos" className="progress-chart-section">
+    <div className="progress-chart-card">
       <div className="chart-header">
-        <h3 className="chart-title" id="progress-chart-title">Evolución por examen</h3>
         <p className="chart-subtitle">
           {history.length === 1
             ? "Tu punto de partida en cada competencia. Con tu próximo examen verás cuáles suben y cuáles bajan."
@@ -92,7 +93,8 @@ const ProgressChart = ({ history, competencies, threshold = 70, styles, selected
       ) : (
         <p className="progress-chart__empty">Toca una competencia de la lista para ver su evolución aquí.</p>
       )}
-    </section>
+    </div>
+    </SectionBlock>
   );
 };
 

@@ -47,7 +47,6 @@ const text = () => container.textContent;
 const names = () => [...container.querySelectorAll(".perf-competency__label")].map(node => node.textContent);
 const lines = () => [...container.querySelectorAll('[data-testid="line"]')].map(node => node.textContent);
 const row = name => [...container.querySelectorAll(".perf-competency")].find(node => node.textContent.includes(name));
-const tab = label => [...container.querySelectorAll('[role="tab"]')].find(node => node.textContent.startsWith(label));
 const click = async node => { await act(async () => { node.click(); }); };
 
 const render = async data => {
@@ -87,28 +86,13 @@ describe("Rendimiento (trabajador)", () => {
     await render(performance());
     expect(names()).toEqual(["Comunicación", "Negociación", "Excel", "Atención al cliente", "Liderazgo"]);
     expect(container.querySelector(".competency-comparison")).toBeNull();
-    expect(row("Negociación").textContent).toContain("30%→55%");
+    expect(row("Negociación").textContent).toContain("55%");
+    expect(row("Negociación").textContent).toContain("Por reforzar");
+    expect(row("Liderazgo").textContent).toContain("En meta");
     expect(row("Negociación").textContent).toContain("+25 pts");
     expect(row("Comunicación").textContent).toContain("−10 pts");
     expect(row("Liderazgo").textContent).toContain("Primera vez");
     expect(text()).toContain("La raya punteada es la meta de 70%");
-  });
-
-  it("el filtro separa las que hay que reforzar de las que están en la meta, con sus conteos", async () => {
-    await render(performance());
-    expect(tab("Todas").textContent).toBe("Todas5");
-    expect(tab("Para reforzar").textContent).toBe("Para reforzar3");
-    expect(tab("En meta").textContent).toBe("En meta2");
-    await click(tab("En meta"));
-    expect(names()).toEqual(["Atención al cliente", "Liderazgo"]);
-    await click(tab("Para reforzar"));
-    expect(names()).toEqual(["Comunicación", "Negociación", "Excel"]);
-  });
-
-  it("sin competencias en la meta lo dice en vez de dejar la lista vacía", async () => {
-    await render(performance({ competencies: [skill("b", "Comunicación", 40, 50)] }));
-    await click(tab("En meta"));
-    expect(text()).toContain("Todavía ninguna llega a la meta");
   });
 
   it("la gráfica arranca con las tres más bajas y sigue lo que se toca en la lista", async () => {

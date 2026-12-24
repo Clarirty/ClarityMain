@@ -1,5 +1,4 @@
 import React from "react";
-import { Award, CheckCircle2, Target } from "lucide-react";
 import TrendDelta from "../../../components/TrendDelta/TrendDelta";
 import "./PerformanceSummary.css";
 
@@ -10,18 +9,19 @@ const STATUS = {
   "needs-attention": { label: "Necesita atención", tone: "bad" },
 };
 
-const Fact = ({ icon, label, value, detail }) => (
-  <div className="perf-summary__fact">
-    <span className="perf-summary__fact-label"><span aria-hidden="true">{icon}</span>{label}</span>
-    <strong className="perf-summary__fact-value" title={value}>{value}</strong>
-    <span className="perf-summary__fact-detail">{detail}</span>
+const Stat = ({ label, value, detail, children, long = false }) => (
+  <div className="perf-summary__stat">
+    <span className="perf-summary__label">{label}</span>
+    <strong className={`perf-summary__value${long ? " perf-summary__value--text" : ""}`} title={long ? value : undefined}>{value}</strong>
+    {children}
+    {detail && <span className="perf-summary__detail">{detail}</span>}
   </div>
 );
 
 /**
- * PerformanceSummary — el resumen de arriba, con el último diagnóstico real: el resultado general grande, con
- * su barra y la meta marcada, y al lado tres datos (cuántas competencias están en la meta, la más fuerte y la
- * que más conviene reforzar).
+ * PerformanceSummary — la fila de cifras de arriba, como en la captura: el resultado actual (con la meta marcada en
+ * una barra fina y el cambio frente al examen anterior), cuántas competencias están en la meta, la fortaleza y la que
+ * conviene reforzar primero.
  *
  * @param {Object} kpis         - { current, status, best, worst, changeSincePrevious, exams }
  * @param {Array}  competencies - [{ current }] evaluadas en el último examen
@@ -35,44 +35,20 @@ const PerformanceSummary = ({ kpis, competencies, threshold }) => {
 
   return (
     <section className="perf-summary" aria-label="Resumen de tu rendimiento">
-      <div className="perf-summary__main">
-        <span className="perf-summary__label">Resultado actual</span>
-        <div className="perf-summary__score">
-          <strong>{kpis.current ?? "—"}%</strong>
-          <span className={`perf-summary__status perf-summary__status--${status.tone}`}>{status.label}</span>
-        </div>
+      <Stat label="Resultado actual" value={`${kpis.current ?? "—"}%`}>
         <div className="perf-summary__bar" role="img" aria-label={`${kpis.current ?? 0}% de 100; la meta es ${threshold}%`}>
           <span className="perf-summary__fill" style={{ width: `${current}%` }} />
           <span className="perf-summary__goal" style={{ left: `${threshold}%` }} />
         </div>
-        <div className="perf-summary__foot">
+        <span className="perf-summary__foot">
+          <span className={`perf-summary__status perf-summary__status--${status.tone}`}>{status.label}</span>
           <span>Meta: {threshold}%</span>
-          {kpis.exams > 1
-            ? <TrendDelta change={kpis.changeSincePrevious} label="vs. examen anterior" />
-            : <span>Tu punto de partida</span>}
-        </div>
-      </div>
-
-      <div className="perf-summary__facts">
-        <Fact
-          icon={<CheckCircle2 size={15} />}
-          label="En meta"
-          value={`${inGoal} de ${evaluated.length}`}
-          detail={`Competencias con ${threshold}% o más`}
-        />
-        <Fact
-          icon={<Award size={15} />}
-          label="Tu fortaleza"
-          value={kpis.best ? kpis.best.name : "—"}
-          detail={kpis.best ? `${kpis.best.score}% en el último diagnóstico` : "Sin datos todavía"}
-        />
-        <Fact
-          icon={<Target size={15} />}
-          label="Tu foco"
-          value={kpis.worst ? kpis.worst.name : "—"}
-          detail={kpis.worst ? `${kpis.worst.score}% · la que más conviene reforzar` : "Se verá cuando haya más de una competencia evaluada"}
-        />
-      </div>
+          {kpis.exams > 1 ? <TrendDelta change={kpis.changeSincePrevious} label="vs. examen anterior" /> : <span>Tu punto de partida</span>}
+        </span>
+      </Stat>
+      <Stat label="En meta" value={`${inGoal} de ${evaluated.length}`} detail={`competencias con ${threshold}% o más`} />
+      <Stat label="Tu fortaleza" long value={kpis.best ? kpis.best.name : "—"} detail={kpis.best ? `${kpis.best.score}% en el último diagnóstico` : "Sin datos todavía"} />
+      <Stat label="Para reforzar primero" long value={kpis.worst ? kpis.worst.name : "—"} detail={kpis.worst ? `${kpis.worst.score}%, meta ${threshold}%` : "Se verá cuando haya más de una competencia evaluada"} />
     </section>
   );
 };
