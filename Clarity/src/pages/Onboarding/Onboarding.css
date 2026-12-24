@@ -184,3 +184,33 @@
     flex-direction: column;
   }
 }
+
+/* ═══ Rediseño · app ([data-ui="app"]) ═══ Pantalla suelta: logo arriba a la izquierda, fondo liso y tarjeta plana alineada a la izquierda. */
+[data-ui="app"] .onboarding-page { align-items: center; padding: 96px var(--space-4) var(--space-16); background: var(--surface-page); }
+[data-ui="app"] .onboarding-orb { display: none; }
+[data-ui="app"] .onboarding-brand { position: absolute; top: var(--space-6); left: var(--space-8); height: 40px; width: auto; }
+[data-ui="app"] .onboarding-shell, [data-ui="app"] .onboarding-shell--wide {
+  max-width: 640px; align-items: stretch; gap: var(--space-5); padding: var(--space-6);
+  background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+}
+[data-ui="app"] .onboarding-shell:not(.onboarding-shell--wide) { max-width: 480px; }
+[data-ui="app"] .onboarding-progress { max-width: none; align-items: stretch; gap: var(--space-2); }
+[data-ui="app"] .onboarding-progress-label { font-size: var(--text-xs); font-weight: var(--weight-medium); letter-spacing: 0; text-transform: none; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+[data-ui="app"] .onboarding-progress-track { height: 4px; border-radius: var(--radius-xs); background: var(--surface-sunken); }
+[data-ui="app"] .onboarding-progress-fill { border-radius: 0; background: var(--accent); }
+[data-ui="app"] .onboarding-step { align-items: stretch; text-align: left; animation: none; }
+[data-ui="app"] .onboarding-back { margin-bottom: var(--space-3); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-secondary); }
+[data-ui="app"] .onboarding-back:hover { color: var(--text-link); }
+[data-ui="app"] .onboarding-back:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .onboarding-icon { display: none; }
+[data-ui="app"] .onboarding-avatar { margin-bottom: var(--space-3); }
+[data-ui="app"] .onboarding-title { font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+[data-ui="app"] .onboarding-description { max-width: none; margin: var(--space-1) 0 var(--space-5); font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-secondary); }
+[data-ui="app"] .onboarding-fields, [data-ui="app"] .onboarding-step .select-wrapper { margin-bottom: var(--space-5); }
+[data-ui="app"] .onboarding-step .btn { align-self: flex-end; width: auto; }
+@media (max-width: 767px) {
+  [data-ui="app"] .onboarding-page { align-items: flex-start; padding-top: 88px; }
+  [data-ui="app"] .onboarding-brand { top: var(--space-4); left: var(--space-4); }
+  [data-ui="app"] .onboarding-shell { padding: var(--space-4); }
+  [data-ui="app"] .onboarding-step .btn { align-self: stretch; }
+}

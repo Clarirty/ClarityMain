@@ -74,10 +74,9 @@ const MARKETING_PAGES = ["/", "/privacidad", "/terminos", "/ui-kit"];
 // porque su mitad izquierda es oscura; su formulario se pone claro por su cuenta.
 const DARK_PAGES = ["/ui-kit", "/login"];
 
-// Rutas de la app autenticada: reciben `data-ui="app"`, que activa los tokens del rediseño (tokens.css, sección 7).
-// La landing, las legales, el login y las páginas de estado quedan fuera y no cambian.
-const APP_PREFIXES = ["/developer", "/admin", "/employee", "/provider", "/onboarding", "/company-onboarding", "/cargo-conflict", "/account-suspended", "/ui-kit/app"];
-const isAppPath = (pathname) => APP_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+// Todo lo que no es la landing ni sus legales es la app: paneles, acceso (login, invitación), onboarding y páginas
+// de estado (403, 404, 500, sesión vencida). Reciben `data-ui="app"`, que activa los tokens del rediseño (tokens.css, sección 7).
+const isAppPath = (pathname) => !MARKETING_PAGES.includes(pathname);
 
 // «Equipo» solo es del jefe del proveedor: el menú ya lo oculta al profesor y el servidor lo rechaza; esto evita que
 // llegue a una pantalla vacía escribiendo la URL.

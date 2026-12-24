@@ -198,3 +198,35 @@
     padding: var(--space-md);
   }
 }
+
+/* ═══ Rediseño · app ([data-ui="app"]) ═══
+   Panel de marca liso (sin trama, marca de agua ni barrita de acento) y tarjeta plana alineada a la izquierda.
+   En pantallas estrechas la marca queda como franja superior en vez de desaparecer. */
+[data-ui="app"] .login-brand-panel { padding: var(--space-16); background-image: none; }
+[data-ui="app"] .login-brand-watermark, [data-ui="app"] .login-brand-accent { display: none; }
+[data-ui="app"] .login-brand-content { gap: var(--space-6); }
+[data-ui="app"] .login-brand-wordmark img { width: 260px; height: auto; }
+[data-ui="app"] .login-brand-tagline { font: var(--weight-semibold) var(--text-2xl)/var(--leading-snug) var(--font-main); letter-spacing: 0; max-width: 18ch; }
+[data-ui="app"] .login-brand-subtext { font-size: var(--text-md); color: var(--ink-400); max-width: 40ch; }
+[data-ui="app"] .login-form-panel { background: var(--surface-page); }
+[data-ui="app"] .login-shell { gap: var(--space-3); }
+[data-ui="app"] .login-back-btn { align-self: flex-start; }
+[data-ui="app"] .login-card {
+  gap: var(--space-4); padding: var(--space-6); background-color: var(--surface-card) !important; border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg) !important; box-shadow: none;
+}
+[data-ui="app"] .login-header { text-align: left; }
+[data-ui="app"] .login-header h1 { font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+[data-ui="app"] .login-header p { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--text-secondary); }
+[data-ui="app"] .login-google-btn { gap: var(--space-2); }
+[data-ui="app"] .login-google-btn svg { margin-right: var(--space-2); flex: none; }
+[data-ui="app"] .login-hint { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+@media (max-width: 900px) {
+  [data-ui="app"] .login-page { grid-template-rows: auto 1fr; }
+  [data-ui="app"] .login-brand-panel { display: flex; padding: var(--space-8) var(--space-6); }
+  [data-ui="app"] .login-brand-content { gap: var(--space-3); }
+  [data-ui="app"] .login-brand-wordmark img { width: 180px; }
+  [data-ui="app"] .login-brand-subtext { display: none; }
+  [data-ui="app"] .login-brand-tagline { font-size: var(--text-lg); max-width: none; }
+  [data-ui="app"] .login-wordmark { display: none; }
+}
