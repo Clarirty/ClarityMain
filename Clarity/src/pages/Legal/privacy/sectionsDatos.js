@@ -39,7 +39,7 @@ export const SECTIONS_DATOS = [
       table(["Titulares","Categorías de datos"], [
         ["Usuarios",["Identificación y contacto: nombre, documento, correo, teléfono, ciudad, empresa y cargo.","Formación: cursos, avance, asistencia, respuestas, calificaciones, certificados y retroalimentación.","Uso de la Plataforma: usuario, fecha y hora de ingreso, dirección IP, dispositivo, navegador y registros de actividad.","Contenido aportado: comentarios, archivos, trabajos, audios o videos que la persona cargue, e instrucciones que escriba en herramientas de IA."]],
         ["Clientes y clientes potenciales",["Nombre, documento, cargo, empresa, correo y teléfono.","Información contractual, tributaria, de facturación y pago.","Historial de solicitudes, preferencias y comunicaciones."]],
-        ["Visitantes","Nombre, documento, motivo y hora de ingreso y datos de navegación."],
+        ["Visitantes","Datos de navegación."],
       ]),
       "Los datos pueden provenir del propio Titular, de la organización que contrató el servicio, de las referencias que el Titular indique, de fuentes públicas permitidas por la ley o de registros generados por el uso de la Plataforma. Quien suministre datos de terceros deberá contar con la autorización correspondiente.",
     ],
@@ -83,7 +83,6 @@ export const SECTIONS_DATOS = [
       ),
       subtitle("4.3. Visitantes"),
       lettered(
-          "Controlar el ingreso a las instalaciones y proteger personas, bienes e información.",
           "Asegurar el funcionamiento de los sitios web y conocer su uso, conforme a las preferencias de cookies.",
         ),
       subtitle("4.4. Usos excluidos"),
