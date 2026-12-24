@@ -17,12 +17,10 @@ const statusOf = streak => {
 
 /** La racha de una persona en su celda del directorio (la columna ya dice «Racha»). `streak` es null mientras carga o si no se pudo cargar. */
 export const StreakCell = ({ streak }) => (
-  <span className="team-member__metric team-member__streak">
-    <strong>
-      <FlameIcon size={14} lit={Boolean(streak?.practiced_today)} gold={Boolean(streak?.gold_today)} />
-      {streak ? streakDays(streak.current) : '—'}
-    </strong>
-    <small title={statusOf(streak)}>{streak?.gold_today ? 'Día dorado hoy' : statusOf(streak)}</small>
+  <span className={`team-member__streak${streak?.practiced_today ? ' is-lit' : ''}`} title={statusOf(streak)}>
+    <FlameIcon size={14} lit={Boolean(streak?.practiced_today)} gold={Boolean(streak?.gold_today)} />
+    <strong>{streak ? streak.current : '—'}</strong>
+    <span className="sr-only">{streak ? ` ${streak.current === 1 ? 'día' : 'días'}. ${streak.gold_today ? 'Día dorado hoy' : statusOf(streak)}` : ''}</span>
   </span>
 );
 

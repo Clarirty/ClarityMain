@@ -81,8 +81,8 @@ it('muestra la racha de cada persona y, al abrirla, su calendario', async () => 
   });
   await act(async () => root.render(<MemoryRouter><ToastProvider><EquipoManagement /></ToastProvider></MemoryRouter>));
   const rows = [...container.querySelectorAll('.team-member')];
-  expect(rows[0].querySelector('.team-member__streak').textContent).toBe('4 díasDía dorado hoy');
-  expect(rows[1].querySelector('.team-member__streak').textContent).toBe('2 díasAún no practica hoy');
+  expect(rows[0].querySelector('.team-member__streak').textContent).toBe('4 días. Día dorado hoy');
+  expect(rows[1].querySelector('.team-member__streak').textContent).toBe('2 días. Aún no practica hoy');
   await act(async () => rows[0].click());
   await act(async () => { await Promise.resolve(); });
   const card = document.querySelector('.member-streak');
@@ -109,7 +109,7 @@ it('la tabla se ordena al tocar los encabezados y el panel muestra primero lo qu
   await act(async () => root.render(<MemoryRouter><ToastProvider><EquipoManagement /></ToastProvider></MemoryRouter>));
   const names = () => [...container.querySelectorAll('tbody .team-member strong')].filter(node => node.closest('.team-member__identity')).map(node => node.textContent);
   const header = label => [...container.querySelectorAll('thead th')].find(th => th.textContent === label);
-  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['Persona', 'Cursos', 'Diagnóstico', 'Prioridad', 'Racha']);
+  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['Persona', 'Cargo', 'Cursos', 'Diagnóstico', 'Racha', 'Estado']);
   expect(names()).toEqual(['Bea', 'Ana', 'Carla']);
 
   await act(async () => header('Diagnóstico').querySelector('button').click());

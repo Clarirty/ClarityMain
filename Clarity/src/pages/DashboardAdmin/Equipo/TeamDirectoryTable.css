@@ -1,12 +1,9 @@
-/* Tabla con cabecera fija y scroll interno: a la vista caben ocho personas (cabecera de 36px y filas de 56px). */
+/* Directorio como en la captura: filas de una línea de 40 px, sin scroll interno; la cabecera queda fija al bajar. */
 .team-table {
-  --team-head: 36px;
-  --team-row: 56px;
-  max-height: calc(var(--team-head) + var(--team-row) * 8 + 2px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  --team-head: 32px;
+  --team-row: 40px;
+  overflow-x: auto;
+  border-top: 1px solid var(--border-default);
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -23,8 +20,9 @@
   background: var(--surface-sunken);
 }
 .team-table__table tbody td { padding: var(--space-2) var(--space-4); height: var(--team-row); box-sizing: border-box; }
-.team-table__col--name { width: 34%; }
-.team-table__col--priority { width: 18%; }
+.team-table__col--name { width: 24%; }
+.team-table__col--priority { width: 16%; }
+.team-table__col--streak { width: 9%; }
 .team-table .team-member__state { white-space: nowrap; }
 
 /* Encabezado que ordena: todo el ancho de la celda es el botón. */
@@ -52,3 +50,14 @@
 
 .team-table__table tbody tr:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--border-focus); }
 
+
+.team-table__table thead th { background: var(--surface-card); border-bottom: 1px solid var(--border-default); font-size: var(--text-xs); font-weight: var(--weight-regular); color: var(--text-secondary); }
+.team-table__table tbody td { font-size: var(--text-sm); color: var(--text-primary); white-space: nowrap; }
+.team-member__cargo { overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.team-member__courses { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.team-member__score { font-variant-numeric: tabular-nums; }
+.team-table .badge { gap: var(--space-1); }
+.team-member__streak { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border: 1px solid var(--border-default); border-radius: var(--radius-md); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.team-member__streak.is-lit { color: var(--streak-text, var(--streak-fg)); }
+.team-member__streak strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.team-member__streak .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
