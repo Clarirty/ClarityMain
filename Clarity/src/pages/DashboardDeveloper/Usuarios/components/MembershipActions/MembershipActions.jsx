@@ -53,18 +53,21 @@ const MembershipActions = ({ status, onDeactivate, onReactivate, onDelete, membe
   const confirmCopy = {
     deactivate: {
       title: `Suspender ${entityLabel}`,
+      level: 1,
       description: `Esta persona no podrá entrar hasta que reactives su ${entityLabel}. Puedes revertirlo en cualquier momento.`,
       confirmLabel: "Suspender",
       tone: "danger",
     },
     reactivate: {
       title: `Reactivar ${entityLabel}`,
+      level: 1,
       description: "Esta persona podrá volver a entrar.",
       confirmLabel: "Reactivar",
       tone: "default",
     },
     delete: {
       title: `Eliminar ${entityLabel}`,
+      level: 3,
       description: `A diferencia de suspender, esto no se puede deshacer: si necesita ${entityLabel} otra vez, hay que enviarle una invitación nueva.`,
       confirmLabel: "Eliminar",
       tone: "danger",

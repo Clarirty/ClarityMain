@@ -7,10 +7,11 @@ import { plural } from "@/lib/plural";
 import BankDetailPanel from "./BankDetailPanel";
 import PositionSkillsDialog from "./PositionSkillsDialog";
 import ReasonDialog from "./ReasonDialog";
-import { DIALOGS, dialogText } from "../utils/bankDialogs";
+import { DIALOGS, dialogConsequences } from "../utils/bankDialogs";
+import BankQueue from "./BankQueue";
 import {
-  CONTEXT_REASON, CONTEXT_SOURCE, JOB_ERROR, JOB_STATUS, PERSONALIZATION, POSITION_STATE,
-  formatDateTime, formatTime, pendingPositionKeys, rowActions,
+  CONTEXT_REASON, CONTEXT_SOURCE, PERSONALIZATION, POSITION_STATE,
+  formatTime, pendingPositionKeys, rowActions,
 } from "../utils/bankLabels";
 import "./BanksTab.css";
 
@@ -62,14 +63,13 @@ const BanksTab = ({ banks, companies, taxonomy = [] }) => {
     const { bank } = actions;
     const named = bank && { ...bank, positionName: position.name };
     // Una sola acción principal por estado; todo lo demás va al menú.
-    const primaryKind = actions.generate ? "generate" : actions.retry ? "retry" : actions.view ? "view" : null;
+    const primaryKind = actions.generate ? "generate" : actions.retry ? "retry" : null;
     const primary = {
-      generate: <Button size="sm" iconLeft={<Sparkles size={14} />} onClick={() => banks.generate([position.positionKey])} disabled={banks.busy}>Generar</Button>,
-      retry: bank && <Button size="sm" iconLeft={<RefreshCw size={14} />} onClick={() => banks.regenerate(bank.id)} loading={banks.isBusy(`regenerate:${bank.id}`)} disabled={banks.busy}>Reintentar</Button>,
-      view: bank && <Button variant="outline" size="sm" iconLeft={<Eye size={14} />} onClick={() => banks.openDetail(bank.id)}>Ver</Button>,
+      generate: <Button variant="secondary" size="sm" iconLeft={<Sparkles size={14} />} onClick={() => banks.generate([position.positionKey])} disabled={banks.busy}>Generar</Button>,
+      retry: bank && <Button variant="secondary" size="sm" iconLeft={<RefreshCw size={14} />} onClick={() => banks.regenerate(bank.id)} loading={banks.isBusy(`regenerate:${bank.id}`)} disabled={banks.busy}>Reintentar</Button>,
     }[primaryKind] ?? null;
     const items = [
-      actions.view && primaryKind !== "view" && { label: "Ver banco", icon: <Eye size={16} />, onClick: () => banks.openDetail(bank.id) },
+      actions.view && { label: "Ver banco", icon: <Eye size={16} />, onClick: () => banks.openDetail(bank.id) },
       { label: "Competencias", icon: <SlidersHorizontal size={16} />, onClick: () => setSkillsFor({ name: position.name, hasBank: Boolean(bank) }), disabled: banks.busy },
       actions.regenerate && { label: "Regenerar banco", icon: <RefreshCw size={16} />, onClick: () => setDialog({ kind: "regenerate", bank: named, name: position.name }), disabled: banks.busy },
       actions.retire && { label: "Retirar banco", icon: <Trash2 size={16} />, danger: true, onClick: () => setDialog({ kind: "retire", bank: named, name: position.name }), disabled: banks.busy },
@@ -126,7 +126,7 @@ const BanksTab = ({ banks, companies, taxonomy = [] }) => {
           ) : (
             <DataTable>
               <thead>
-                <tr><th>Cargo</th><th>Banco</th><th className="banks-hide-sm">Personalización</th><th className="col-actions">Acciones</th></tr>
+                <tr><th>Cargo</th><th className="col-num">Personas</th><th>Banco</th><th className="banks-hide-sm">Personalización</th><th className="col-actions">Acciones</th></tr>
               </thead>
               <tbody>
                 {overview.positions.map(position => {
@@ -135,9 +135,12 @@ const BanksTab = ({ banks, companies, taxonomy = [] }) => {
                   return (
                     <tr key={position.positionKey}>
                       <td>
-                        <span className="banks-cell-title">{position.name}</span>
-                        <span className="banks-cell-subtitle">{plural(position.people, "persona", "personas")}{position.delivered ? ` · ${plural(position.delivered, "examen entregado", "exámenes entregados")}` : ""}{position.waiting ? ` · ${position.waiting} esperando` : ""}</span>
+                        {bank
+                          ? <button type="button" className="banks-cell-title banks-cell-link" onClick={() => banks.openDetail(bank.id)}>{position.name}</button>
+                          : <span className="banks-cell-title">{position.name}</span>}
+                        {(position.delivered > 0 || position.waiting > 0) && <span className="banks-cell-subtitle">{[position.delivered ? plural(position.delivered, "examen entregado", "exámenes entregados") : null, position.waiting ? `${position.waiting} esperando` : null].filter(Boolean).join(" · ")}</span>}
                       </td>
+                      <td className="col-num">{position.people}</td>
                       <td>
                         <Badge variant={status.variant}>{status.label}</Badge>
                         {bank && (
@@ -156,33 +159,17 @@ const BanksTab = ({ banks, companies, taxonomy = [] }) => {
             </DataTable>
           )}
 
-          <section className="banks-queue" aria-labelledby="banks-queue-title">
-            <h3 id="banks-queue-title">Cola de generación</h3>
-            {jobs.length === 0 ? <InlineEmpty>No hay trabajos en espera ni fallidos.</InlineEmpty> : (
-              <DataTable>
-                <thead><tr><th>Cargo</th><th>Variante</th><th>Estado</th><th>Intentos</th><th>Próximo intento</th></tr></thead>
-                <tbody>
-                  {jobs.map(job => (
-                    <tr key={job.id}>
-                      <td className="col-name">{job.positionName ?? "—"}</td>
-                      <td className="col-muted">{job.variantNo ?? "—"}</td>
-                      <td>
-                        <Badge variant={JOB_STATUS[job.status]?.variant}>{JOB_STATUS[job.status]?.label ?? job.status}</Badge>
-                        {job.errorCode && <span className="banks-queue__error">{JOB_ERROR[job.errorCode] ?? job.errorCode}</span>}
-                      </td>
-                      <td className="col-muted">{job.attempts}/{job.maxAttempts}</td>
-                      <td className="col-muted">{["queued", "retrying", "waiting_quota"].includes(job.status) ? formatDateTime(job.nextAttemptAt) : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </DataTable>
-            )}
-          </section>
+          <BankQueue jobs={jobs} />
         </>
       )}
 
       {banks.detailId && (
-        <BankDetailPanel detail={detail} error={banks.detailError} isLoading={banks.isLoadingDetail} onClose={banks.closeDetail} onFlag={question => setDialog({ kind: "flag", question })} isBusy={banks.isBusy} />
+        <BankDetailPanel
+          detail={detail} error={banks.detailError} isLoading={banks.isLoadingDetail} onClose={banks.closeDetail} isBusy={banks.isBusy}
+          onFlag={question => setDialog({ kind: "flag", question })}
+          onRetire={() => setDialog({ kind: "retire", bank: detail, name: detail.positionName })}
+          onRegenerate={() => setDialog({ kind: "regenerate", bank: detail, name: detail.positionName })}
+        />
       )}
 
       {skillsFor && (
@@ -196,7 +183,7 @@ const BanksTab = ({ banks, companies, taxonomy = [] }) => {
       {dialog && (
         <ReasonDialog
           {...DIALOGS[dialog.kind]}
-          description={dialogText(dialog, company?.name ?? "la empresa")}
+          consequences={dialogConsequences(dialog, company?.name ?? "la empresa")}
           isSubmitting={Boolean(dialog && banks.busy)}
           onConfirm={confirmDialog}
           onClose={closeDialog}

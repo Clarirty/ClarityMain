@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import { Alert } from '@/components/feedback';
-import { Info, MessageCircleHeart, Pencil, X } from 'lucide-react';
+import { Check, Info, MessageCircleHeart, Pencil, X } from 'lucide-react';
 import { useInFlight } from '@/hooks/useInFlight';
 import { saveLearningContext, learningScope } from '../services/coursesService';
 import PlanComposer, { MAX_SKILLS } from './PlanComposer';
@@ -26,11 +26,15 @@ const draftOf = context => ({
 const isBlank = value => (Array.isArray(value) ? value.length === 0 : !value.trim());
 const reducedMotion = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
+/** Cuántas áreas se ofrecen en la tarjeta; el resto se elige dentro del chat, con buscador. */
+const CARD_SKILLS = 5;
+
 const Bubble = ({ children, hint }) => <p className="plan-chat__bubble">{children}{hint && <small>{hint}</small>}</p>;
 const Typing = () => <p className="plan-chat__bubble plan-chat__typing" role="status" aria-label="Escribiendo…"><span /><span /><span /></p>;
 
 /**
- * LearningContextPanel — el plan de estudio personal: una nubecita flotante que abre un chat corto. No es un bot: son
+ * LearningContextPanel — el plan de estudio personal: una tarjeta con las áreas que se quieren reforzar y un botón que
+ * abre un chat corto. No es un bot: son
  * cuatro preguntas que aparecen una a una ("escribiendo…"), y las respuestas se guardan como contexto para sugerir
  * cursos (las áreas elegidas llenan "Tu espacio personal"). Con un plan guardado, el chat abre con las respuestas y
  * cada una se puede tocar para cambiarla.
@@ -43,6 +47,8 @@ export default function LearningContextPanel({ context, learner, taxonomy, onSav
   const bodyRef = useRef(null);
   const delay = reducedMotion() ? 0 : typingMs;
   const [isOpen, setIsOpen] = useState(false);
+  // Lo marcado en la tarjeta; entra a la conversación al abrirla.
+  const [picked, setPicked] = useState(() => context?.interested_skill_ids || []);
   const [draft, setDraft] = useState(() => draftOf(context));
   // `step`: la pregunta en curso (STEPS.length = terminado). `reached`: hasta dónde llegó (para volver tras editar).
   const [step, setStep] = useState(context ? STEPS.length : 0);
@@ -64,7 +70,14 @@ export default function LearningContextPanel({ context, learner, taxonomy, onSav
   useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight; }, [isOpen, step, revealed, error]);
 
   const goTo = (next, animate = true) => { setStep(next); setRevealed(animate && delay ? 0 : Infinity); };
-  const open = () => { setIsOpen(true); setRevealed(delay ? 0 : Infinity); };
+  const open = () => {
+    setDraft(previous => ({ ...previous, interested_skill_ids: picked }));
+    setIsOpen(true);
+    setRevealed(delay ? 0 : Infinity);
+  };
+  const cardSkills = [...taxonomy].sort((a, b) => Number(Boolean(context?.interested_skill_ids?.includes(b.id))) - Number(Boolean(context?.interested_skill_ids?.includes(a.id))))
+    .slice(0, Math.max(CARD_SKILLS, context?.interested_skill_ids?.length || 0));
+  const toggleSkill = id => setPicked(current => (current.includes(id) ? current.filter(item => item !== id) : [...current, id].slice(0, MAX_SKILLS)));
   const close = () => { setIsOpen(false); launcherRef.current?.focus(); };
 
   // Al responder sigue a la próxima pregunta; si estaba editando una respuesta, vuelve a donde iba.
@@ -91,8 +104,28 @@ export default function LearningContextPanel({ context, learner, taxonomy, onSav
   };
   const unchanged = JSON.stringify(draft) === JSON.stringify(draftOf(context));
 
-  return <div className="learning-context-panel">
-    {isOpen && <section id={panelId} className="learning-context-panel__card" role="dialog" aria-modal="false" aria-labelledby={`${panelId}-title`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
+  return <>
+    <div className="plan-card">
+      <strong>Tu plan personal</strong>
+      <p>{context?.goal_summary ? `Tu contexto: ${context.goal_summary}` : 'Cuéntanos qué quieres lograr y te sugerimos cursos que vayan contigo.'}</p>
+      {cardSkills.length > 0 && <>
+        <span className="plan-card__label" id={`${panelId}-areas`}>Áreas que quieres reforzar</span>
+        <div className="plan-card__chips" role="group" aria-labelledby={`${panelId}-areas`}>
+          {cardSkills.map(skill => {
+            const on = picked.includes(skill.id);
+            return <button key={skill.id} type="button" className={`plan-composer__chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => toggleSkill(skill.id)}>
+              {skill.skill}
+            </button>;
+          })}
+        </div>
+      </>}
+      <div className="plan-card__actions">
+        <Button ref={launcherRef} type="button" size="sm" className="plan-card__open" aria-expanded={isOpen} aria-controls={panelId} onClick={open}>{context ? 'Actualizar mi plan' : 'Armar mi plan'}</Button>
+        <span>{picked.length} {picked.length === 1 ? 'área elegida' : 'áreas elegidas'}</span>
+      </div>
+    </div>
+    {isOpen && <div className="learning-context-panel">
+      <section id={panelId} className="learning-context-panel__card" role="dialog" aria-modal="false" aria-labelledby={`${panelId}-title`} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
       <header className="learning-context-panel__heading">
         <span className="learning-context-panel__avatar" aria-hidden="true"><MessageCircleHeart size={20} /></span>
         <div><h2 id={`${panelId}-title`}>Tu plan de estudio</h2><p>Para sugerirte cursos que vayan contigo</p></div>
@@ -117,16 +150,8 @@ export default function LearningContextPanel({ context, learner, taxonomy, onSav
           ? <PlanComposer key={step} step={STEPS[step]} value={draft[STEPS[step].field]} taxonomy={taxonomy} disabled={typing} onAnswer={answer} />
           : <Button type="button" onClick={save} loading={isSaving} disabled={typing || unchanged || draft.goal_summary.trim().length < 10}>{context ? 'Guardar cambios' : 'Guardar mi plan'}</Button>}
       </footer>
-    </section>}
+    </section>
 
-    <button ref={launcherRef} className={`learning-context-panel__launcher${isOpen ? ' is-open' : ''}`} type="button" aria-expanded={isOpen} aria-controls={panelId} aria-label={isOpen ? 'Cerrar tu plan de estudio' : undefined} onClick={() => (isOpen ? close() : open())}>
-      {isOpen ? <X size={22} aria-hidden="true" /> : <>
-        <span className="learning-context-panel__launcher-icon" aria-hidden="true"><MessageCircleHeart size={20} /></span>
-        <span className="learning-context-panel__launcher-text">
-          <strong>{context ? '¿Sigue igual tu plan?' : '¿Tienes un plan de estudio personal?'}</strong>
-          <small>{context ? 'Actualízalo cuando quieras' : 'Cuéntanoslo y te sugerimos cursos'}</small>
-        </span>
-      </>}
-    </button>
-  </div>;
+    </div>}
+  </>;
 }

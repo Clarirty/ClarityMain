@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { UserPlus } from "lucide-react";
-import { Alert } from "@/components/feedback";
-import { Button, SlideOver } from "@/components/ui";
+import { Alert, Modal } from "@/components/feedback";
+import { Button } from "@/components/ui";
 import { Input } from "@/components/form";
 import { inviteAdmin } from "../../services/adminService";
 import { useInFlight } from "@/hooks/useInFlight";
@@ -50,17 +50,15 @@ const InviteAdminDialog = ({ onInvited }) => {
         Invitar administrador
       </Button>
 
-      <SlideOver isOpen={open} onClose={close} title="Invitar administrador">
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <p style={{ margin: 0, color: "var(--clr-text-muted)", fontSize: "0.85rem" }}>
-            Se enviará un correo de invitación para unirse al panel de Clarity Learning.
-          </p>
+      <Modal isOpen={open} onClose={close} title="Invitar administrador" size="sm">
+        <form onSubmit={handleSubmit} className="modal-form">
           <Input label="Nombre" required autoFocus fullWidth placeholder="Nombre y apellido" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} />
           <Input label="Correo electrónico" type="email" required fullWidth placeholder="admin@clarity.com" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldErrors.email} />
+          <p className="modal-form__hint">Se enviará un correo de invitación para unirse al panel de Clarity Learning.</p>
           {error && <Alert variant="danger">{error}</Alert>}
           {success && <Alert variant="success">{success}</Alert>}
 
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+          <div className="modal-actions">
             <Button type="button" variant="ghost" onClick={close} disabled={isSubmitting}>
               Cancelar
             </Button>
@@ -69,7 +67,7 @@ const InviteAdminDialog = ({ onInvited }) => {
             </Button>
           </div>
         </form>
-      </SlideOver>
+      </Modal>
     </>
   );
 };

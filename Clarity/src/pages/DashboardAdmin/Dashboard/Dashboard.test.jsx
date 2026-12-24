@@ -8,6 +8,7 @@ vi.mock('./report/useCompanyReport', () => ({ useCompanyReport }));
 vi.mock('@/lib/apiRequest', () => ({ apiRequest }));
 vi.mock('./DecisionRadar', () => ({ default: ({ rows, personName }) => <div data-testid="radar">{personName || 'Equipo'}: {rows.map(row => `${row.area} ${row.score}%`).join(', ')}</div> }));
 vi.mock('./report/ManagementReport', () => ({ default: ({ report }) => <div data-testid="detail">Detalle de {report.people.length} personas</div> }));
+import { MemoryRouter } from 'react-router-dom';
 import Dashboard from './Dashboard';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -67,7 +68,7 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); useCompanyReport.mockReset(); apiRequest.mockReset(); });
 
 it('muestra el equipo y, al elegir una persona arriba, la compara y muestra su antes y después', async () => {
-  await act(async () => root.render(<Dashboard />));
+  await act(async () => root.render(<MemoryRouter><Dashboard /></MemoryRouter>));
   await flush();
   expect(container.querySelector('[data-testid="radar"]').textContent).toContain('Equipo: Comunicación 42%');
   expect(container.querySelector('.admin-dashboard__priority-item').textContent).toContain('Escucha activa');
@@ -102,11 +103,11 @@ it('muestra el equipo y, al elegir una persona arriba, la compara y muestra su a
 const openTab = label => act(async () => [...container.querySelectorAll('[role="tab"]')].find(tab => tab.textContent === label).click());
 
 it('un grupo pide el informe solo de sus integrantes; el Detallado no muestra filtros y ve a todo el equipo', async () => {
-  await act(async () => root.render(<Dashboard />));
+  await act(async () => root.render(<MemoryRouter><Dashboard /></MemoryRouter>));
   await flush();
   await pick('Recursos Humanos');
   expect(useCompanyReport).toHaveBeenLastCalledWith({ person: '', cargo: '', area: '', group: 'g1' });
-  expect(container.querySelector('.admin-dashboard__radar h2').textContent).toBe('Recursos Humanos');
+  expect(container.querySelector('.admin-dashboard__radar h3').textContent).toBe('Recursos Humanos');
   expect(container.querySelector('.person-journey')).toBeNull();
 
   await openTab('Detallado');
@@ -134,7 +135,7 @@ it('un grupo pide el informe solo de sus integrantes; el Detallado no muestra fi
 it('muestra la falta de datos sin dibujar un resultado de cero para una persona pendiente', async () => {
   useCompanyReport.mockReturnValue({ loading: false, error: null, retry: vi.fn(), report: {
     threshold: 70,
-    summary: { people: 1, assessed: 0, atRisk: { count: 0 } },
+    summary: { people: 2, assessed: 1, atRisk: { count: 0 } },
     courses: { overdue: 0 }, areas: [],
     people: [{ id: 'u2', name: 'Luis Díaz', cargo: 'Analista', overall: null, pending: true, gapsCount: 0, needsAttention: true, courses: { overdue: 0 }, skillDetails: [] }],
   } });
@@ -143,9 +144,9 @@ it('muestra la falta de datos sin dibujar un resultado de cero para una persona 
     if (path === '/learning-insights/people/u2/journey') return { ...journey, person: { id: 'u2', name: 'Luis Díaz' }, activity: { courses: { total: 0, completed: 0, inProgress: 0, overdue: 0, items: [] }, challenges: { assigned: 0, started: 0, completed: 0, averageFirst: null, averageBest: null, items: [] } }, diagnostics: { count: 0, first: null, latest: null, change: null }, competencies: [], summary: { worked: 0, measuredWorked: 0, improvedWorked: 0, declinedWorked: 0 } };
     throw new Error(`ruta inesperada ${path}`);
   });
-  await act(async () => root.render(<Dashboard />));
+  await act(async () => root.render(<MemoryRouter><Dashboard /></MemoryRouter>));
   await flush();
-  expect(container.textContent).toContain('Sin datos');
+  expect(container.textContent).toContain('Aparecerá cuando completen sus diagnósticos.');
   await pick('Luis Díaz');
   await flush();
   expect(container.textContent).toContain('Esta persona aún no tiene áreas evaluadas.');
@@ -164,7 +165,7 @@ it('si falla el antes y después, lo dice y deja reintentar sin romper el resto'
     if (fail) throw new Error('Sin conexión');
     return journey;
   });
-  await act(async () => root.render(<Dashboard />));
+  await act(async () => root.render(<MemoryRouter><Dashboard /></MemoryRouter>));
   await flush();
   await pick('Ana Pérez');
   await flush();
@@ -174,4 +175,13 @@ it('si falla el antes y después, lo dice y deja reintentar sin romper el resto'
   await act(async () => [...container.querySelectorAll('.person-journey button')].find(button => button.textContent === 'Reintentar').click());
   await flush();
   expect(container.querySelector('.person-journey').textContent).toContain('Sí: mejoró tras practicar');
+});
+
+it('sin ningún diagnóstico muestra un solo aviso con el avance del equipo', async () => {
+  useCompanyReport.mockReturnValue({ loading: false, error: null, retry: vi.fn(), report: { threshold: 70, summary: { people: 3, assessed: 0, atRisk: { count: 0 } }, courses: {}, areas: [], people: [] } });
+  await act(async () => root.render(<MemoryRouter><Dashboard /></MemoryRouter>));
+  await flush();
+  expect(container.textContent).toContain('Aún no hay diagnósticos');
+  expect(container.textContent).toContain('Van 0 de 3');
+  expect(container.querySelector('.admin-dashboard__filters')).toBeNull();
 });

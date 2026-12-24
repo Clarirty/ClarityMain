@@ -5,6 +5,7 @@ import { Input, Select } from "@/components/form";
 import { apiRequest } from "@/lib/apiRequest";
 import { plural } from "@/lib/plural";
 import { dateInDays, endOfLocalDay, tomorrowText } from "../assignmentSummary";
+import PeopleChecklist from "./PeopleChecklist";
 import "./AssignCourseDialog.css";
 
 // Tope por asignación que acepta el servidor (MAX_PEOPLE_PER_ASSIGNMENT).
@@ -81,7 +82,7 @@ const AssignCourseDialog = ({ people, initialUserIds = [], onClose, onAssigned }
   );
 
   return (
-    <Modal isOpen onClose={onClose} title="Asignar un curso" size="md" footer={footer} hideClose={isSubmitting} closeOnOverlay={!isSubmitting}>
+    <Modal isOpen onClose={onClose} title="Asignar curso" size="md" footer={footer} hideClose={isSubmitting} closeOnOverlay={!isSubmitting}>
       <div className="assign-course">
         {loadError && <Alert variant="danger">{loadError}</Alert>}
         {!catalog && !loadError && <LoadingState label="Cargando cursos…" />}
@@ -103,20 +104,13 @@ const AssignCourseDialog = ({ people, initialUserIds = [], onClose, onAssigned }
             <fieldset className="assign-course__people">
               <legend>Personas ({selected.size} seleccionadas)</legend>
               <Input aria-label="Buscar personas" placeholder="Buscar por nombre, correo o cargo" fullWidth value={query} onChange={event => setQuery(event.target.value)} />
-              {visible.length === 0 ? <p className="assign-course__empty">No encontramos personas.</p> : (
+              {visible.length === 0 ? <p className="people-list-empty">No encontramos personas.</p> : (
                 <>
-                  <label className="assign-course__row assign-course__row--all">
+                  <label className="assign-course__all">
                     <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} />
                     <span>{query.trim() ? "Seleccionar las que se ven" : "Seleccionar todas"}</span>
                   </label>
-                  <div className="assign-course__list">
-                    {visible.map(person => (
-                      <label key={person.id} className="assign-course__row">
-                        <input type="checkbox" checked={selected.has(person.id)} onChange={() => toggle(person.id)} />
-                        <span><strong>{person.name}</strong><small>{person.cargo}</small></span>
-                      </label>
-                    ))}
-                  </div>
+                  <PeopleChecklist people={visible.map(person => ({ id: person.id, name: person.name, detail: person.cargo }))} isChecked={id => selected.has(id)} onToggle={toggle} />
                 </>
               )}
             </fieldset>

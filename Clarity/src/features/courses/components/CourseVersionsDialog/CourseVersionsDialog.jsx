@@ -1,10 +1,8 @@
 import React from "react";
-import { Modal } from "@/components/feedback";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, SlideOver } from "@/components/ui";
 import { lessonCount } from "@/lib/courseContent";
-import { COURSE_STATUS, REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "../../constants/courseConfig";
+import CourseStatusBadge from "../CourseStatusBadge/CourseStatusBadge";
 import { buildCourseActions } from "../../utils/courseActions";
-import { versionLabel } from "../../utils/courseVersions";
 import "./CourseVersionsDialog.css";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -22,23 +20,16 @@ const CourseVersionsDialog = ({ family, reviewMode, canCreateVersion, currentRev
   const title = family.representative.title;
 
   return (
-    <Modal
+    <SlideOver
       isOpen
       onClose={onClose}
-      title={`Versiones de «${title}»`}
-      size="lg"
-      footer={
-        <Button variant="ghost" onClick={onClose}>
-          Cerrar
-        </Button>
-      }
+      title="Versiones del curso"
+      description={title}
+      size="md"
     >
       <ul className="course-versions">
         {family.versions.map((course) => {
           const isCurrent = family.current?.id === course.id;
-          const statusLabel = reviewMode
-            ? REVIEW_STATUS.find((status) => status.value === course.review_status)?.label
-            : COURSE_STATUS.find((status) => status.value === course.status)?.label;
           const actions = buildCourseActions(course, {
             reviewMode,
             currentReviewerId,
@@ -51,24 +42,22 @@ const CourseVersionsDialog = ({ family, reviewMode, canCreateVersion, currentRev
           return (
             <li key={course.id} className={`course-versions__item ${isCurrent ? "course-versions__item--current" : ""}`}>
               <div className="course-versions__info">
-                <span className="course-versions__label">{versionLabel(course)}</span>
+                <span className="course-versions__label">Versión {course.version || "1.0"}</span>
                 <div className="course-versions__badges">
-                  <Badge variant={reviewMode ? REVIEW_STATUS_VARIANT[course.review_status] : course.status === "published" ? "success" : "neutral"} size="sm">
-                    {statusLabel ?? course.review_status}
-                  </Badge>
+                  <CourseStatusBadge course={course} reviewMode={reviewMode} />
                   {isCurrent && (
                     <Badge variant="success" size="sm">
                       Vigente
                     </Badge>
                   )}
-                  {course.status === "archived" && (
+                  {!reviewMode && course.status === "archived" && (
                     <Badge variant="neutral" size="sm">
                       Archivada
                     </Badge>
                   )}
                 </div>
                 <span className="course-versions__meta">
-                  Creada el {formatDate(course.created_at)} · {lessonCount(course)} bloques
+                  Creada el {formatDate(course.created_at)} · {lessonCount(course)} {lessonCount(course) === 1 ? "bloque" : "bloques"}
                 </span>
               </div>
 
@@ -94,7 +83,7 @@ const CourseVersionsDialog = ({ family, reviewMode, canCreateVersion, currentRev
           );
         })}
       </ul>
-    </Modal>
+    </SlideOver>
   );
 };
 

@@ -1,28 +1,24 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { SectionHeader } from '@/components/layout';
-import { Card, EmptyState, SlideOver } from '@/components/ui';
-import { LoadingState } from '@/components/feedback';
-import { ClipboardList, Info, Search } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FlaskConical, Info, Search } from 'lucide-react';
+import { Button, EmptyState } from '@/components/ui';
+import { LoadError, RowsSkeleton, TicketFormModal } from '@/components/feedback';
 import { apiRequest } from '@/lib/apiRequest';
 import { apiFetch, ApiError } from '@/lib/apiClient';
-import { ExamPreviewCard } from '@/features/laboratory/components/ExamPreviewCard';
-import { ExamEditPage } from '@/features/laboratory/components/ExamEditPage';
-import { VersionResultsPanel } from '@/features/laboratory/components/VersionResultsPanel';
 import { downloadPdf } from '@/features/laboratory/downloadPdf';
-import '@/features/laboratory/components/ExamSidebar.css';
+import FichaCard from './FichaCard';
+import FichaDrawer from './FichaDrawer';
 import './LaboratorioEmpresa.css';
 
 export default function LaboratorioEmpresa() {
+  const navigate = useNavigate();
   const [fichas, setFichas] = useState(null);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
-  const [targetContext, setTargetContext] = useState(null);
-  const [versionDetail, setVersionDetail] = useState(null);
-  const [detailError, setDetailError] = useState(null);
-  const [isLoadingContext, setIsLoadingContext] = useState(false);
-  const [isLoadingVersion, setIsLoadingVersion] = useState(false);
-  const selectedIdRef = useRef(null);
+  const [downloadError, setDownloadError] = useState('');
+  const [requesting, setRequesting] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -30,50 +26,18 @@ export default function LaboratorioEmpresa() {
       .then(data => setFichas(data.fichas || []))
       .catch(cause => { if (cause.name !== 'AbortError') setError(cause); });
     return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!selected) return;
-    const controller = new AbortController();
-    apiRequest(`/company-profile/laboratory/targets/${selected.user.id}/context`, { signal: controller.signal })
-      .then(setTargetContext)
-      .catch(cause => { if (cause.name !== 'AbortError') setDetailError(cause); })
-      .finally(() => { if (!controller.signal.aborted) setIsLoadingContext(false); });
-    return () => controller.abort();
-  }, [selected]);
+  }, [reloadKey]);
 
   const filtered = useMemo(() => (fichas || []).filter(ficha =>
     `${ficha.jobTitle} ${ficha.user?.full_name} ${ficha.user?.email}`.toLocaleLowerCase('es')
       .includes(query.trim().toLocaleLowerCase('es'))
   ), [fichas, query]);
 
-  const openFicha = ficha => {
-    selectedIdRef.current = ficha.user.id;
-    setSelected(ficha);
-    setTargetContext(null);
-    setVersionDetail(null);
-    setDetailError(null);
-    setIsLoadingContext(true);
-  };
-
-  const openVersion = async version => {
-    const userId = selectedIdRef.current;
-    setDetailError(null);
-    setIsLoadingVersion(true);
-    try {
-      const detail = await apiRequest(`/company-profile/laboratory/versions/${version.id}`);
-      if (selectedIdRef.current === userId) setVersionDetail(detail);
-    } catch (cause) { if (selectedIdRef.current === userId) setDetailError(cause); }
-    finally { if (selectedIdRef.current === userId) setIsLoadingVersion(false); }
-  };
-
-  const closeFicha = () => {
-    selectedIdRef.current = null;
-    setSelected(null);
-  };
+  const openFicha = ficha => { setDownloadError(''); setSelected(ficha); };
+  const retry = () => { setError(null); setReloadKey(key => key + 1); };
 
   const downloadReport = async examId => {
-    setDetailError(null);
+    setDownloadError('');
     try {
       const response = await apiFetch(`/company-profile/laboratory/versions/${examId}/report`);
       if (!response.ok) {
@@ -83,29 +47,33 @@ export default function LaboratorioEmpresa() {
       const disposition = response.headers.get('Content-Disposition') || '';
       const filename = disposition.match(/filename="([^"]+)"/)?.[1] || `examen-diagnostico-${examId}.pdf`;
       downloadPdf({ filename, blob: await response.blob() });
-    } catch (cause) { setDetailError(cause); }
+    } catch (cause) { setDownloadError(cause.message); }
   };
 
-  if (error) return <EmptyState icon={<Info size={30} />} title="No pudimos cargar el laboratorio" description={error.message} />;
-  if (!fichas) return <LoadingState label="Cargando las evaluaciones de tu empresa…" />;
+  const header = <header className="company-lab__header">
+    <h1>Laboratorio</h1>
+    <p>Fichas de diagnóstico de tu empresa · solo consulta y descarga</p>
+  </header>;
+
+  if (error) return <div className="company-lab">{header}<LoadError title="No pudimos cargar esta sección" description={error.message} onRetry={retry} /></div>;
+  if (!fichas) return <div className="company-lab">{header}<RowsSkeleton label="Cargando las evaluaciones de tu empresa…" /></div>;
+
   return <div className="company-lab">
-    <SectionHeader badge="Gestión de la empresa" title="Laboratorio" subtitle="Consulta las fichas diagnósticas ya creadas para tu equipo. Las nuevas evaluaciones se solicitan al equipo de Clarity." />
-    <Card className="company-lab__content">
-      <div className="company-lab__toolbar">
-        <div><h2>Fichas diagnósticas</h2><p>Resultados y estado por persona de tu organización. Abre una ficha para revisar sus competencias.</p></div>
-        <label><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar persona o cargo" /></label>
-      </div>
-      {!filtered.length
-        ? <EmptyState variant="soft" icon={<ClipboardList size={30} />} title={query ? 'No encontramos fichas' : 'Aún no hay fichas diagnósticas'} description={query ? 'Prueba con otra búsqueda.' : 'Cuando se creen diagnósticos para tu empresa, podrás revisarlos aquí.'} />
-        : <div className="exams-grid">{filtered.map(ficha => <ExamPreviewCard key={ficha.id} exam={ficha} onOpen={openFicha} />)}</div>}
-    </Card>
-    <SlideOver isOpen={Boolean(selected)} onClose={closeFicha} title={selected?.user.full_name || 'Ficha diagnóstica'} description={selected?.jobTitle} size="xl">
-      {selected && <div className="exam-sidebar">
-        {detailError && <p className="company-lab__error" role="alert">{detailError.message}</p>}
-        {versionDetail
-          ? <VersionResultsPanel key={versionDetail.exam.id} detail={versionDetail} onClose={() => setVersionDetail(null)} />
-          : <ExamEditPage ficha={selected} jobTitle={selected.jobTitle} resolvedData={{ skills: selected.skills || [] }} selectedSkillIds={selected.skillIds || []} targetContext={targetContext} isLoadingTargetContext={isLoadingContext} isLoadingDetail={isLoadingVersion} onOpenVersion={openVersion} onDownloadReport={downloadReport} />}
-      </div>}
-    </SlideOver>
+    {header}
+    {!fichas.length
+      ? <div className="company-lab__empty"><EmptyState icon={<FlaskConical size={24} />} title="Aún no tienes fichas diagnósticas" description="Pide la primera evaluación al equipo de Clarity." action={<Button size="sm" onClick={() => navigate('/admin/soporte')}>Ir a Soporte</Button>} /></div>
+      : <>
+        <div className="company-lab__notice">
+          <Info size={16} aria-hidden="true" />
+          <div><strong>Las evaluaciones nuevas las prepara el equipo de Clarity</strong><p>Pídelas por Soporte e indica el cargo y las personas.</p></div>
+          <Button variant="outline" size="sm" onClick={() => setRequesting(true)}>Pedir evaluación</Button>
+        </div>
+        <label className="company-lab__search"><Search size={16} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por persona o cargo" aria-label="Buscar ficha" /></label>
+        {filtered.length
+          ? <div className="company-lab__grid">{filtered.map(ficha => <FichaCard key={ficha.id} ficha={ficha} onOpen={openFicha} />)}</div>
+          : <div className="company-lab__empty"><EmptyState icon={<Search size={24} />} title="No encontramos fichas" description="Prueba con otra búsqueda." /></div>}
+      </>}
+    {selected && <FichaDrawer key={selected.id} ficha={selected} onClose={() => setSelected(null)} onDownloadReport={downloadReport} downloadError={downloadError} />}
+    {requesting && <TicketFormModal isOpen onClose={() => setRequesting(false)} initialData={{ title: 'Pedir evaluación', description: 'Necesitamos una evaluación de diagnóstico. Cargo y personas: ' }} />}
   </div>;
 }

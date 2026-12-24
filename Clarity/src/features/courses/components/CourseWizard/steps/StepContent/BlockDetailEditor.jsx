@@ -1,57 +1,43 @@
 import React from "react";
-import { ChevronLeft } from "lucide-react";
 import RichTextEditor from "@/components/ui/RichTextEditor/RichTextEditor";
+import VideoUploader from "@/components/ui/VideoUploader/VideoUploader";
 import QuizBlockEditor from "./QuizBlockEditor";
+import { pieceType } from "./pieceInfo";
 
-/** Vista de edición de una pieza de contenido: título y, según el tipo, texto enriquecido o quiz. */
-const BlockDetailEditor = ({ block, hasUnsavedChanges, onBack, onUpdate }) => {
+/** Detalle de la pieza elegida: título y, según el tipo, texto enriquecido, video o quiz. */
+const BlockDetailEditor = ({ block, onUpdate }) => {
+  const { label, icon: Icon } = pieceType(block.type);
   return (
-    <div className="step-content-detail fade-in">
-      {/* Barra superior de navegación y estado de guardado */}
-      <div className="step-content-detail__header-bar">
-        <button
-          type="button"
-          className="detail-back-link"
-          onClick={() => onBack()}
-        >
-          <ChevronLeft size={16} />
-          <span>Volver a los bloques</span>
-        </button>
+    <>
+      <span className="pdetail__type"><Icon size={14} aria-hidden="true" />{label}</span>
+      <label className="pdetail__field">
+        <span>Título de la pieza</span>
+        <input
+          type="text"
+          className="pdetail__input detail-editor-card__title-input"
+          value={block.title || ""}
+          onChange={(e) => onUpdate(block.id, { title: e.target.value })}
+          placeholder="Ej.: Cómo abrir la llamada"
+        />
+      </label>
 
-        <div className="detail-save-indicator">
-          <span className={`save-status-dot ${hasUnsavedChanges ? "save-status-dot--pending" : ""}`} />
-          <span className="save-status-text">
-            {hasUnsavedChanges ? "Cambios sin guardar" : "Todo guardado"}
-          </span>
-        </div>
-      </div>
-
-      {/* Tarjeta Editor Principal */}
-      <div className="detail-editor-card">
-        <div className="detail-editor-card__header">
-          <input
-            type="text"
-            className="detail-editor-card__title-input"
-            value={block.title || ""}
-            onChange={(e) => onUpdate(block.id, { title: e.target.value })}
-            placeholder="Título de la lección o tema..."
-          />
-        </div>
-
-        <div className="detail-editor-card__body">
-          {block.type === "rich_text" && (
-            <RichTextEditor
-              value={block.data?.text || ""}
-              onChange={(text) => onUpdate(block.id, { data: { text } })}
-              placeholder="Escribe el contenido de lectura aquí. Usa la barra superior para agregar Títulos, Idea Clave, Citas o Fórmulas..."
-              minHeight={340}
-            />
-          )}
-
-          {block.type === "quiz" && <QuizBlockEditor block={block} onUpdate={onUpdate} />}
-        </div>
-      </div>
-    </div>
+      {block.type === "rich_text" && (
+        <RichTextEditor
+          value={block.data?.text || ""}
+          onChange={(text) => onUpdate(block.id, { data: { text } })}
+          placeholder="Escribe el contenido de lectura aquí. Usa la barra superior para agregar títulos, ideas clave, citas o fórmulas."
+          minHeight={320}
+        />
+      )}
+      {block.type === "video" && (
+        <VideoUploader
+          value={block.data}
+          onChange={(data) => onUpdate(block.id, { data })}
+          onRemove={() => onUpdate(block.id, { data: { url: "", provider: "", thumbnail: "" } })}
+        />
+      )}
+      {block.type === "quiz" && <QuizBlockEditor block={block} onUpdate={onUpdate} />}
+    </>
   );
 };
 

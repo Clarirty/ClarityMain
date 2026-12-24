@@ -7,6 +7,9 @@ import { SkillsSummaryCard, TargetContextPanel } from "./TargetContextPanel";
 import "./ExamPages.css";
 import "./TargetDossier.css";
 
+// Debe coincidir con MAX_VERSIONS del backend (services/diagnostic/diagnosticRetention.js).
+const MAX_VERSIONS = 3;
+
 /**
  * Ficha de solo lectura de una persona evaluada: cuatro bloques encuadrados al
  * mismo ancho (cabecera del trabajador, historial horizontal de versiones,
@@ -41,6 +44,9 @@ export const ExamEditPage = ({
     <div className="exam-pg fade-in">
       {cargoChanged && <Alert variant="info" icon={<Info size={18} />}>
         El cargo actual es {targetContext.worker.cargo}. Revisa las habilidades de este cargo y genera una versión nueva; el resultado anterior corresponde a {ficha.jobTitle}.
+      </Alert>}
+      {onGenerateNextVersion && ficha.versions?.length >= MAX_VERSIONS && <Alert variant="warning" title={`Se conservan ${MAX_VERSIONS} versiones`}>
+        Al generar la siguiente se eliminará la versión más antigua (v{ficha.versions[ficha.versions.length - 1].version}).
       </Alert>}
       <Card className="exam-pg__card exam-dossier__hero">
         <div className="exam-dossier__hero-top">

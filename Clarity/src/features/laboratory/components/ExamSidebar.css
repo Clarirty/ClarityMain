@@ -7,3 +7,17 @@
   .exam-sidebar .exam-dossier__company-grid,
   .exam-sidebar .exam-dossier__skills-grid { grid-template-columns: 1fr; }
 }
+
+/* ═══ Rediseño · ficha dentro del panel (captura DevFichaEx): secciones planas separadas por un filete, sin tarjetas dentro del panel. */
+[data-ui="app"] .exam-sidebar .exam-pg { gap: var(--space-4); }
+[data-ui="app"] .exam-sidebar .card.exam-pg__card { padding: 0 0 var(--space-4); border: 0; border-bottom: 1px solid var(--border-default); border-radius: 0; background: transparent; box-shadow: none; }
+[data-ui="app"] .exam-sidebar .card.exam-pg__card:last-child { border-bottom: 0; }
+[data-ui="app"] .exam-sidebar .exam-dossier__section-icon { display: none; }
+[data-ui="app"] .exam-sidebar .exam-dossier__section-title { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+[data-ui="app"] .exam-sidebar .exam-dossier__kpis div { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: transparent; }
+[data-ui="app"] .exam-sidebar .exam-dossier__goal,
+[data-ui="app"] .exam-sidebar .exam-dossier__company-item,
+[data-ui="app"] .exam-sidebar .exam-dossier__skill-card { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: transparent; box-shadow: none; }
+[data-ui="app"] .exam-sidebar .ver-card { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: transparent; box-shadow: none; }
+[data-ui="app"] .exam-sidebar .ver-card--current { border-color: var(--accent); background: var(--surface-selected); }
+[data-ui="app"] .exam-sidebar .card.ver-review { padding: 0; border: 0; background: transparent; box-shadow: none; }

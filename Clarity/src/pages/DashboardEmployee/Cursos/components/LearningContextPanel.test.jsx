@@ -18,7 +18,7 @@ let root;
 let container;
 let onSaved;
 const $ = selector => container.querySelector(selector);
-const launcher = () => $('.learning-context-panel__launcher');
+const launcher = () => $('.plan-card__open');
 const bubbles = () => [...container.querySelectorAll('.plan-chat__bubble:not(.plan-chat__typing)')].map(node => node.firstChild.textContent);
 const answers = () => [...container.querySelectorAll('.plan-chat__answer')].map(node => node.textContent);
 const button = text => [...container.querySelectorAll('button')].find(node => node.textContent.trim() === text);
@@ -43,10 +43,11 @@ beforeEach(() => {
 });
 afterEach(async () => { vi.useRealTimers(); await act(async () => root.unmount()); container.remove(); });
 
-describe('Plan de estudio: una nubecita que abre un chat corto, no un bot', () => {
-  it('sin plan, la nube pregunta si tiene uno; el chat explica para qué sirve y pregunta una cosa a la vez', async () => {
+describe('Plan de estudio: una tarjeta que abre un chat corto, no un bot', () => {
+  it('sin plan, la tarjeta pregunta si tiene uno; el chat explica para qué sirve y pregunta una cosa a la vez', async () => {
     await show(null);
-    expect(launcher().textContent).toBe('¿Tienes un plan de estudio personal?Cuéntanoslo y te sugerimos cursos');
+    expect(launcher().textContent).toBe('Armar mi plan');
+    expect($('.plan-card').textContent).toContain('Cuéntanos qué quieres lograr');
     await act(async () => launcher().click());
     expect(bubbles()).toEqual([expect.stringContaining('mejoramos el algoritmo que te sugiere cursos'), '¿Qué quieres lograr?']);
     expect($('.learning-context-panel__card').textContent).not.toMatch(/asistente|bot/i);
@@ -78,7 +79,7 @@ describe('Plan de estudio: una nubecita que abre un chat corto, no un bot', () =
     expect(bubbles().at(-1)).toBe('¿En qué proyecto o tarea lo usarías?');
     await act(async () => button('Omitir').click());
     await reply('Reportes en la mitad del tiempo');
-    await act(async () => button('Excel').click());
+    await act(async () => [...container.querySelectorAll('.plan-chat ~ footer button')].find(node => node.textContent.trim() === 'Excel').click());
     await act(async () => button('Listo').click());
     expect(answers()).toEqual(['Dominar Excel para mis reportes', 'Lo dejé en blanco', 'Reportes en la mitad del tiempo', 'Excel']);
     expect(bubbles().at(-1)).toContain('Puedes cambiar esto cuando quieras');
@@ -90,9 +91,10 @@ describe('Plan de estudio: una nubecita que abre un chat corto, no un bot', () =
     expect(onSaved).toHaveBeenCalledWith({ version: 1 });
   });
 
-  it('con un plan guardado, la nube invita a actualizarlo; se toca una respuesta, se cambia y vuelve al final', async () => {
+  it('con un plan guardado, la tarjeta invita a actualizarlo; se toca una respuesta, se cambia y vuelve al final', async () => {
     await show({ version: 3, goal_summary: 'Aprender a liderar mi equipo', project_context: '', desired_outcome: '', interested_skill_ids: ['s2'] });
-    expect(launcher().textContent).toBe('¿Sigue igual tu plan?Actualízalo cuando quieras');
+    expect(launcher().textContent).toBe('Actualizar mi plan');
+    expect($('.plan-card').textContent).toContain('Tu contexto: Aprender a liderar mi equipo');
     await act(async () => launcher().click());
     expect(answers()).toEqual(['Aprender a liderar mi equipo', 'Lo dejé en blanco', 'Lo dejé en blanco', 'Liderazgo']);
     expect(button('Guardar cambios').disabled).toBe(true);
@@ -100,6 +102,15 @@ describe('Plan de estudio: una nubecita que abre un chat corto, no un bot', () =
     expect(bubbles().at(-1)).toBe('¿Qué resultado esperas conseguir?');
     await reply('Reuniones más cortas');
     expect(answers()).toEqual(['Aprender a liderar mi equipo', 'Lo dejé en blanco', 'Reuniones más cortas', 'Liderazgo']);
+    expect(button('Guardar cambios').disabled).toBe(false);
+  });
+
+  it('las áreas marcadas en la tarjeta llegan elegidas a la conversación', async () => {
+    await show({ version: 1, goal_summary: 'Aprender a liderar mi equipo', project_context: '', desired_outcome: '', interested_skill_ids: ['s2'] });
+    await act(async () => [...container.querySelectorAll('.plan-card__chips button')].find(node => node.textContent === 'Excel').click());
+    expect($('.plan-card__actions').textContent).toContain('2 áreas elegidas');
+    await act(async () => launcher().click());
+    expect(answers().at(-1)).toBe('Liderazgo · Excel');
     expect(button('Guardar cambios').disabled).toBe(false);
   });
 });

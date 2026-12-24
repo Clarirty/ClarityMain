@@ -1,54 +1,26 @@
 import React from "react";
-import { BookOpen, CalendarDays, Crown, RotateCcw } from "lucide-react";
-import { streakDays } from "../streakText";
+import { streakDays, streakMessage } from "../streakText";
+import FlameIcon from "./FlameIcon";
 import StreakCalendar from "./StreakCalendar";
+import StreakWeek from "./StreakWeek";
 import "./StreakOverview.css";
 
-const RULES = [
-  { icon: BookOpen, text: "Avanzar en un curso o terminar un desafío enciende el día." },
-  { icon: Crown, text: "Si haces todos los desafíos que te tocan ese día, queda dorado." },
-  { icon: RotateCcw, text: "Si pasa un día entero sin practicar, la racha vuelve a empezar." },
-];
-
 /**
- * StreakOverview — la racha completa de la persona, para el panel lateral: tres cifras (mejor racha, días con
- * práctica y días dorados), el calendario mes a mes y, al pie, cómo funciona. La racha de hoy ya está en la página,
- * así que aquí no se repite. Llena el alto del panel: si sobra espacio, la tarjeta del calendario crece y su leyenda baja al pie.
+ * StreakOverview — la racha completa de la persona, para el panel lateral: los días seguidos y la mejor racha, qué
+ * hacer hoy, la semana y el calendario mes a mes.
  *
- * @param {object} streak - La racha como la da /streak (current, longest, days, gold_days, today, practiced_today, gold_today…).
+ * @param {object} streak - La racha como la da /streak (current, longest, days, gold_days, today, week, practiced_today, gold_today…).
  */
-const StreakOverview = ({ streak }) => {
-  const stats = [
-    { label: "Mejor racha", value: streakDays(streak.longest) },
-    { label: "Días con práctica", value: streak.days.length },
-    { label: "Días dorados", value: streak.gold_days?.length || 0, gold: true },
-  ];
-  return (
-    <div className="streak-overview">
-      <dl className="streak-overview__stats">
-        {stats.map((item) => (
-          <div key={item.label} className={item.gold ? "is-gold" : ""}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="streak-overview__calendar">
-        <StreakCalendar days={streak.days} goldDays={streak.gold_days} today={streak.today} />
-      </div>
-
-      <section className="streak-overview__how" aria-labelledby="streak-overview-how">
-        <h3 id="streak-overview-how"><CalendarDays size={16} aria-hidden="true" /> Cómo funciona</h3>
-        <ul>
-          {RULES.map((rule) => {
-            const Icon = rule.icon;
-            return <li key={rule.text}><span aria-hidden="true"><Icon size={15} /></span>{rule.text}</li>;
-          })}
-        </ul>
-      </section>
+const StreakOverview = ({ streak }) => (
+  <div className="streak-overview">
+    <div className="streak-overview__head">
+      <h4 className="streak-overview__count"><FlameIcon size={22} lit gold={streak.gold_today} /> {streakDays(streak.current)}</h4>
+      <span>Mejor racha: {streakDays(streak.longest)}</span>
     </div>
-  );
-};
+    <p className="streak-overview__message">{streakMessage(streak)}</p>
+    {streak.week && <StreakWeek week={streak.week} />}
+    <StreakCalendar days={streak.days} goldDays={streak.gold_days} today={streak.today} />
+  </div>
+);
 
 export default StreakOverview;

@@ -44,12 +44,27 @@ async function choose(skill, optionText) {
   await act(async () => option.click());
 }
 
+// Reemplazar pide revisar y escribir REEMPLAZAR en una confirmación aparte.
+async function reviewAndReplace() {
+  await act(async () => footerButton("Revisar y reemplazar").click());
+  const dialog = [...document.body.querySelectorAll('[role="dialog"]')].at(-1);
+  const confirm = () => [...dialog.querySelectorAll("button")].find((button) => button.textContent.trim() === "Reemplazar taxonomía");
+  expect(dialog.textContent).toContain("Nivel 3");
+  expect(confirm().disabled).toBe(true);
+  const input = dialog.querySelector("input");
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "REEMPLAZAR");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => confirm().click());
+}
+
 describe("TaxonomyReplaceDialog", () => {
   it("con filas por corregir solo las muestra y no deja aplicar", async () => {
     await render({ problems: [{ row: 4, message: "Falta la categoría." }], plan: null });
     expect(document.body.textContent).toContain("El archivo tiene 1 fila por corregir");
-    expect(document.body.textContent).toContain("Fila 4: Falta la categoría.");
-    expect(footerButton("Reemplazar taxonomía")).toBeUndefined();
+    expect([...document.body.querySelectorAll("tbody tr td")].map((cell) => cell.textContent.trim())).toEqual(["4", "Error Falta la categoría."]);
+    expect(footerButton("Revisar y reemplazar")).toBeUndefined();
   });
 
   it("muestra el plan con lo que usa cada habilidad que sale y propone solo el mismo nombre salvo tildes", async () => {
@@ -64,15 +79,16 @@ describe("TaxonomyReplaceDialog", () => {
 
   it("no deja aplicar hasta decidir cada habilidad; aplica con las decisiones (sin reemplazo = null)", async () => {
     await render({ plan: { data: plan() } });
-    expect(footerButton("Reemplazar taxonomía").disabled).toBe(true);
+    expect(footerButton("Revisar y reemplazar").disabled).toBe(true);
     await choose("Excel Básico", "Sin reemplazo (se quita lo suyo)");
     expect(document.body.textContent).toContain("1 habilidad sale sin reemplazo");
-    expect(footerButton("Reemplazar taxonomía").disabled).toBe(false);
-    await act(async () => footerButton("Reemplazar taxonomía").click());
+    expect(footerButton("Revisar y reemplazar").disabled).toBe(false);
+    expect(onApply).not.toHaveBeenCalled();
+    await reviewAndReplace();
     expect(onApply).toHaveBeenCalledWith({ d1: null, d2: "Comunicación asertiva" });
 
     await choose("Excel Básico", "Hojas de cálculo");
-    await act(async () => footerButton("Reemplazar taxonomía").click());
+    await reviewAndReplace();
     expect(onApply).toHaveBeenLastCalledWith({ d1: "Hojas de cálculo", d2: "Comunicación asertiva" });
   });
 
@@ -80,7 +96,7 @@ describe("TaxonomyReplaceDialog", () => {
     await render({ plan: { data: plan({ decisions: [], canApply: false, challengeConflicts: [{ competency: "Jira", titles: ["El sprint del cierre"] }] }) } });
     expect(document.body.textContent).toContain("Faltan competencias que usan los desafíos");
     expect(document.body.textContent).toContain("Jira: El sprint del cierre");
-    expect(footerButton("Reemplazar taxonomía").disabled).toBe(true);
+    expect(footerButton("Revisar y reemplazar").disabled).toBe(true);
   });
 
   it("sin taxonomía es una carga", async () => {

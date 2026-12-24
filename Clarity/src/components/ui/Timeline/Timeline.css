@@ -80,19 +80,29 @@
 }
 
 /* Modo claro (Light Theme) */
-.theme-light .timeline-container::before {
+.theme-light .timeline-container:not([data-ui="app"] *)::before {
   background: var(--clr-border-light);
 }
 
-.theme-light .timeline-icon-wrapper {
+.theme-light .timeline-icon-wrapper:not([data-ui="app"] *) {
   background: white;
   border-color: white;
 }
 
-.theme-light .timeline-title {
+.theme-light .timeline-title:not([data-ui="app"] *) {
   color: var(--clr-text-main-light);
 }
 
-.theme-light .timeline-text {
+.theme-light .timeline-text:not([data-ui="app"] *) {
   color: var(--clr-text-muted-light);
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Línea de 1 px y marcadores pequeños; título en medio peso, fecha atenuada. */
+[data-ui="app"] .timeline-container { padding-left: 0; }
+[data-ui="app"] .timeline-container::before { left: 16px; top: 24px; bottom: 24px; width: 1px; background: var(--border-strong); }
+[data-ui="app"] .timeline-item { gap: var(--space-3); padding: var(--space-2) 0; }
+[data-ui="app"] .timeline-icon-wrapper { width: 32px; height: 32px; border: 0; background: var(--surface-card); }
+[data-ui="app"] .timeline-title { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-primary); }
+[data-ui="app"] .timeline-time { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+[data-ui="app"] .timeline-text { font-size: var(--text-xs); color: var(--text-secondary); }

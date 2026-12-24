@@ -1,20 +1,61 @@
-.learning-explore { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); min-width: 0; padding-bottom: 88px; }
-.learning-explore > .section-header { margin-bottom: 0; }
-.learning-explore__enrolled { margin-left: auto; padding: var(--space-2) var(--space-2); color: var(--blue-700); background: #eff6ff; border-radius: var(--radius-pill); font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
-.learning-explore__enrolled.is-completed { color: #047857; background: #ecfdf5; }
-.learning-explore .catalog-course-card__actions { gap: var(--space-sm); }
-.learning-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
-.learning-section__header { display: flex; align-items: center; gap: var(--space-sm); }
-.learning-section__header > div { min-width: 0; }
-.learning-section__header h2 { margin: 0; color: var(--clr-text); font-size: 1rem; }
-.learning-section__header p { margin: 3px 0 0; color: var(--clr-text-soft); font-size: .84rem; line-height: 1.45; }
-.learning-section__icon { display: grid; place-items: center; width: 38px; height: 38px; flex: none; color: var(--clr-primary); background: var(--clr-primary-soft); border-radius: var(--radius-md); }
-/* Lo que la persona está haciendo va primero y resaltado; lo terminado, al final y en verde. */
-.learning-section--continue { padding: var(--space-5); border: 1px solid var(--border-accent); border-radius: var(--radius-lg); background: var(--surface-accent-soft); }
-.learning-section--completed .learning-section__icon { color: var(--success-fg); background: var(--success-bg); }
-.learning-explore__stats { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.learning-explore__stats span { padding: var(--space-1) var(--space-3); color: var(--text-secondary); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-pill); font-size: var(--text-sm); }
-.learning-explore__stats b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.learning-section__count { display: grid; place-items: center; min-width: 24px; height: 24px; margin-left: auto; padding-inline: var(--space-2); color: var(--clr-primary); background: var(--clr-primary-soft); border-radius: var(--radius-pill); font-size: .76rem; font-weight: 700; }
-.learning-section--results { gap: var(--space-md); }
-@media (max-width: 600px) { .learning-explore { gap: var(--space-lg); padding-bottom: 76px; } .learning-section--continue { padding: var(--space-4); } .learning-section__header { align-items: flex-start; } .learning-section__count { margin-top: var(--space-2); } }
+/* Cursos del empleado: una sola página con secciones. Tokens del rediseño, sin hex sueltos. */
+.learning-explore { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-width: 0; }
+.learning-explore__head { display: flex; flex-direction: column; gap: var(--space-1); }
+.learning-explore__head h1 { margin: 0; font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+.learning-explore__head p { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.learning-explore__search { display: flex; align-items: flex-start; gap: var(--space-3); max-width: 560px; }
+.learning-explore__search > :first-child { flex: 1; min-width: 0; }
+.learning-explore__search .input-group, .learning-explore__search > div { margin: 0; }
+.learning-personal { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.learning-explore__enrolled { margin-left: auto; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.learning-explore__enrolled.is-completed { color: var(--success-fg); }
+
+.learning-section__description { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.learning-section__count { font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.learning-section__empty { border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.learning-section__empty .empty-state-container { border: 0; background: transparent; }
+.learning-stale { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+.learning-stale > span { display: grid; gap: 2px; }
+
+/* Ficha del curso antes de inscribirse. */
+.course-peek { display: flex; flex-direction: column; gap: var(--space-3); }
+.course-peek__cover { display: grid; place-items: center; height: 96px; overflow: hidden; color: var(--text-muted); border-bottom: 1px solid var(--border-default); }
+.course-peek__cover img { width: 100%; height: 100%; object-fit: cover; }
+.course-peek__meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); font-size: var(--text-xs); color: var(--text-secondary); }
+.course-peek__text { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-primary); }
+.course-peek__list { margin: 0; padding: 0; list-style: none; }
+.course-peek__list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-default); font-size: var(--text-sm); color: var(--text-primary); }
+.course-peek__list small { flex: none; font-size: var(--text-xs); color: var(--text-secondary); }
+
+@media (max-width: 600px) { .learning-explore { gap: var(--space-6); } }
+
+/* Tarjetas de quien aprende, como en la captura: portada baja, estado, título, competencia · duración, avance y una acción. */
+
+.learning-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-6); }
+.learner-card { display: flex; flex-direction: column; height: 100%; min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); overflow: hidden; }
+.learner-card__thumb { display: grid; place-items: center; height: 96px; border-bottom: 1px solid var(--border-default); background: var(--surface-card); color: var(--text-muted); }
+.learner-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.learner-card__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.learner-card__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.learner-card__title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: var(--leading-snug); color: var(--text-primary); }
+.learner-card__due { font-size: var(--text-xs); color: var(--text-secondary); }
+.learner-card__meta, .learner-card__reason { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+.learner-card__reason { color: var(--text-primary); }
+.learner-card__progress { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-1); }
+.learner-card__track { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-sunken); overflow: hidden; }
+.learner-card__track span { display: block; height: 100%; background: var(--accent); }
+.learner-card__percent { min-width: 3.5ch; text-align: right; font-size: var(--text-xs); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.learner-card__actions { display: flex; margin-top: auto; padding-top: var(--space-2); }
+
+/* Completados: filas con estado y «Repasar». */
+.learning-done { display: flex; flex-direction: column; margin: 0; padding: 0 var(--space-4); list-style: none; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.learning-done__row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) 0; }
+.learning-done__row + .learning-done__row { border-top: 1px solid var(--border-default); }
+.learning-done__row > div { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.learning-done__row strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.learning-done__row span { font-size: var(--text-xs); color: var(--text-secondary); }
+@media (max-width: 600px) { .learning-done__row { flex-wrap: wrap; } }
+.learning-explore__head { position: relative; }
+.learning-explore__head .learning-explore__back { position: absolute; top: var(--space-2); right: 0; }
+@media (max-width: 560px) { .learning-explore__head .learning-explore__back { position: static; align-self: flex-start; } }

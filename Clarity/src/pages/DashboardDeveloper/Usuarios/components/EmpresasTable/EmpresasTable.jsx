@@ -1,16 +1,15 @@
 import React, { useMemo, useState } from "react";
-import { Building2 } from "lucide-react";
+import { Building2, Search } from "lucide-react";
 import { Badge, Card, DataTable, DataToolbar, EmptyState, Pagination } from "@/components/ui";
-import { Input, Select } from "@/components/form";
-import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
-import { createCompany } from "../../services/adminService";
+import { Input } from "@/components/form";
 import CompanyDetailPanel from "../CompanyDetailPanel/CompanyDetailPanel";
 import { usePagedList } from "../../hooks/usePagedList";
 import { COMPANY_STATUS_LABEL, COMPANY_STATUS_VARIANT } from "@/features/people/status";
 
-const STATUS_SELECT_OPTIONS = [
-  { value: "active", label: "Activa" },
-  { value: "inactive", label: "Inactiva" },
+const STATUS_PILLS = [
+  { value: "", label: "Todas" },
+  { value: "active", label: "Activas" },
+  { value: "inactive", label: "Inactivas" },
 ];
 
 /**
@@ -42,29 +41,31 @@ const EmpresasTable = ({ companies, onRefresh }) => {
     <div className="data-tab">
       <DataToolbar>
         <Input
-          iconLeft={<Building2 size={16} />}
-          placeholder="Buscar por nombre o correo…"
+          size="sm"
+          iconLeft={<Search size={16} aria-hidden="true" />}
+          placeholder="Buscar empresa o correo"
+          aria-label="Buscar empresa o correo"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           fullWidth
         />
-        <Select
-          placeholder="Todos los estados"
-          value={statusFilter}
-          onChange={setStatusFilter}
-          options={STATUS_SELECT_OPTIONS}
-        />
-        <CreateCompanyDialog create={createCompany} onCreated={onRefresh} />
+        <div className="filter-bar__pills" role="group" aria-label="Estado de la empresa">
+          {STATUS_PILLS.map((pill) => (
+            <button key={pill.value || "all"} type="button" className={`filter-pill ${statusFilter === pill.value ? "active" : ""}`} aria-pressed={statusFilter === pill.value} onClick={() => setStatusFilter(pill.value)}>
+              {pill.label}
+            </button>
+          ))}
+        </div>
       </DataToolbar>
 
       <Card padding="none">
         {filtered.length === 0 ? (
           <EmptyState
             icon={<Building2 size={32} />}
-            title={companies.length === 0 ? "No hay empresas" : "Sin resultados"}
+            title={companies.length === 0 ? "Aún no hay empresas" : "Sin resultados"}
             description={
               companies.length === 0
-                ? "Cuando crees una empresa, aparecerá aquí."
+                ? "Crea la primera para invitar a sus personas."
                 : "Intenta con otro nombre, correo o filtro."
             }
           />
@@ -74,9 +75,8 @@ const EmpresasTable = ({ companies, onRefresh }) => {
                 <thead>
                   <tr>
                     <th>Empresa</th>
-                    <th>Correo del administrador</th>
-                    <th>Usuarios</th>
                     <th>Estado</th>
+                    <th className="col-num">Personas</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -87,14 +87,16 @@ const EmpresasTable = ({ companies, onRefresh }) => {
                       onClick={() => setSelectedCompany(company)}
                       onKeyDown={(e) => e.key === "Enter" && setSelectedCompany(company)}
                     >
-                      <td className="col-name">{company.name}</td>
-                      <td className="col-muted">{company.adminEmail ?? "—"}</td>
-                      <td>{company.memberCount}</td>
+                      <td>
+                        <div className="col-name">{company.name}</div>
+                        <div className="col-sub">{company.adminEmail ?? "Sin administrador"}</div>
+                      </td>
                       <td>
                         <Badge variant={COMPANY_STATUS_VARIANT[company.status]}>
                           {COMPANY_STATUS_LABEL[company.status]}
                         </Badge>
                       </td>
+                      <td className="col-num">{Number(company.memberCount ?? 0).toLocaleString("es-CO")}</td>
                     </tr>
                   ))}
                 </tbody>

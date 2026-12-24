@@ -9,16 +9,17 @@ import { useAuth } from "@/auth/useAuth";
  * propio dashboard, sin explicarle qué pasó.
  */
 const Forbidden = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
 
   return (
     <StatusPage
       code="403"
       icon={<ShieldAlert size={26} />}
       title="No tienes acceso a esto"
-      description="Tu cuenta no tiene permiso para ver esta sección"
+      description="Tu cuenta no tiene permiso para ver esta sección."
       actionLabel="Ir a mi panel"
       actionTo={user?.route || "/login"}
+      secondaryAction={user ? { label: "Cambiar de cuenta", onClick: logout } : undefined}
     />
   );
 };

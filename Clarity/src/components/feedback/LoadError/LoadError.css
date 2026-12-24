@@ -1,0 +1,8 @@
+.load-error .empty-state__icon {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+
+/* Cuando el error ocupa toda la sección, va en su propia caja. */
+.load-error-card { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.load-error-card .empty-state-container { border: 0; background: transparent; }

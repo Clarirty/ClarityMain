@@ -31,20 +31,21 @@ function SubcategoryPager({ subcategories, threshold, areaName }) {
   </section>;
 }
 
-export default function AreaPriorityAccordion({ areas, person, threshold }) {
+export default function AreaPriorityAccordion({ areas, person, threshold, onOpenArea }) {
   return <ol className="admin-dashboard__priority-list">
     {areas.map((area, index) => <li key={area.id}>
       <details className="admin-dashboard__priority-item" name="admin-priority-areas">
         <summary>
-          <span className="admin-dashboard__rank">{String(index + 1).padStart(2, '0')}</span>
+          <span className="admin-dashboard__rank">{index + 1}.</span>
           <span className="admin-dashboard__priority-main"><strong>{area.name}</strong><small>{person ? 'Ver el punto más débil' : `${area.peopleBelow} ${area.peopleBelow === 1 ? 'persona bajo' : 'personas bajo'} la meta`}</small></span>
-          <b className={area.score < threshold ? 'is-gap' : ''}>{area.score}%</b>
+          <b className={area.score < threshold ? 'is-gap' : ''}>{area.score}%<small> de {threshold}%</small></b>
           <ChevronDown size={16} aria-hidden="true" />
         </summary>
         <div className="admin-dashboard__priority-detail">
           {area.subcategories.length
             ? <SubcategoryPager key={person?.id || 'team'} subcategories={area.subcategories} threshold={threshold} areaName={area.name} />
             : <p>Esta área aún no tiene habilidades evaluadas.</p>}
+          {onOpenArea && <button type="button" className="admin-dashboard__open-area" onClick={() => onOpenArea(area.name)}>Ver área</button>}
         </div>
       </details>
     </li>)}

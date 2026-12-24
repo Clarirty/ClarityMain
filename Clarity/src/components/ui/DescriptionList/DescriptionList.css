@@ -41,3 +41,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Pares etiqueta · valor en línea, separados por filete fino (se apila en pantallas estrechas). */
+[data-ui="app"] .description-list { gap: 0 var(--space-8); }
+[data-ui="app"] .description-list__item { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); }
+[data-ui="app"] .description-list dt { font-size: var(--text-sm); font-weight: var(--weight-regular); letter-spacing: 0; text-transform: none; color: var(--text-muted); }
+@media (max-width: 560px) { [data-ui="app"] .description-list__item { grid-template-columns: 1fr; gap: var(--space-1); } }

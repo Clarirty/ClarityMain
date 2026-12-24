@@ -7,3 +7,6 @@
   font-size: 0.85rem;
   color: var(--clr-text-muted-light, var(--clr-text-muted));
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+[data-ui="app"] .inline-empty { padding: var(--space-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--text-muted); }

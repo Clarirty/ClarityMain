@@ -68,7 +68,7 @@ test('si la base rechaza la solicitud el error sube y no se manda ningún correo
 
 test('taxonomy lista las competencias y isProviderCourse distingue los cursos de proveedor', async () => {
   const service = createCourseManagementService(fakeDb({ provider: { provider_id: 'p1' } }));
-  assert.deepEqual(await service.taxonomy(), [{ id: 's1', skill: 'Excel' }]);
+  assert.deepEqual(await service.taxonomy(), [{ id: 's1', skill: 'Excel', category: null }]);
   assert.equal(await service.isProviderCourse(randomUUID()), true);
   assert.equal(await createCourseManagementService(fakeDb({ provider: { provider_id: null } })).isProviderCourse(randomUUID()), false);
   assert.equal(await createCourseManagementService(fakeDb({ provider: null })).isProviderCourse(randomUUID()), false);

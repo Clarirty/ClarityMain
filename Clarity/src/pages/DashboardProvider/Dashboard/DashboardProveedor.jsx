@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, CheckCircle2, Clock, Plus, Send } from "lucide-react";
+import { BookOpen, Building2, CircleCheck, FilePen, Image as ImageIcon, Plus, Rocket, Send, TriangleAlert } from "lucide-react";
 import { SectionHeader } from "@/components/layout";
-import { Alert, Spinner, useToast } from "@/components/feedback";
-import { Badge, Button, EmptyState, StatCard } from "@/components/ui";
+import { Alert, LoadError, RowsSkeleton, useToast } from "@/components/feedback";
+import { Avatar, Button, EmptyState, StatCard } from "@/components/ui";
 import { useAuth } from "@/auth/useAuth";
 import { lessonCount } from "@/lib/courseContent";
-import { REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "@/features/courses/constants/courseConfig";
+import CourseStatusBadge from "@/features/courses/components/CourseStatusBadge/CourseStatusBadge";
 import { groupCourseFamilies } from "@/features/courses/utils/courseVersions";
 import { providerCourseApi } from "../Cursos/services/providerCourseService";
 import { listTeam } from "../Equipo/services/providerTeamService";
@@ -15,30 +15,37 @@ import "@/features/courses/CursosManagement.css";
 import "./DashboardProveedor.css";
 
 const STEPS = [
-  { title: "Crea tu curso", text: "Arma el contenido con textos, videos y mini pruebas. Se guarda como borrador." },
-  { title: "Envíalo a revisión", text: "Cuando esté listo, envíalo. Mientras Clarity lo revisa queda bloqueado para edición." },
-  { title: "Clarity lo aprueba", text: "Si lo aprueban, se publica para las empresas. Si lo rechazan, verás el motivo para corregirlo." },
+  { title: "Crea", text: "Arma lecciones, videos y quizzes.", Icon: FilePen },
+  { title: "Envía a revisión", text: "Clarity revisa contenido y calidad.", Icon: Send },
+  { title: "Aprobado", text: "Si algo falta, te decimos qué corregir.", Icon: CircleCheck },
+  { title: "Llega a las empresas", text: "Como Público o Global.", Icon: Building2 },
 ];
+const ROLE_LABEL = { owner: "Jefe", instructor: "Profesor" };
 
-const statusLabel = (value) => REVIEW_STATUS.find((status) => status.value === value)?.label ?? value;
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) : "");
 
-/** Fila de curso, compartida por "Requiere tu atención" y "Cursos recientes". */
-const CourseRow = ({ course, detail, onOpen }) => (
-  <div className="provider-row" onClick={onOpen} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}>
-    <div className="provider-row__main">
-      <span className="provider-row__title">{course.title}</span>
-      {detail}
+/** Curso reciente: portada en miniatura, cuánto trae y en qué va. */
+const CourseRow = ({ course, onOpen }) => {
+  const pieces = lessonCount(course);
+  return (
+    <div className="provider-row" onClick={onOpen} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}>
+      <span className={`provider-row__cover${course.thumbnail_url ? "" : " provider-row__cover--none"}`} aria-hidden="true">
+        {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /> : <BookOpen size={16} />}
+        {course.thumbnail_url && <ImageIcon size={16} />}
+      </span>
+      <div className="provider-row__main">
+        <span className="provider-row__title">{course.title}</span>
+        <span className="provider-row__meta">
+          {pieces} {pieces === 1 ? "pieza" : "piezas"} · {formatDate(course.updated_at || course.created_at)}
+        </span>
+      </div>
+      <CourseStatusBadge course={course} reviewMode />
     </div>
-    <Badge variant={REVIEW_STATUS_VARIANT[course.review_status]} size="sm">
-      {statusLabel(course.review_status)}
-    </Badge>
-    <ArrowRight size={14} aria-hidden="true" />
-  </div>
-);
+  );
+};
 
 /** Tarjeta con encabezado, mismo aspecto que las del dashboard del Developer. */
-const Panel = ({ title, subtitle, action, children }) => (
+const Panel = ({ title, subtitle = null, action = null, children }) => (
   <section className="provider-panel">
     <div className="provider-panel__header">
       <div>
@@ -67,6 +74,9 @@ const DashboardProveedor = () => {
   // Un fallo de carga no es «no tienes cursos»: se muestra el error con «Reintentar» y no el aviso de «crea tu primer curso».
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // El equipo es un extra: si no carga, el resto del panel sirve igual y se avisa.
+  const [teamError, setTeamError] = useState(false);
+  const [teamAttempt, setTeamAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -84,9 +94,9 @@ const DashboardProveedor = () => {
   useEffect(() => {
     if (!isOwner) return;
     listTeam()
-      .then(setTeam)
-      .catch(() => setTeam(null));
-  }, [isOwner]);
+      .then((data) => { setTeam(data); setTeamError(false); })
+      .catch(() => setTeamError(true));
+  }, [isOwner, teamAttempt]);
 
   const { stats, needsAttention, recent } = useMemo(() => {
     // Se cuenta por curso, no por versión: v1.0 archivada y v1.1 vigente son un solo curso.
@@ -102,159 +112,141 @@ const DashboardProveedor = () => {
     };
   }, [courses]);
 
+  const isNew = courses?.length === 0;
+  // Sin cursos todavía, la pantalla es solo el primer paso.
+  const showTeam = isOwner && !isNew && Boolean(team?.members);
   const goToCourses = () => navigate("/provider/cursos");
+  const openWizard = (courseId = null) => navigate("/provider/cursos", { state: { wizard: { courseId } } });
   const providerName = user?.providerName ?? user?.providerAccess?.providerName;
+
+  const header = (
+    <SectionHeader
+      title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
+      subtitle={`${user?.full_name || user?.name || "Tu cuenta"} · ${isOwner ? "jefe del proveedor" : "profesor"}`}
+      actions={isNew ? undefined : <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => openWizard()}>Crear curso</Button>}
+    />
+  );
 
   if (courses === null && loadError) {
     return (
-      <Alert variant="danger" title="No pudimos cargar tus cursos">
-        Revisa tu conexión e inténtalo de nuevo.
-        <Button variant="outline" onClick={() => { setLoadError(false); setAttempt((n) => n + 1); }}>Reintentar</Button>
-      </Alert>
+      <div className="provider-dashboard">
+        {header}
+        <LoadError title="No pudimos cargar tus cursos" description="Revisa tu conexión e inténtalo de nuevo. Lo que ya guardaste está a salvo." onRetry={() => { setLoadError(false); setAttempt((n) => n + 1); }} />
+      </div>
     );
   }
 
   if (courses === null) {
     return (
-      <div className="cursos-loading">
-        <Spinner size="lg" />
+      <div className="provider-dashboard">
+        {header}
+        <RowsSkeleton label="Cargando tu panel" />
       </div>
     );
   }
 
   return (
     <div className="provider-dashboard fade-in">
-      <SectionHeader
-        badge="Proveedor"
-        title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
-        subtitle="Así van tus cursos en Clarity."
-        actions={
-          <Button variant="primary" onClick={goToCourses}>
-            <Plus size={18} style={{ marginRight: "8px" }} />
-            Crear curso
-          </Button>
-        }
-      />
+      {teamError && (
+        <Alert variant="warning" icon={<TriangleAlert size={18} />} title="Se cargó solo una parte" className="provider-dashboard__partial">
+          <span>El equipo no cargó. Tus cursos están al día.</span>
+          <Button variant="secondary" size="sm" onClick={() => setTeamAttempt((n) => n + 1)}>Reintentar</Button>
+        </Alert>
+      )}
+      {header}
 
       <div className="cursos-stats-grid">
-        <StatCard icon={<BookOpen size={20} />} label="Cursos totales" value={stats.total} variant="primary" />
-        <StatCard icon={<CheckCircle2 size={20} />} label="Aprobados" value={stats.approved} variant="success" />
-        <StatCard icon={<Send size={20} />} label="En revisión" value={stats.inReview} variant="info" />
-        <StatCard icon={<Clock size={20} />} label="Borradores/Rechazados" value={stats.toFix} variant="warning" />
+        <StatCard label="Cursos totales" value={stats.total} />
+        <StatCard label="Aprobados" value={stats.approved} />
+        <StatCard label="En revisión" value={stats.inReview} />
+        <StatCard label="Borradores o rechazados" value={stats.toFix} />
       </div>
 
-      <div className="provider-dashboard__grid">
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          {courses.length === 0 ? (
-            <Panel title="Empieza aquí" subtitle="Todavía no has creado ningún curso.">
+      <div className={`provider-dashboard__grid${showTeam ? "" : " provider-dashboard__grid--single"}`}>
+        <div className="provider-dashboard__col">
+          {isNew ? (
+            <div className="provider-panel provider-panel--start">
               <EmptyState
-                icon={<BookOpen size={32} />}
-                title="Crea tu primer curso"
-                description="Sube tu contenido y envíalo a revisión para que llegue a las empresas."
-                action={
-                  <Button variant="primary" onClick={goToCourses}>
-                    Crear mi primer curso
-                  </Button>
-                }
+                icon={<Rocket size={24} />}
+                title="Empieza aquí: crea tu primer curso"
+                description="Son tres pasos y puedes guardarlo como borrador cuando quieras."
+                action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => openWizard()}>Crear mi primer curso</Button>}
               />
-            </Panel>
+            </div>
           ) : (
             <>
-              <Panel title="Requiere tu atención" subtitle="Cursos que debes corregir o enviar a revisión">
+              <Panel title="Requiere tu atención">
                 {needsAttention.length === 0 ? (
-                  <EmptyState icon={<CheckCircle2 size={32} color="var(--success-fg)" />} title="Todo al día" description="No tienes cursos pendientes de corregir ni de enviar." />
+                  <EmptyState icon={<CircleCheck size={24} />} title="Todo al día" description="No hay cursos rechazados ni pendientes de envío." />
                 ) : (
-                  <div className="provider-panel__body">
-                    {needsAttention.map((course) => (
-                      <CourseRow
-                        key={course.id}
-                        course={course}
-                        onOpen={goToCourses}
-                        detail={
-                          course.review_status === "rejected" ? (
-                            <span className="provider-row__meta provider-row__meta--danger">
-                              {course.review_notes ? `Motivo: ${course.review_notes}` : "Rechazado: corrígelo y vuelve a enviarlo."}
+                  <ul className="provider-attention">
+                    {needsAttention.map((course) => {
+                      const rejected = course.review_status === "rejected";
+                      return (
+                        <li key={course.id}>
+                          <CourseStatusBadge course={course} reviewMode />
+                          <div className="provider-attention__main">
+                            <span className="provider-row__title">{course.title}</span>
+                            <span className="provider-row__meta">
+                              {rejected
+                                ? (course.review_notes ? `Motivo: ${course.review_notes}` : "Rechazado: corrígelo y vuelve a enviarlo.")
+                                : "Aún no lo envías a revisión"}
                             </span>
-                          ) : (
-                            <span className="provider-row__meta">Borrador sin enviar a revisión</span>
-                          )
-                        }
-                      />
-                    ))}
-                  </div>
+                          </div>
+                          <Button variant={rejected ? "primary" : "outline"} size="sm" onClick={() => openWizard(course.id)}>
+                            {rejected ? "Corregir" : "Continuar"}
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 )}
               </Panel>
 
-              <Panel
-                title="Cursos recientes"
-                subtitle="Lo último que tocaste"
-                action={
-                  <Button variant="outline" size="sm" onClick={goToCourses} iconRight={<ArrowRight size={14} />}>
-                    Ver todos
-                  </Button>
-                }
-              >
+              <Panel title="Cursos recientes" action={<Button variant="ghost" size="sm" onClick={goToCourses}>Ver todos</Button>}>
                 <div className="provider-panel__body">
-                  {recent.map((course) => {
-                    const blocks = lessonCount(course);
-                    return (
-                      <CourseRow
-                        key={course.id}
-                        course={course}
-                        onOpen={goToCourses}
-                        detail={
-                          <span className="provider-row__meta">
-                            {blocks} {blocks === 1 ? "bloque" : "bloques"} · {formatDate(course.updated_at || course.created_at)}
-                          </span>
-                        }
-                      />
-                    );
-                  })}
+                  {recent.map((course) => <CourseRow key={course.id} course={course} onOpen={goToCourses} />)}
                 </div>
               </Panel>
             </>
           )}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <Panel title="Cómo funciona" subtitle="De tu curso a las empresas">
-            <ol className="provider-steps">
-              {STEPS.map((step, index) => (
-                <li key={step.title} className="provider-step">
-                  <span className="provider-step__number">{index + 1}</span>
-                  <div>
-                    <h4 className="provider-step__title">{step.title}</h4>
-                    <p className="provider-step__text">{step.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Panel>
-
-          {isOwner && team && (
-            <Panel
-              title="Tu equipo"
-              subtitle="Profesores de tu corporación"
-              action={
-                <Button variant="outline" size="sm" onClick={() => navigate("/provider/equipo")} iconRight={<ArrowRight size={14} />}>
-                  Gestionar
-                </Button>
-              }
-            >
-              <div className="provider-team-summary">
-                <div>
-                  <span className="provider-team-summary__value">{team.members.filter((member) => member.status === "active").length}</span>
-                  <span className="provider-team-summary__label">Miembros activos</span>
-                </div>
-                <div>
-                  <span className="provider-team-summary__value">{team.invitations.length}</span>
-                  <span className="provider-team-summary__label">Invitaciones pendientes</span>
-                </div>
-              </div>
+        {showTeam && <div className="provider-dashboard__col">
+          {(
+            <Panel title="Tu equipo" action={<Button variant="ghost" size="sm" onClick={() => navigate("/provider/equipo")}>Gestionar</Button>}>
+              <ul className="provider-team">
+                {team.members.filter((member) => member.status === "active").slice(0, 5).map((member) => (
+                  <li key={member.id}>
+                    <Avatar name={member.name || member.email} size="sm" />
+                    <div>
+                      <span className="provider-row__title">{member.name || member.email}</span>
+                      <span className="provider-row__meta">{ROLE_LABEL[member.role] || "Profesor"}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {team.invitations.length > 0 && (
+                <p className="provider-panel__foot">{team.invitations.length === 1 ? "1 invitación pendiente" : `${team.invitations.length} invitaciones pendientes`}</p>
+              )}
             </Panel>
           )}
-        </div>
+        </div>}
       </div>
+
+      <section className="provider-how" aria-labelledby="provider-how-title">
+        <h2 id="provider-how-title">Cómo funciona: de tu curso a las empresas</h2>
+        <ol>
+          {STEPS.map(({ title, text, Icon }, index) => (
+            <li key={title}>
+              <span className="provider-how__number">{index + 1}</span>
+              <Icon size={16} aria-hidden="true" />
+              <strong>{title}</strong>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 };

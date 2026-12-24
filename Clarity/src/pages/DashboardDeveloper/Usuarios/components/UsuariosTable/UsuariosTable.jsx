@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Users as UsersIcon } from "lucide-react";
+import { Search, Users as UsersIcon } from "lucide-react";
 import { Avatar, Badge, Card, DataTable, DataToolbar, EmptyState, Pagination } from "@/components/ui";
 import { Input, Select } from "@/components/form";
 import InviteUserDialog from "../InviteUserDialog/InviteUserDialog";
+import StatusPills from "../StatusPills/StatusPills";
 import UserDetailPanel from "../UserDetailPanel/UserDetailPanel";
 import { usePagedList } from "../../hooks/usePagedList";
-import { ACCESS_STATUS_LABEL, ACCESS_STATUS_OPTIONS, ACCESS_STATUS_VARIANT, displayName } from "@/features/people/status";
+import { ACCESS_STATUS_LABEL, ACCESS_STATUS_VARIANT, displayName } from "@/features/people/status";
 
 /**
  * Tabla de usuarios (globales en WorkOS, no por empresa). Reemplaza a la
@@ -30,18 +31,25 @@ const UsuariosTable = ({ users, companies, onRefresh }) => {
   }, [users, query, statusFilter, companyFilter]);
 
   const { page, setPage, pageCount, pageItems, totalItems, pageSize } = usePagedList(filtered);
+  const companyNames = new Map(companies.map((company) => [company.id, company.name]));
+  // La primera empresa por nombre; si hay más, se cuentan. Sin nombre conocido queda solo el conteo.
+  const companyLabel = (user) => {
+    const names = (user.companyIds ?? []).map((id) => companyNames.get(id)).filter(Boolean);
+    if (names.length === 0) return user.companyCount || "—";
+    return user.companyCount > 1 ? `${names[0]} +${user.companyCount - 1}` : names[0];
+  };
 
   return (
     <div className="data-tab">
       <DataToolbar>
-        <Input iconLeft={<UsersIcon size={16} />} placeholder="Buscar por nombre o correo…" value={query} onChange={(e) => setQuery(e.target.value)} fullWidth />
-        <Select placeholder="Todos los estados" value={statusFilter} onChange={setStatusFilter} options={ACCESS_STATUS_OPTIONS} />
+        <Input size="sm" iconLeft={<Search size={16} aria-hidden="true" />} placeholder="Buscar por nombre o correo" value={query} onChange={(e) => setQuery(e.target.value)} fullWidth />
         <Select
           placeholder="Todas las empresas"
           value={companyFilter}
           onChange={setCompanyFilter}
           options={companies.map((c) => ({ value: c.id, label: c.name }))}
         />
+        <StatusPills label="Estado del usuario" value={statusFilter} onChange={setStatusFilter} />
         <InviteUserDialog companies={companies} onInvited={onRefresh} />
       </DataToolbar>
 
@@ -57,23 +65,24 @@ const UsuariosTable = ({ users, companies, onRefresh }) => {
             <DataTable clickable>
                 <thead>
                   <tr>
-                    <th>Nombre</th>
-                    <th>Correo</th>
-                    <th>Empresas</th>
+                    <th>Persona</th>
+                    <th>Empresa</th>
                     <th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
                   {pageItems.map((user) => (
                     <tr key={user.id} tabIndex={0} onClick={() => setSelectedUser(user)} onKeyDown={(e) => e.key === "Enter" && setSelectedUser(user)}>
-                      <td className="col-name">
+                      <td>
                         <div className="data-table__name-cell">
                           <Avatar name={displayName(user)} size="sm" />
-                          <span>{displayName(user)}</span>
+                          <div>
+                            <div className="col-name">{displayName(user)}</div>
+                            <div className="col-sub">{user.email}</div>
+                          </div>
                         </div>
                       </td>
-                      <td className="col-muted">{user.email}</td>
-                      <td>{user.companyCount}</td>
+                      <td>{companyLabel(user)}</td>
                       <td>
                         <Badge variant={ACCESS_STATUS_VARIANT[user.status]}>{ACCESS_STATUS_LABEL[user.status]}</Badge>
                       </td>

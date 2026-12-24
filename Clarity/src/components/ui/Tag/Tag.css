@@ -17,3 +17,13 @@
 .tag--warning { background: var(--warning-bg); color: var(--warning-fg); }
 .tag--danger { background: var(--danger-bg); color: var(--danger-fg); }
 .tag--info { background: var(--info-bg); color: var(--info-fg); }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Tag: ficha recta con borde, para atributos (competencia, duración). Los tonos solo cambian el texto. */
+[data-ui="app"] .tag { height: 24px; padding: 0 var(--space-2); border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--surface-card); color: var(--text-primary); font-weight: var(--weight-regular); }
+[data-ui="app"] .tag svg { color: var(--text-muted); }
+[data-ui="app"] .tag--accent { background: var(--surface-card); color: var(--accent-soft-fg); }
+[data-ui="app"] .tag--success { background: var(--surface-card); color: var(--success-fg); }
+[data-ui="app"] .tag--warning { background: var(--surface-card); color: var(--warning-fg); }
+[data-ui="app"] .tag--danger { background: var(--surface-card); color: var(--danger-fg); border-color: var(--danger-fg); }
+[data-ui="app"] .tag--info { background: var(--surface-card); color: var(--info-fg); }

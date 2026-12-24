@@ -41,8 +41,9 @@ const finished = sceneView({
 let root;
 let container;
 const onExit = vi.fn();
-const text = () => container.textContent;
-const button = (label) => [...container.querySelectorAll("button")].find((item) => item.textContent.includes(label));
+// El reproductor es un portal a pantalla completa: se lee desde el documento.
+const text = () => document.body.textContent;
+const button = (label) => [...document.body.querySelectorAll("button")].find((item) => item.textContent.includes(label));
 const render = async (props) => {
   await act(async () => { root.render(<ChallengePlayer challengeId="el-informe" onExit={onExit} {...props} />); });
 };
@@ -67,7 +68,8 @@ describe("ChallengePlayer", () => {
     await render();
 
     expect(text()).toContain("El informe que nunca llega");
-    expect(text()).toContain("Responde cada mensaje.");
+    expect(text()).toContain("Responde cada mensaje."); // portada antes de empezar
+    await click("Comenzar");
     expect(text()).toContain("Escena 1 de 2");
     await click("Acordemos una fecha");
 
@@ -87,17 +89,18 @@ describe("ChallengePlayer", () => {
     expect(text()).toContain("Eso es lo que buscamos.");
     expect(text()).toContain("Primer intento50");
     expect(text()).toContain("Mejor puntaje100");
-    expect(button("¿Qué respondes?")).toBeUndefined();
+    expect(text()).not.toContain("Elige tu respuesta");
 
-    await click("Repetir la escena");
+    await click("Repetir");
     expect(restartChallenge).toHaveBeenCalledWith("el-informe", LEARNER);
-    expect(text()).toContain("¿Qué respondes?");
+    expect(text()).toContain("Elige tu respuesta");
   });
 
   it("si el servidor rechaza la respuesta, lo dice sin perder lo que se ve", async () => {
     getChallenge.mockResolvedValue({ learner: LEARNER, challenge: detail(sceneView()) });
     answerChallenge.mockRejectedValue(new Error("Tu avance en este desafío cambió en otra pestaña. Recarga la página para continuar."));
     await render();
+    await click("Comenzar");
     await click("Otra vez tarde.");
     expect(text()).toContain("cambió en otra pestaña");
     expect(text()).toContain("Te paso los datos mañana");
@@ -111,6 +114,7 @@ describe("ChallengePlayer", () => {
 
     expect(text()).toContain("Vista previa");
     expect(previewChallenge).toHaveBeenLastCalledWith("el-informe", []);
+    await click("Comenzar");
     await click("Acordemos una fecha");
     await click("Otra vez tarde.");
     expect(previewChallenge).toHaveBeenLastCalledWith("el-informe", [{ step: 0, option: "b" }, { step: 1, option: "a" }]);

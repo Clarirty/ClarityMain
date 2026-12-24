@@ -122,17 +122,30 @@ describe("StepContent: reordenar arrastrando", () => {
 });
 
 describe("StepContent: edición de una pieza", () => {
-  it("avisa al padre cuando se entra y se sale de editar una pieza", async () => {
-    const editing = vi.fn();
-    await renderBlocks(THREE, { onEditingPieceChange: editing });
-    expect(editing).toHaveBeenLastCalledWith(false);
+  it("el detalle muestra la pieza elegida (por defecto la primera)", async () => {
+    await renderBlocks(THREE);
+    const detailTitle = () => container.querySelector(".detail-editor-card__title-input").value;
+    expect(detailTitle()).toBe("Primero");
+    await act(async () => container.querySelectorAll(".piece-card__main")[1].click());
+    expect(detailTitle()).toBe("Segundo");
+  });
 
-    await act(async () => cards()[0].click());
-    expect(editing).toHaveBeenLastCalledWith(true);
-    expect(container.textContent).toContain("Volver a los bloques");
+  it("subir, bajar y duplicar cambian el orden que recibe el padre", async () => {
+    const spy = vi.fn();
+    await act(async () => root.render(<ToastProvider><Controlled initial={THREE} spy={spy} /></ToastProvider>));
+    await act(async () => container.querySelector('[aria-label="Bajar pieza Primero"]').click());
+    expect(titles()).toEqual(["Segundo", "Primero", "Tercero"]);
+    await act(async () => container.querySelector('[aria-label="Duplicar pieza Tercero"]').click());
+    expect(titles()).toEqual(["Segundo", "Primero", "Tercero", "Tercero (copia)"]);
+    const [last] = spy.mock.calls.at(-1);
+    expect(new Set(last.map((item) => item.id)).size).toBe(4);
+    expect(last.map((item) => item.order)).toEqual([0, 1, 2, 3]);
+  });
 
-    await act(async () => container.querySelector(".detail-back-link").click());
-    expect(editing).toHaveBeenLastCalledWith(false);
+  it("avisa qué piezas faltan para publicar", async () => {
+    await renderBlocks(THREE);
+    expect(container.textContent).toContain("Falta para publicar");
+    expect(container.textContent).toContain("Lección sin contenido");
   });
 });
 
@@ -141,7 +154,7 @@ describe("StepContent: quitar una pieza pide confirmación", () => {
 
   it("confirmar la quita y reordena el resto", async () => {
     const spy = vi.fn();
-    await act(async () => root.render(<Controlled initial={THREE} spy={spy} />));
+    await act(async () => root.render(<ToastProvider><Controlled initial={THREE} spy={spy} /></ToastProvider>));
     await act(async () => container.querySelector('[aria-label="Eliminar pieza Segundo"]').click());
     expect(spy).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain("«Segundo»");
@@ -152,7 +165,7 @@ describe("StepContent: quitar una pieza pide confirmación", () => {
 
   it("cancelar no quita nada", async () => {
     const spy = vi.fn();
-    await act(async () => root.render(<Controlled initial={THREE} spy={spy} />));
+    await act(async () => root.render(<ToastProvider><Controlled initial={THREE} spy={spy} /></ToastProvider>));
     await act(async () => container.querySelector('[aria-label="Eliminar pieza Primero"]').click());
     await act(async () => dialogButton("Cancelar").click());
     expect(spy).not.toHaveBeenCalled();

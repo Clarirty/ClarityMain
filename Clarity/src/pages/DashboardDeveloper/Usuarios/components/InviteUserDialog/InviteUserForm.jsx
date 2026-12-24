@@ -79,10 +79,7 @@ const InviteUserForm = ({ companies: companiesProp, fixedOrganizationId, fixedEm
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <p style={{ margin: 0, color: "var(--clr-text-muted)", fontSize: "0.85rem" }}>
-        Se enviará un correo de invitación para unirse a la empresa seleccionada.
-      </p>
+    <form onSubmit={handleSubmit} className="modal-form">
       <Input label="Cédula" required autoFocus fullWidth maxLength={40} placeholder="1234567890" value={cedula} onChange={(e) => setCedula(e.target.value)} error={fieldErrors.cedula} />
       <Input label="Nombre" required fullWidth maxLength={200} placeholder="Nombre y apellido" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} />
       {!fixedOrganizationId && (
@@ -114,10 +111,11 @@ const InviteUserForm = ({ companies: companiesProp, fixedOrganizationId, fixedEm
         onChange={(e) => setEmail(e.target.value)}
         error={fieldErrors.email}
       />
+      <p className="modal-form__hint">Se enviará un correo de invitación para unirse a la empresa seleccionada.</p>
       {error && <Alert variant="danger">{error}</Alert>}
       {success && <Alert variant="success">{success}</Alert>}
 
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: 12 }}>
+      <div className="modal-actions">
         {onCancel && (
           <Button type="button" variant="ghost" onClick={onCancel} disabled={isSubmitting}>
             Cancelar

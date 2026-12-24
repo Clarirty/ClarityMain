@@ -80,20 +80,20 @@ describe('Admin Dashboard: auditoría escalable e impacto', () => {
     await act(async () => root.render(<ManagementReport report={makeReport(25)} />));
     await flush();
 
-    expect(container.textContent).toContain('Tasa de mejora');
-    expect(container.textContent).toContain('Brechas cerradas');
-    expect(container.textContent).not.toContain('Mostrando 1–12 de 25 trabajadores');
-    await act(async () => [...container.querySelectorAll('.mr-view-tab')].find(btn => btn.textContent.includes('Personas')).click());
-    expect(container.textContent).toContain('Mostrando 1–12 de 25 trabajadores');
-    expect(container.textContent).not.toContain('Brechas cerradas');
+    expect(container.textContent).toContain('Personas que subieron');
+    expect(container.textContent).toContain('Metas alcanzadas');
+    expect(container.textContent).toContain('Radar de decisiones');
+    expect(container.textContent).not.toContain('1–12 de 25');
+    await act(async () => [...container.querySelectorAll('[role="tab"]')].find(btn => btn.textContent === 'Personas').click());
+    expect(container.textContent).toContain('1–12 de 25');
+    expect(container.textContent).not.toContain('Metas alcanzadas');
 
-    const improvedTab = [...container.querySelectorAll('[role="tab"]')].find(el => el.textContent.includes('Mejoraron'));
-    await act(async () => improvedTab.click());
+    const goal = [...container.querySelectorAll('.mr-chips button')].find(el => el.textContent === 'En meta');
+    await act(async () => goal.click());
     expect(container.textContent).toContain('Trabajador 02');
-    expect(container.textContent).toContain('Mostrando 1–1 de 1 trabajadores');
+    expect(container.textContent).toContain('1–1 de 1');
 
-    const auditBtn = [...container.querySelectorAll('button')].find(btn => btn.textContent.includes('Auditar'));
-    await act(async () => auditBtn.click());
+    await act(async () => container.querySelector('tr.mr-row').click());
 
     expect(document.body.textContent).toContain('Historial de diagnósticos (2)');
     expect(document.body.textContent).toContain('Excel Aplicado');
@@ -104,13 +104,13 @@ describe('Admin Dashboard: auditoría escalable e impacto', () => {
     await act(async () => root.render(<ManagementReport report={makeReport(25)} />));
     await flush();
 
-    const areasTab = [...container.querySelectorAll('.mr-view-tab')].find(btn => btn.textContent.includes('Áreas y cambios'));
+    const areasTab = [...container.querySelectorAll('[role="tab"]')].find(btn => btn.textContent === 'Áreas y cambios');
     await act(async () => areasTab.click());
 
     expect(container.textContent).toContain('Por área de competencia');
     expect(container.textContent).toContain('Herramientas');
-    expect(container.textContent).not.toContain('Tasa de mejora');
-    await act(async () => [...container.querySelectorAll('.mr-area-tabs button')].find(btn => btn.textContent === 'Por cargo').click());
+    expect(container.textContent).not.toContain('Personas que subieron');
+    await act(async () => [...container.querySelectorAll('.mr-seg [role="tab"]')].find(btn => btn.textContent === 'Por cargo').click());
     expect(container.textContent).toContain('Por cargo');
     expect(container.textContent).not.toContain('Por área de competencia');
   });
@@ -122,7 +122,9 @@ describe('Admin Dashboard: auditoría escalable e impacto', () => {
     report.areas.push({ name: 'Blandas', current: 40, change: null, trend: null, results: 3, bands: {}, peopleBelow: 3 });
     await act(async () => root.render(<ManagementReport report={report} />));
     await flush();
-    await act(async () => [...container.querySelectorAll('.mr-view-tab')].find(btn => btn.textContent.includes('Mapa de competencias')).click());
+    await act(async () => [...container.querySelectorAll('[role="tab"]')].find(btn => btn.textContent === 'Mapa de competencias').click());
+    expect([...container.querySelectorAll('.mr-heat thead th')].map(th => th.textContent)).toEqual(['Cargo', 'Herramientas', 'Blandas']);
+    await act(async () => [...container.querySelectorAll('[role="tab"]')].find(btn => btn.textContent === 'Por persona').click());
 
     expect([...container.querySelectorAll('.mr-heat thead th')].map(th => th.textContent)).toEqual(['Persona', 'General', 'Herramientas', 'Blandas']);
     expect(container.querySelector('.mr-heat').textContent).not.toContain('Liderazgo');

@@ -104,7 +104,8 @@
   .toast-container {
     left: var(--space-3);
     right: var(--space-3);
-    bottom: var(--space-3);
+    top: var(--space-3);
+    bottom: auto;
   }
 
   .toast {
@@ -112,3 +113,20 @@
     max-width: none;
   }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+/* Aviso claro con borde y sombra de capa; el color va solo en el ícono. */
+[data-ui="app"] .toast-container { --clr-bg-2: var(--surface-overlay); --clr-border: var(--border-default); --clr-text-main: var(--text-primary); --clr-text-muted: var(--text-muted); }
+[data-ui="app"] .toast {
+  gap: var(--space-3); min-width: 280px; max-width: 380px; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); background: var(--surface-overlay); color: var(--text-primary); box-shadow: var(--shadow-overlay); backdrop-filter: none;
+}
+[data-ui="app"] .toast-icon { width: 16px; height: 16px; border-radius: 0; background: transparent !important; }
+[data-ui="app"] .toast--success .toast-icon { color: var(--success-fg); }
+[data-ui="app"] .toast--error .toast-icon { color: var(--danger-fg); }
+[data-ui="app"] .toast--info .toast-icon { color: var(--info-fg); }
+[data-ui="app"] .toast--warning .toast-icon { color: var(--warning-fg); }
+[data-ui="app"] .toast-message { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-primary); }
+[data-ui="app"] .toast-close { border-radius: var(--radius-sm); color: var(--text-muted); }
+[data-ui="app"] .toast-close:hover { background: var(--surface-sunken); color: var(--text-primary); }
+[data-ui="app"] .toast-close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }

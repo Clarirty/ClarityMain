@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
+import { ShieldAlert } from "lucide-react";
 import { Alert, Modal } from "@/components/feedback";
 import { Button } from "@/components/ui";
+import { Input } from "@/components/form";
+import "@/components/feedback/ConfirmActionModal/ConfirmActionModal.css";
 import "./CourseDeleteDialog.css";
 
 const people = (count) => `${count} ${count === 1 ? "persona" : "personas"}`;
@@ -17,15 +20,20 @@ const CourseDeleteDialog = ({ isOpen, course, impact, isDeleting, onClose, onCon
   const enrolled = data?.enrollments ?? 0;
   const canArchive = Boolean(onArchiveInstead) && data?.status === "published" && enrolled > 0;
   const checking = Boolean(impact?.loading);
+  // Con personas asignadas es irreversible para ellas: hay que escribir el nombre del curso.
+  const [typed, setTyped] = useState("");
+  const needsName = enrolled > 0;
+  const blocked = needsName && typed.trim() !== (course?.title ?? "").trim();
+  const close = () => { setTyped(""); onClose(); };
 
   const footer = (
     <>
-      <Button variant="ghost" onClick={onClose} disabled={isDeleting}>Cancelar</Button>
+      <Button variant="secondary" onClick={close} disabled={isDeleting}>Cancelar</Button>
       {canArchive && (
         <Button variant="outline" onClick={onArchiveInstead} disabled={isDeleting}>Archivar en su lugar</Button>
       )}
-      <Button variant="danger" onClick={onConfirm} loading={isDeleting} disabled={checking || isDeleting}>
-        {enrolled > 0 ? "Eliminar de todos modos" : "Sí, eliminar"}
+      <Button variant="danger" onClick={() => { setTyped(""); onConfirm(); }} loading={isDeleting} disabled={checking || isDeleting || blocked}>
+        {enrolled > 0 ? "Eliminar de todos modos" : "Eliminar curso"}
       </Button>
     </>
   );
@@ -33,8 +41,8 @@ const CourseDeleteDialog = ({ isOpen, course, impact, isDeleting, onClose, onCon
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
-      title="Eliminar curso"
+      onClose={close}
+      title={needsName ? "Eliminar curso con personas asignadas" : "Eliminar curso"}
       size="sm"
       footer={footer}
       closeOnOverlay={!isDeleting}
@@ -42,6 +50,7 @@ const CourseDeleteDialog = ({ isOpen, course, impact, isDeleting, onClose, onCon
       hideClose={isDeleting}
     >
       <div className="course-delete">
+        <p className="confirm-dialog__level"><ShieldAlert size={14} aria-hidden="true" /> {needsName ? "Nivel 3 · Irreversible" : "Nivel 1 · Revisa antes de eliminar"}</p>
         <p className="course-delete__question">
           ¿Eliminar <strong>{course?.title}</strong>? Esta acción no se puede deshacer.
         </p>
@@ -63,6 +72,8 @@ const CourseDeleteDialog = ({ isOpen, course, impact, isDeleting, onClose, onCon
             {canArchive && " Si solo quieres que deje de estar disponible, archívalo: nadie podrá tomarlo y se conserva lo que ya hicieron."}
           </Alert>
         )}
+
+        {needsName && <Input label={`Escribe «${course?.title}» para confirmar`} value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" fullWidth />}
       </div>
     </Modal>
   );

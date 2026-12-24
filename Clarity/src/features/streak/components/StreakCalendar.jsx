@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import FlameIcon from "./FlameIcon";
 import "./StreakCalendar.css";
 
 const WEEK = ["L", "M", "X", "J", "V", "S", "D"];
@@ -27,15 +26,16 @@ const cellsOf = (month) => {
 };
 
 /**
- * StreakCalendar — los días de racha en un calendario mensual: llama naranja los días con práctica, llama dorada
- * los días en que hizo todos los desafíos que le tocaban, y hoy con un anillo. Se recorre mes a mes, desde el
+ * StreakCalendar — los días de racha en un calendario mensual: ✓ los días con práctica, ★ (dorado) los días en que
+ * hizo todos los desafíos que le tocaban, y hoy con borde punteado. Se recorre mes a mes, desde el
  * primer mes con práctica hasta el actual.
  *
+ * @param {boolean}  showSummary - Cuenta del mes bajo su nombre (la usa el panel de administración)
  * @param {string[]} days     - Días AAAA-MM-DD con práctica.
  * @param {string[]} goldDays - Días dorados.
  * @param {string}   today    - Hoy, AAAA-MM-DD (de Colombia, como lo da el servidor).
  */
-const StreakCalendar = ({ days = [], goldDays = [], today }) => {
+const StreakCalendar = ({ days = [], goldDays = [], today, showSummary = false }) => {
   const current = today.slice(0, 7);
   const [month, setMonth] = useState(current);
   const practiced = useMemo(() => new Set(days), [days]);
@@ -43,27 +43,25 @@ const StreakCalendar = ({ days = [], goldDays = [], today }) => {
   const firstMonth = days.length ? [...days].sort()[0].slice(0, 7) : current;
 
   const cells = cellsOf(month);
-  const inMonth = cells.filter(Boolean);
-  const practicedCount = inMonth.filter((day) => practiced.has(day)).length;
-  const goldCount = inMonth.filter((day) => gold.has(day)).length;
+  const practicedCount = cells.filter((day) => day && practiced.has(day)).length;
+  const goldCount = cells.filter((day) => day && gold.has(day)).length;
   const label = capitalize(monthName.format(new Date(`${month}-01T12:00:00Z`)));
 
   return (
     <section className="streak-calendar" aria-label={`Racha de ${label}`}>
       <header className="streak-calendar__head">
-        <button type="button" className="streak-calendar__nav" onClick={() => setMonth(shiftMonth(month, -1))} disabled={month <= firstMonth} aria-label="Mes anterior">
-          <ChevronLeft size={18} aria-hidden="true" />
-        </button>
         <div className="streak-calendar__title">
           <strong>{label}</strong>
-          <span>
-            {practicedCount === 1 ? "1 día con práctica" : `${practicedCount} días con práctica`}
-            {goldCount > 0 && ` · ${goldCount === 1 ? "1 dorado" : `${goldCount} dorados`}`}
-          </span>
+          {showSummary && <span>{practicedCount === 1 ? "1 día con práctica" : `${practicedCount} días con práctica`}{goldCount > 0 && ` · ${goldCount === 1 ? "1 dorado" : `${goldCount} dorados`}`}</span>}
         </div>
-        <button type="button" className="streak-calendar__nav" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= current} aria-label="Mes siguiente">
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
+        <span className="streak-calendar__navs">
+          <button type="button" className="streak-calendar__nav" onClick={() => setMonth(shiftMonth(month, -1))} disabled={month <= firstMonth} aria-label="Mes anterior">
+            <ChevronLeft size={16} aria-hidden="true" />
+          </button>
+          <button type="button" className="streak-calendar__nav" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= current} aria-label="Mes siguiente">
+            <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </span>
       </header>
 
       <div className="streak-calendar__grid" role="grid" aria-readonly="true">
@@ -85,8 +83,8 @@ const StreakCalendar = ({ days = [], goldDays = [], today }) => {
                   aria-label={`${dayName.format(new Date(`${day}T12:00:00Z`))}: ${state}`}
                   title={capitalize(state)}
                 >
-                  {isDone && <FlameIcon size={16} lit gold={isGold} />}
                   <span className="streak-calendar__number">{Number(day.slice(8))}</span>
+                  {isDone && <span className="streak-calendar__mark" aria-hidden="true">{isGold ? "★" : "✓"}</span>}
                 </span>
               );
             })}
@@ -95,9 +93,9 @@ const StreakCalendar = ({ days = [], goldDays = [], today }) => {
       </div>
 
       <ul className="streak-calendar__legend">
-        <li><FlameIcon size={12} lit /> Con práctica (un curso o un desafío)</li>
-        <li><FlameIcon size={12} lit gold /> Día dorado: todos los desafíos del día</li>
-        <li><span className="streak-calendar__today-mark" aria-hidden="true" /> Hoy</li>
+        <li><span aria-hidden="true">✓</span> Cumplido</li>
+        <li><span aria-hidden="true">★</span> Día dorado (todos los desafíos del día)</li>
+        <li>Punteado: hoy</li>
       </ul>
     </section>
   );

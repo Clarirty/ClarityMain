@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { SectionHeader } from "@/components/layout";
-import { useConfirm, useToast, Spinner } from "@/components/feedback";
+import { useConfirm, useToast, LoadError, RowsSkeleton } from "@/components/feedback";
 import { FilterBar } from "@/components/form";
 import { Button, Tabs } from "@/components/ui";
-import { Plus, Layers, Upload, Mail } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 
 import { parseTaxonomyFile } from "./utils/parseTaxonomyFile";
+import { skillsText, replacementSummary, filterTaxonomy } from "./utils/taxonomyTexts";
 import TaxonomyTable from "./components/TaxonomyTable/TaxonomyTable";
 import SkillFormModal from "./components/SkillFormModal/SkillFormModal";
 import TaxonomyReplaceDialog from "./components/TaxonomyReplaceDialog/TaxonomyReplaceDialog";
+import TaxonomyImportDialog from "./components/TaxonomyImportDialog";
 import EmailTemplatesManager from "./components/EmailTemplates/EmailTemplatesManager";
 import {
   getTaxonomyItems,
@@ -22,16 +24,6 @@ import {
 import "./SettingsManagement.css";
 
 const CLOSED_REPLACE = { open: false, key: 0, fileName: "", items: [], problems: [], plan: null };
-const skillsText = (count) => `${count} ${count === 1 ? "habilidad" : "habilidades"}`;
-
-/** Resumen de lo que cambió al cargar o reemplazar la taxonomía, para el aviso final. */
-function replacementSummary(result) {
-  const parts = [`${result.kept} siguen`, `${result.created} nuevas`];
-  if (result.reassigned) parts.push(`${result.reassigned} reasignadas`);
-  if (result.dropped) parts.push(`${result.dropped} quitadas`);
-  return parts.join(", ");
-}
-
 /**
  * SettingsManagement — Módulo de Configuraciones para el rol Developer.
  * Gestiona la taxonomía global y la vista de los correos del sistema.
@@ -53,19 +45,21 @@ const SettingsManagement = () => {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [subcategoryFilter, setSubcategoryFilter] = useState("");
 
-  // Modales
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [replace, setReplace] = useState(CLOSED_REPLACE);
+  const [importing, setImporting] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const { run, isBusy } = useInFlight();
 
   // Carga inicial
   useEffect(() => {
     getTaxonomyItems()
-      .then((data) => setItems(data || []))
-      .catch(() => toast.error("No se pudieron cargar los datos de taxonomía."))
+      .then((data) => { setItems(data || []); setLoadFailed(false); })
+      .catch(() => setLoadFailed(true))
       .finally(() => setIsLoading(false));
-  }, [toast]);
+  }, [reloadKey]);
 
   // Opciones derivadas para los selectores de filtro
   const categoryOptions = useMemo(() => {
@@ -80,18 +74,7 @@ const SettingsManagement = () => {
 
   // Filtrado de items
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      const matchSearch =
-        item.skill?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.subcategory?.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchCategory = !categoryFilter || item.category === categoryFilter;
-      const matchSubcategory = !subcategoryFilter || item.subcategory === subcategoryFilter;
-
-      return matchSearch && matchCategory && matchSubcategory;
-    });
+    return filterTaxonomy(items, { searchQuery, categoryFilter, subcategoryFilter });
   }, [items, searchQuery, categoryFilter, subcategoryFilter]);
 
   // Handlers de selección
@@ -115,6 +98,7 @@ const SettingsManagement = () => {
     const ids = selectedIds;
     const ok = await confirm({
       title: "Eliminar habilidades seleccionadas",
+      level: 3,
       description: `Se eliminarán ${skillsText(ids.length)} de la taxonomía. Solo se pueden eliminar las que nadie usa: si alguna está en un curso, un examen o una asignación, no se elimina ninguna. Esta acción no se puede deshacer.`,
       confirmLabel: `Eliminar ${skillsText(ids.length)}`,
       tone: "danger",
@@ -156,13 +140,17 @@ const SettingsManagement = () => {
   };
 
   // Cargar / Reemplazar taxonomía: se lee el archivo, se muestra el plan y solo se aplica al confirmar.
-  const handleFileUpload = (e) => {
-    const file = e.target.files?.[0];
+  const pickFile = () => fileInputRef.current?.click();
+
+  const handleFile = (file) => {
     if (!file) return;
+    setImporting(false);
     const reader = new FileReader();
     reader.onload = (event) => run(() => reviewFile(file.name, event.target.result), "import");
     reader.readAsArrayBuffer(file);
   };
+
+  const handleFileUpload = (e) => handleFile(e.target.files?.[0]);
 
   const reviewFile = async (fileName, buffer) => {
     try {
@@ -208,6 +196,7 @@ const SettingsManagement = () => {
   const handleDelete = async (item) => {
     const ok = await confirm({
       title: "Eliminar habilidad",
+      level: 3,
       description: `Se eliminará "${item.skill}" de la taxonomía. Solo se puede eliminar si nadie la usa (cursos, exámenes o asignaciones). Esta acción no se puede deshacer.`,
       confirmLabel: "Eliminar habilidad",
       tone: "danger",
@@ -227,13 +216,12 @@ const SettingsManagement = () => {
   return (
     <div className="settings-management">
 
-      {/* Encabezado Principal */}
       <SectionHeader
-        title="Configuraciones del sistema"
+        title="Settings"
         subtitle={
           activeTab === "taxonomy"
-            ? "Administra la taxonomía global de los cursos: categorías, subcategorías, habilidades y sus descripciones."
-            : "Los correos que envía Clarity Learning: cuándo salen, a quién llegan, cómo se ven y un envío de prueba."
+            ? "Configuración global: afecta a todas las empresas."
+            : "Los correos que envía Clarity: cuándo salen, a quién llegan y cómo se ven."
         }
         actions={
           activeTab === "taxonomy" ? (
@@ -247,16 +235,16 @@ const SettingsManagement = () => {
               />
 
               <Button
-                variant="outline"
-                iconLeft={<Upload size={18} />}
-                onClick={() => fileInputRef.current?.click()}
+                variant="secondary"
+                iconLeft={<Upload size={16} />}
+                onClick={() => setImporting(true)}
                 loading={isBusy("import")}
-                disabled={isLoading}
+                disabled={isLoading || loadFailed}
               >
-                {items.length === 0 ? "Cargar taxonomía" : "Reemplazar taxonomía"}
+                {items.length === 0 ? "Cargar taxonomía" : "Importar / reemplazar"}
               </Button>
-              <Button variant="primary" iconLeft={<Plus size={18} />} onClick={handleOpenCreate}>
-                Crear
+              <Button variant="primary" iconLeft={<Plus size={16} />} onClick={handleOpenCreate}>
+                Nueva habilidad
               </Button>
             </div>
           ) : null
@@ -266,19 +254,21 @@ const SettingsManagement = () => {
       {/* Navegación por pestañas */}
       <Tabs
         tabs={[
-          { id: "taxonomy", label: <><Layers size={16} aria-hidden="true" /> Taxonomía y habilidades</> },
-          { id: "templates", label: <><Mail size={16} aria-hidden="true" /> Correos del sistema</> },
+          { id: "taxonomy", label: "Taxonomía y habilidades" },
+          { id: "templates", label: "Correos del sistema" },
         ]}
         activeTab={activeTab}
         onChange={setActiveTab}
       />
 
       {/* VISTA SEGÚN EL TAB ACTIVO */}
-      {activeTab === "taxonomy" ? (
-        <>
+      {activeTab === "taxonomy" && loadFailed ? (
+        <LoadError title="No pudimos cargar la taxonomía" description="No se pudieron cargar los datos de taxonomía. No se cambió nada." onRetry={() => { setIsLoading(true); setLoadFailed(false); setReloadKey((key) => key + 1); }} />
+      ) : activeTab === "taxonomy" ? (
+        <div className="settings-taxonomy-box">
           <FilterBar
             search={{
-              placeholder: "Buscar por categoría, subcategoría, habilidad o descripción…",
+              placeholder: "Buscar habilidad o descripción",
               value: searchQuery,
               onChange: setSearchQuery,
             }}
@@ -303,10 +293,11 @@ const SettingsManagement = () => {
 
           <div className="settings-card-container">
             {isLoading ? (
-              <Spinner center size="lg" />
+              <RowsSkeleton label="Cargando la taxonomía…" />
             ) : (
               <TaxonomyTable
                 items={filteredItems}
+                total={items.length}
                 selectedIds={selectedIds}
                 onToggleSelect={handleToggleSelect}
                 onSelectAll={handleSelectAll}
@@ -317,12 +308,11 @@ const SettingsManagement = () => {
               />
             )}
           </div>
-        </>
+        </div>
       ) : (
         <EmailTemplatesManager />
       )}
 
-      {/* Modal de Creación / Edición de Taxonomía */}
       <SkillFormModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -338,9 +328,13 @@ const SettingsManagement = () => {
         problems={replace.problems}
         plan={replace.plan}
         applying={isBusy("replace")}
+        onChangeFile={pickFile}
         onClose={closeReplace}
         onApply={handleApplyReplace}
       />
+      {importing && (
+        <TaxonomyImportDialog isLoad={items.length === 0} onPick={pickFile} onFile={handleFile} onClose={() => setImporting(false)} />
+      )}
       {confirmDialog}
     </div>
   );

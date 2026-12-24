@@ -241,7 +241,7 @@ export const useLaboratorio = () => {
     selectedUserId: effectiveSelectedUserId, setSelectedUserId: catalog.setSelectedUserId,
     taxonomyList, selectedLibrarySkillId, setSelectedLibrarySkillId,
     activeTab, setActiveTab,
-    existingExams, filteredExams: catalog.filteredExams, isLoadingExams: catalog.isLoadingExams,
+    existingExams, filteredExams: catalog.filteredExams, isLoadingExams: catalog.isLoadingExams, examsError: catalog.examsError, retryExams: catalog.fetchExistingExams,
     listSearchQuery: catalog.listSearchQuery, setListSearchQuery: catalog.setListSearchQuery,
     companyFilter: catalog.companyFilter, setCompanyFilter: catalog.setCompanyFilter,
     examDraft: draft.examDraft, editableQuestions: draft.editableQuestions, questionsEndRef: draft.questionsEndRef,

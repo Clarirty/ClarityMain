@@ -81,3 +81,28 @@
   justify-content: center;
   gap: var(--space-3);
 }
+
+/* ═══ Rediseño · app ([data-ui="app"]) ═══ Pantalla suelta: logo arriba a la izquierda, fondo liso y tarjeta plana alineada a la izquierda. */
+[data-ui="app"] .accept-invite-page { background: var(--surface-page); padding: var(--space-24, 96px) var(--space-4) var(--space-16); }
+[data-ui="app"] .accept-invite-shell { max-width: 440px; gap: 0; }
+[data-ui="app"] .accept-invite-logo { position: absolute; top: var(--space-6); left: var(--space-8); height: 40px; }
+[data-ui="app"] .accept-invite-card, [data-ui="app"] .accept-invite-card--centered {
+  gap: var(--space-4); padding: var(--space-6); background-color: var(--surface-card) !important; border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg) !important; box-shadow: none; text-align: left; align-items: stretch;
+}
+[data-ui="app"] .accept-invite-icon { display: none; }
+[data-ui="app"] .accept-invite-title { font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+[data-ui="app"] .accept-invite-subtitle { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+[data-ui="app"] .accept-invite-subtitle strong { color: var(--text-primary); font-weight: var(--weight-medium); }
+[data-ui="app"] .accept-invite-card .btn { align-self: flex-start; }
+[data-ui="app"] .accept-invite-card .accept-invite-google-btn { align-self: stretch; gap: var(--space-2); }
+@media (max-width: 767px) {
+  [data-ui="app"] .accept-invite-page { align-items: flex-start; padding-top: 88px; }
+  [data-ui="app"] .accept-invite-logo { top: var(--space-4); left: var(--space-4); }
+}
+[data-ui="app"] .accept-invite-facts { margin: 0; }
+[data-ui="app"] .accept-invite-facts div { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-default); font-size: var(--text-sm); }
+[data-ui="app"] .accept-invite-facts dt { color: var(--text-secondary); }
+[data-ui="app"] .accept-invite-facts dd { margin: 0; overflow-wrap: anywhere; color: var(--text-primary); }
+[data-ui="app"] .accept-invite-hint { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+[data-ui="app"] .accept-invite-card .accept-invite-badge { align-self: flex-start; }

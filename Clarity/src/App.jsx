@@ -12,6 +12,8 @@ import Privacy from "./pages/Legal/Privacy";
 import Terms from "./pages/Legal/Terms";
 // Catálogo de componentes: solo en desarrollo, y en un chunk aparte para que no viaje en producción.
 const UIKit = React.lazy(() => import("./pages/UIKit"));
+// Banco visual del rediseño de la app (componentes con data-ui="app"): también solo en desarrollo.
+const UIKitApp = React.lazy(() => import("./pages/UIKitApp/UIKitApp"));
 import Login from "./pages/Login/Login";
 import AcceptInvite from "./pages/AcceptInvite/AcceptInvite";
 import AcceptInviteSuccess from "./pages/AcceptInviteSuccess/AcceptInviteSuccess";
@@ -72,6 +74,10 @@ const MARKETING_PAGES = ["/", "/privacidad", "/terminos", "/ui-kit"];
 // porque su mitad izquierda es oscura; su formulario se pone claro por su cuenta.
 const DARK_PAGES = ["/ui-kit", "/login"];
 
+// Todo lo que no es la landing ni sus legales es la app: paneles, acceso (login, invitación), onboarding y páginas
+// de estado (403, 404, 500, sesión vencida). Reciben `data-ui="app"`, que activa los tokens del rediseño (tokens.css, sección 7).
+const isAppPath = (pathname) => !MARKETING_PAGES.includes(pathname);
+
 // «Equipo» solo es del jefe del proveedor: el menú ya lo oculta al profesor y el servidor lo rechaza; esto evita que
 // llegue a una pantalla vacía escribiendo la URL.
 const ProviderOwnerOnly = ({ children }) => {
@@ -87,8 +93,20 @@ const LayoutManager = () => {
   // Así los modales, paneles y avisos que se dibujan en portales a <body> heredan los mismos
   // tokens que el resto, sin parches por componente.
   useLayoutEffect(() => {
-    document.body.classList.toggle("theme-light", !DARK_PAGES.includes(location.pathname));
-    return () => document.body.classList.remove("theme-light");
+    const { body } = document;
+    body.classList.toggle("theme-light", !DARK_PAGES.includes(location.pathname));
+    if (isAppPath(location.pathname)) {
+      body.dataset.ui = "app";
+      body.dataset.theme = "light"; // el tema oscuro existe en tokens.css pero aún no se ofrece
+    } else {
+      delete body.dataset.ui;
+      delete body.dataset.theme;
+    }
+    return () => {
+      body.classList.remove("theme-light");
+      delete body.dataset.ui;
+      delete body.dataset.theme;
+    };
   }, [location.pathname]);
 
   return (
@@ -109,6 +127,7 @@ const LayoutManager = () => {
               }
             />
           )}
+          {import.meta.env.DEV && <Route path="/ui-kit/app" element={<UIKitApp />} />}
           <Route path="/privacidad" element={<Privacy />} />
           <Route path="/terminos" element={<Terms />} />
           <Route path="/login" element={<Login />} />

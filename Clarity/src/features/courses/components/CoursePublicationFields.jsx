@@ -63,9 +63,11 @@ export default function CoursePublicationFields({ data, onChange, context }) {
       )}
       {published && data.visibility === 'public' && adminShares && (
         <>
-          <CourseModeChoices value={mode} onChoose={chooseMode} />
+          <CourseModeChoices value={mode} onChoose={chooseMode} legend="Modo de asignación" />
           {mode === 'unlisted' && (
             <CourseRecipientPicker
+              variant="list"
+              title="Audiencia"
               userIds={data.recipient_user_ids || []}
               groupIds={data.recipient_group_ids || []}
               onChange={({ userIds, groupIds }) => { onChange('recipient_user_ids', userIds); onChange('recipient_group_ids', groupIds); }}

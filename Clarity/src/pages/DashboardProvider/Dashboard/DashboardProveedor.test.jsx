@@ -24,10 +24,10 @@ describe("panel de proveedor: error de carga (DIS-01)", () => {
     api.getCourses.mockRejectedValueOnce(new Error("red")).mockResolvedValueOnce([]);
     await show();
     expect(container.textContent).toContain("No pudimos cargar tus cursos");
-    expect(container.textContent).not.toContain("Crea tu primer curso");
+    expect(container.textContent).not.toContain("crea tu primer curso");
     const retry = [...container.querySelectorAll("button")].find((b) => b.textContent.trim() === "Reintentar");
     await act(async () => retry.click());
     await act(async () => {});
-    expect(container.textContent).toContain("Crea tu primer curso");
+    expect(container.textContent).toContain("crea tu primer curso");
   });
 });

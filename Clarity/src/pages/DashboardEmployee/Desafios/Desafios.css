@@ -1,207 +1,46 @@
-.desafios-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
+/* Desafíos del empleado. Tokens del rediseño: plano, sin portadas ilustradas ni degradados. */
+.desafios-container { display: flex; flex-direction: column; gap: var(--space-8); }
+.desafios-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.desafios-head h1 { margin: 0; font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+.desafios-head p { margin: 0; max-width: 68ch; font-size: var(--text-sm); color: var(--text-secondary); }
 
-/* El espacio bajo el título lo da el `gap` del contenedor; sin esto se sumaba al margen propio del encabezado. */
-.desafios-container > .section-header { margin-bottom: 0; }
-
-.desafios-today,
-.desafios-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.desafios-group__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  color: var(--text-primary);
-}
-
-.desafios-today__intro {
-  margin: calc(var(--space-2) * -1) 0 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-  color: var(--text-secondary);
-}
-
-.desafios-today__intro--intensive {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-accent);
-  border-radius: var(--radius-md);
-  background: var(--surface-accent-soft);
-  color: var(--text-primary);
-}
-
-.desafios-today__intro--intensive { align-items: center; padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); }
-.desafios-today__intro--intensive svg { flex-shrink: 0; color: var(--accent); }
+/* Hoy | racha */
+.desafios-split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.desafios-today__list { display: flex; flex-direction: column; gap: var(--space-3); }
+.desafios-today__intro { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-secondary); }
+.desafios-today__intro--intensive { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); }
+.desafios-today__intro--intensive svg { flex-shrink: 0; color: var(--streak-fg); }
 .desafios-today__intro--intensive p { flex: 1; min-width: 0; margin: 0; }
-.desafios-today__progress { flex-shrink: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--surface-card); border: 1px solid var(--border-accent); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--text-primary); white-space: nowrap; font-variant-numeric: tabular-nums; }
-
-@media (max-width: 560px) {
-  .desafios-today__intro--intensive { flex-wrap: wrap; }
-  .desafios-today__intro--intensive p { flex-basis: calc(100% - 18px - var(--space-3)); }
-  .desafios-today__progress { margin-left: calc(18px + var(--space-3)); }
-}
-
-/* Ya hizo todos los publicados: una línea en lugar de la sección de hoy. */
-.desafios-all-done {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-card);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-}
-.desafios-all-done svg { flex-shrink: 0; color: var(--success-fg); }
-.desafios-all-done strong { color: var(--text-primary); }
-
-/* Aviso de los desafíos que aún no están publicados (en la línea del modo intensivo). */
+.desafios-today__progress { flex-shrink: 0; font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--text-primary); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .desafios-today__missing { color: var(--text-secondary); }
 
-/* La racha, grande y a todo el ancho, justo bajo el título. */
-.desafios-streak {
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--flame-100);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(100deg, var(--flame-100), var(--surface-card) 45%);
-  box-shadow: var(--shadow-xs);
-}
-/* El día dorado se nota en toda la franja. */
-.desafios-streak--gold {
-  border-color: var(--gold-200);
-  background: linear-gradient(100deg, var(--gold-100), var(--surface-card) 45%);
-  box-shadow: 0 6px 24px -14px var(--gold-500);
-}
+.desafios-all-done { display: flex; align-items: flex-start; gap: var(--space-3); margin: 0; padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-normal); }
+.desafios-all-done svg { flex-shrink: 0; margin-top: 2px; color: var(--success-fg); }
+.desafios-all-done strong { color: var(--text-primary); }
 
-@media (max-width: 720px) {
-  .desafios-streak { padding: var(--space-4); }
-}
+.desafios-streak__card { padding: var(--space-4) var(--space-5); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.desafios-streak__card--gold { border-color: var(--gold-200); }
 
-.desafios-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: var(--space-4);
-}
+.desafios-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); }
 
-/* ─── Tarjeta ──────────────────────────────────────────── */
-.desafio-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
-  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+/* Tarjeta de desafío */
+.desafio-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); transition: border-color var(--duration-fast) var(--ease-out); }
+.desafio-card:hover { border-color: var(--border-strong); }
+.desafio-card__top { display: flex; align-items: center; gap: var(--space-3); }
+.desafio-card__format { font-size: var(--text-xs); color: var(--text-secondary); }
+.desafio-card__title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: var(--leading-snug); color: var(--text-primary); }
+.desafio-card__meta { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.desafio-card__score { color: var(--success-fg); }
+.desafio-card__summary { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.desafio-card__foot { display: flex; gap: var(--space-2); margin-top: auto; padding-top: var(--space-2); }
+
+@media (max-width: 960px) {
+  .desafios-split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .desafios-today__intro--intensive { flex-wrap: wrap; }
 }
 
-.desafio-card__body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5) var(--space-5);
-}
-
-@media (hover: hover) {
-  .desafio-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-strong); }
-}
-
-/* El desafío del día, solo: la portada a la izquierda y el texto con más aire. */
-.desafio-card--featured { border-color: var(--border-accent); box-shadow: var(--shadow-sm); }
-.desafio-card--featured .desafio-card__title { font-size: var(--text-xl); }
-.desafio-card--featured .desafio-card__body { padding: var(--space-5) var(--space-6) var(--space-6); }
-
-@media (min-width: 720px) {
-  .desafio-card--featured { flex-direction: row; }
-  .desafio-card--featured .challenge-cover { flex: 0 0 38%; max-width: 300px; height: auto; min-height: 200px; }
-  .desafio-card--featured .challenge-cover > :first-child { transform: scale(1.25); }
-  .desafio-card--featured:hover .challenge-cover > :first-child { transform: translateY(-3px) scale(1.3); }
-}
-
-.desafio-card--done { border-color: var(--border-default); box-shadow: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .desafio-card { transition: none; }
-  .desafio-card:hover { transform: none; }
-}
-
-.desafio-card__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.desafio-card__format {
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-accent-soft);
-  color: var(--accent);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-}
-
-.desafio-card__time {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.desafio-card__competency {
-  margin-top: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.desafio-card__title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
-  color: var(--text-primary);
-}
-
-.desafio-card__summary {
-  flex: 1;
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-  color: var(--text-secondary);
-}
-
-.desafio-card__foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
-}
-
-.desafio-card__status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  color: var(--text-muted);
-}
-
-.desafio-card__status--done { color: var(--success-fg); }
+.desafios-empty { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.desafios-empty .empty-state-container { border: 0; background: transparent; }
+.desafios-skeleton { display: flex; flex-direction: column; gap: var(--space-4); }

@@ -76,49 +76,50 @@ a:not(.btn):hover {
   color: var(--clr-text-main-light) !important;
 }
 
-.theme-light .card,
-.theme-light .panel-card,
-.theme-light .activity-card,
-.theme-light .metric-card-premium,
-.theme-light .aside-card-v2,
-.theme-light .user-table-wrapper,
-.theme-light .user-filters-container {
+/* Ajustes heredados del tema claro: solo la landing; la app usa los tokens del rediseño. */
+.theme-light .card:not([data-ui="app"] *),
+.theme-light .panel-card:not([data-ui="app"] *),
+.theme-light .activity-card:not([data-ui="app"] *),
+.theme-light .metric-card-premium:not([data-ui="app"] *),
+.theme-light .aside-card-v2:not([data-ui="app"] *),
+.theme-light .user-table-wrapper:not([data-ui="app"] *),
+.theme-light .user-filters-container:not([data-ui="app"] *) {
   background: var(--clr-surface-light) !important;
   border-color: var(--clr-border-light) !important;
   box-shadow: var(--shadow-light-md) !important;
 }
 
-.theme-light .user-table th {
+.theme-light .user-table th:not([data-ui="app"] *) {
   background: #F8FAFF;
   color: var(--clr-text-muted-light);
   border-bottom: 1px solid var(--clr-border-light);
 }
 
-.theme-light .user-table td {
+.theme-light .user-table td:not([data-ui="app"] *) {
   border-bottom: 1px solid var(--clr-border-light);
   color: var(--clr-text-main-light);
 }
 
-.theme-light .btn--ghost {
+.theme-light .btn--ghost:not([data-ui="app"] *) {
   background: #F0F4FF;
   border-color: #Dbeafe;
   color: var(--clr-brand-primary);
 }
 
-.theme-light .role-tab {
+.theme-light .role-tab:not([data-ui="app"] *) {
   background: #F8FAFF;
   border-color: var(--ink-200);
   color: var(--clr-brand-primary);
 }
 
-.theme-light .btn--ghost:hover,
-.theme-light .role-tab:hover {
+.theme-light .btn--ghost:not([data-ui="app"] *):hover,
+.theme-light .role-tab:not([data-ui="app"] *):hover {
   background: var(--clr-brand-primary) !important;
   color: var(--clr-white) !important;
   border-color: var(--clr-brand-primary) !important;
 }
 
-.theme-light .btn--primary:hover {
+.theme-light .btn--primary:not([data-ui="app"] *):hover {
   filter: brightness(0.9);
 }
 

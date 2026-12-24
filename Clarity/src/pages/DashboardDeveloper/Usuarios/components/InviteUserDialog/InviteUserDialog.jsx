@@ -1,13 +1,12 @@
 import React, { useState } from "react";
 import { UserPlus } from "lucide-react";
-import { Button, SlideOver } from "@/components/ui";
+import { Modal } from "@/components/feedback";
+import { Button } from "@/components/ui";
 import InviteUserForm from "./InviteUserForm";
 
 /**
- * Botón + panel deslizante para invitar un usuario, para lugares que NO
- * están ya dentro de otro SlideOver (ej. la pestaña Usuarios) — mismo
- * componente que usa el detalle de empresa/usuario para todo lo demás, en
- * vez de un Modal centrado aparte.
+ * Botón + diálogo para invitar un usuario (pestaña Usuarios); el formulario es el
+ * mismo que usan el detalle de empresa y el de usuario.
  *
  * @param {{id:string,name:string}[]} [companies] - si no se pasa, se piden al abrir
  * @param {string} [fixedOrganizationId] - oculta el selector de empresa
@@ -27,7 +26,7 @@ const InviteUserDialog = ({ companies, fixedOrganizationId, fixedEmail, triggerL
         {triggerLabel}
       </Button>
 
-      <SlideOver isOpen={open} onClose={close} title="Invitar usuario">
+      <Modal isOpen={open} onClose={close} title="Invitar usuario" size="sm">
         <InviteUserForm
           companies={companies}
           fixedOrganizationId={fixedOrganizationId}
@@ -37,7 +36,7 @@ const InviteUserDialog = ({ companies, fixedOrganizationId, fixedEmail, triggerL
             onInvited?.();
           }}
         />
-      </SlideOver>
+      </Modal>
     </>
   );
 };

@@ -26,3 +26,15 @@
 /* Error: mismo rojo que los errores de Input */
 .checkbox-field.has-error .checkbox__box { border-color: var(--red-500); }
 .checkbox-field__error { margin: var(--space-2) 0 0; font: var(--type-caption); color: var(--red-500); }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+[data-ui="app"] .checkbox, [data-ui="app"] .checkbox__box { width: 16px; height: 16px; }
+[data-ui="app"] .checkbox__box { border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface-card); }
+[data-ui="app"] .checkbox__input:hover:not(:disabled) + .checkbox__box { border-color: var(--text-secondary); }
+[data-ui="app"] .checkbox__input:checked + .checkbox__box,
+[data-ui="app"] .checkbox__input:indeterminate + .checkbox__box { background: var(--accent); border-color: var(--accent); }
+[data-ui="app"] .checkbox__input:focus-visible + .checkbox__box { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .checkbox__input:disabled + .checkbox__box { opacity: 1; background: var(--surface-sunken); border-color: var(--border-strong); }
+[data-ui="app"] .checkbox-field.has-error .checkbox__box { border-color: var(--danger-fg); }
+[data-ui="app"] .checkbox-field__error { color: var(--danger-fg); }
+[data-ui="app"] .checkbox-field__text a { color: var(--text-link); }

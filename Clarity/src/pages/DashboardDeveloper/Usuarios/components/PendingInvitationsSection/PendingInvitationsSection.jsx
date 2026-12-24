@@ -16,6 +16,7 @@ const PendingInvitationsSection = ({ organizationId, invitations, onChanged }) =
   const revoke = async (invitation) => {
     const ok = await confirm({
       title: "Revocar invitación",
+      level: 3,
       description: `El enlace que recibió ${invitation.email} dejará de funcionar. Si después quieres darle acceso, tendrás que enviarle una invitación nueva.`,
       confirmLabel: "Revocar",
       tone: "danger",

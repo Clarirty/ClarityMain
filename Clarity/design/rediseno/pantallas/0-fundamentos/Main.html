@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>00 · Marca y tokens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../css/clarity.css">
+<style>body{margin:0}.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}.t th,.t td{text-align:left;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--border-subtle);vertical-align:top;white-space:normal}.sw{height:56px;border-radius:var(--radius-md);border:1px solid var(--border-default)}</style></head>
+<body>
+
+<div class="cl page" style="width: 1440px; min-height: 2048px">
+  <header class="page-head" style="flex-direction: row; justify-content: space-between; align-items: center">
+    <div class="col" style="gap: var(--space-1)">
+      <h1 class="h1">Fase 0 · Fundamentos</h1>
+      <p class="sec">Lectura de marca y tokens propuestos para la app autenticada.</p>
+    </div>
+    <img src="../../logos/logo-horizontal-light.svg" alt="Clarity Learning" style="height: 48px">
+  </header>
+
+  <div class="grid g2">
+    <section class="spec">
+      <h2 class="h2">Conservo</h2>
+      <ul class="col">
+        <li>Azul <span class="mono">#1D4ED8</span> para la acción y cian <span class="mono">#00B8FF</span> como acento puntual.</li>
+        <li>Sidebar azul profundo siempre; contenido claro sobre <span class="mono">#F4F7FF</span>.</li>
+        <li>Inter, Fira Code y Lora; escala tipográfica, espaciado de 4 px y medidas de layout.</li>
+        <li>Niveles 1–4, paleta de gráficas, llama naranja y día dorado.</li>
+        <li>El logo tal como está, incluidos sus degradados (la excepción que permites).</li>
+      </ul>
+    </section>
+    <section class="spec">
+      <h2 class="h2">Evoluciono</h2>
+      <ul class="col">
+        <li>Radios de 6–20 px a 2, 4 y 6 px. Píldora solo en avatares y contadores.</li>
+        <li>De cuatro sombras y un glow a una sombra, solo en lo que flota.</li>
+        <li>Fondos degradados, puntos decorativos y marca de agua salen. Planos y bordes de 1 px.</li>
+        <li>El azul deja de teñir superficies neutras; queda para acción, enlace, foco y selección.</li>
+        <li>Pesos 400, 500 y 600. Título de página de 22 px en lugar de 36.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="spec">
+    <div class="spec-h"><h2 class="h2">Qué cambió y por qué</h2></div>
+    <p style="max-width: 110ch">La jerarquía pasa de la elevación a tres capas planas (página, tarjeta, hundido) y dos bordes, para que las tablas densas se lean sin ruido. Los radios bajan y las sombras quedan solo en menús, modales, paneles y toasts. Agrego un borde de control y variantes de texto para estado y racha porque algunos valores actuales no llegan a contraste AA. Ningún token de marca se reemplaza.</p>
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 26%">Token</th><th scope="col" style="width: 22%">Hoy</th><th scope="col" style="width: 22%">Propuesto</th><th scope="col" style="width: 30%">Motivo</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="mono">--radius-xs / sm</th><td>4 / 6 px</td><td>2 / 4 px</td><td>Detalles y badges casi rectos</td></tr>
+        <tr><th scope="row" class="mono">--radius-md</th><td>10 px</td><td>4 px</td><td>Controles de herramienta</td></tr>
+        <tr><th scope="row" class="mono">--radius-lg / xl</th><td>14 / 20 px</td><td>6 / 6 px</td><td>Tarjetas y modales iguales</td></tr>
+        <tr><th scope="row" class="mono">--shadow-overlay</th><td>xs, sm, md, lg</td><td>0 4px 16px, 12 %</td><td>Una sola, solo flotantes</td></tr>
+        <tr><th scope="row" class="mono">--focus-ring</th><td>Halo de 3 px al 28 %</td><td>Sólido 2 px, offset 2</td><td>Foco visible y robusto</td></tr>
+        <tr><th scope="row" class="mono">--surface-sunken</th><td>#EEF2FF</td><td>#F1F5F9</td><td>Neutro frío, no azul</td></tr>
+        <tr><th scope="row" class="mono">--border-control</th><td>#CBD5E1 · 1,48:1</td><td>#7C8AA0 · 3,5:1</td><td>Borde de inputs visible</td></tr>
+        <tr><th scope="row" class="mono">--danger-solid</th><td>Blanco sobre #EF4444 · 3,76:1</td><td>#B91C1C</td><td>Texto de botón legible</td></tr>
+        <tr><th scope="row" class="mono">--streak-text</th><td>#EA580C · 3,2:1</td><td>#B04A05 · 4,9:1</td><td>Cifra de racha legible</td></tr>
+        <tr><th scope="row" class="mono">--duration-base / slow</th><td>200 / 320 ms</td><td>150 / 240 ms</td><td>Movimiento mínimo</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="spec">
+    <h2 class="h2">Color</h2>
+    <div class="grid" style="grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--space-3)">
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--accent)"></div><span class="small">Acción</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--highlight)"></div><span class="small">Acento cian</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--sidebar-bg)"></div><span class="small">Sidebar</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--surface-page)"></div><span class="small">Página</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--surface-card)"></div><span class="small">Tarjeta</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--surface-sunken)"></div><span class="small">Hundido</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--surface-selected)"></div><span class="small">Selección</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--border-default)"></div><span class="small">Borde</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--success)"></div><span class="small">Éxito</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--warning)"></div><span class="small">Advertencia</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--danger)"></div><span class="small">Peligro</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--streak)"></div><span class="small">Racha</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--gold-500)"></div><span class="small">Día dorado</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--level-2)"></div><span class="small">Nivel 2</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--level-3)"></div><span class="small">Nivel 3</span></div>
+      <div class="col" style="gap: var(--space-1)"><div class="sw" style="background: var(--level-4)"></div><span class="small">Nivel 4</span></div>
+    </div>
+  </section>
+
+  <div class="grid g2">
+    <section class="spec">
+      <h2 class="h2">Tipografía</h2>
+      <p style="font: var(--type-page-title)">Título de página · 22 / 600</p>
+      <p style="font: var(--type-section)">Título de sección · 16 / 600</p>
+      <p style="font: var(--type-body-sm)">Cuerpo de interfaz · 14 / 400. Analista de cartera, Coordinador comercial.</p>
+      <p style="font: var(--type-caption)" class="muted">Apoyo · 12 / 500</p>
+      <p style="font: var(--type-kpi)">87,5 % · 1.248 personas</p>
+      <p class="mono">NIT 900.412.778-3 · v2.4 · Fira Code</p>
+      <p style="font-family: var(--font-serif); font-size: var(--text-md); line-height: var(--leading-relaxed)">Lora para lecciones: escuchar antes de responder cambia el resultado de una conversación difícil.</p>
+    </section>
+    <section class="spec">
+      <h2 class="h2">Forma, capas y elevación</h2>
+      <div class="row">
+        <div class="card" style="width: 112px; height: 72px; border-radius: var(--radius-xs); align-items: center; justify-content: center"><span class="small">2 px</span></div>
+        <div class="card" style="width: 112px; height: 72px; border-radius: var(--radius-md); align-items: center; justify-content: center"><span class="small">4 px</span></div>
+        <div class="card" style="width: 112px; height: 72px; align-items: center; justify-content: center"><span class="small">6 px</span></div>
+        <div class="pop" style="width: 160px; min-width: 0; height: 72px; align-items: center; justify-content: center"><span class="small">Flotante</span></div>
+      </div>
+      <div style="background: var(--surface-page); border: 1px solid var(--border-default); padding: var(--space-4); border-radius: var(--radius-lg)">
+        <div class="card" style="padding: var(--space-4); gap: var(--space-3)">
+          <span class="small">Tarjeta sobre página</span>
+          <div style="background: var(--surface-sunken); padding: var(--space-3); border-radius: var(--radius-md)"><span class="small">Zona hundida</span></div>
+        </div>
+      </div>
+      <p class="small muted">Objetivos táctiles: en pantallas táctiles los controles de 32 px amplían su área a 40 px.</p>
+    </section>
+  </div>
+
+  <section class="spec">
+    <div class="spec-h"><h2 class="h2">Dos decisiones para ti</h2><span class="small muted">El catálogo usa la opción A; cambiarlo es rápido.</span></div>
+    <div class="grid g2">
+      <div class="col">
+        <strong style="font-weight: var(--weight-semibold)">1. Ítem activo del sidebar</strong>
+        <div class="row">
+          <div style="background: var(--sidebar-bg); padding: var(--space-2); border-radius: var(--radius-lg); width: 220px"><span class="nav" style="background: var(--sidebar-active); color: var(--clr-white)">A · Relleno sutil</span></div>
+          <div style="background: var(--sidebar-bg); padding: var(--space-2); border-radius: var(--radius-lg); width: 220px"><span class="nav" style="background: var(--accent); color: var(--clr-white)">B · Azul sólido</span></div>
+        </div>
+        <p class="sec">Recomiendo A: con el ícono en cian se distingue y no compite con el botón principal.</p>
+      </div>
+      <div class="col">
+        <strong style="font-weight: var(--weight-semibold)">2. Nivel de competencia</strong>
+        <div class="row" style="gap: var(--space-8); min-height: 52px">
+          <span class="level l3">A · <i><b></b><b></b><b></b><b></b></i> Nivel 3</span>
+          <span class="row" style="gap: var(--space-2)">B · <span class="badge badge--info">N3 Competente</span></span>
+        </div>
+        <p class="sec">Recomiendo A: se compara de un vistazo en tablas y no depende solo del color.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</body></html>

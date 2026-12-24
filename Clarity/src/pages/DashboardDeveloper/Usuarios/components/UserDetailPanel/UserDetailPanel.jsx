@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Building2, Trash2, UserPlus } from "lucide-react";
 import { Avatar, Badge, Button, InlineEmpty, PanelSection, SlideOver } from "@/components/ui";
-import { ConfirmActionModal, Spinner, useToast } from "@/components/feedback";
+import { ConfirmActionModal, Modal, Spinner, useToast } from "@/components/feedback";
 import InviteUserForm from "../InviteUserDialog/InviteUserForm";
 import MembershipActions from "../MembershipActions/MembershipActions";
-import PanelBackLink from "../PanelBackLink/PanelBackLink";
 import RoleSelect from "../RoleSelect/RoleSelect";
 import {
   deactivateMembership,
@@ -25,8 +24,7 @@ import { useInFlight } from "@/hooks/useInFlight";
  * que pertenece, con acciones de membresía y la opción de agregarlo a otra
  * empresa. Puerto de ClarityAuth/components/users/user-detail-panel.tsx.
  *
- * "Agregar a otra empresa" cambia el panel a esa vista (con un botón
- * "Volver") en vez de abrir un Modal encima, igual que en CompanyDetailPanel.
+ * "Agregar a otra empresa" abre un diálogo sobre el panel, igual que en CompanyDetailPanel.
  */
 const UserDetailPanel = ({ userId, initialUser, companies, onClose, onChanged }) => {
   const toast = useToast();
@@ -76,23 +74,6 @@ const UserDetailPanel = ({ userId, initialUser, companies, onClose, onChanged })
       toast.error(err.message || "No pudimos eliminar la cuenta.");
     }
   }, "delete");
-
-  if (view === "invite") {
-    return (
-      <SlideOver isOpen onClose={onClose} title="Agregar a otra empresa" description={email}>
-        <PanelBackLink name={name} onClick={() => setView("detail")} />
-        <InviteUserForm
-          companies={companiesNotJoined}
-          fixedEmail={email}
-          onCancel={() => setView("detail")}
-          onInvited={() => {
-            refresh();
-            setView("detail");
-          }}
-        />
-      </SlideOver>
-    );
-  }
 
   return (
     <SlideOver isOpen onClose={onClose} title={name} description={`Miembro desde ${formatDate(createdAt)}`}>
@@ -165,12 +146,25 @@ const UserDetailPanel = ({ userId, initialUser, companies, onClose, onChanged })
         )}
       </PanelSection>
 
+      <Modal isOpen={view === "invite"} onClose={() => setView("detail")} title="Agregar a otra empresa" size="sm">
+        <InviteUserForm
+          companies={companiesNotJoined}
+          fixedEmail={email}
+          onCancel={() => setView("detail")}
+          onInvited={() => {
+            refresh();
+            setView("detail");
+          }}
+        />
+      </Modal>
+
       <ConfirmActionModal
         isOpen={showDeleteConfirm}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDeleteAccount}
         title={`Eliminar la cuenta de ${name}`}
         description="Esto borra a la persona por completo: su cuenta de WorkOS, su pertenencia a todas las empresas, su perfil y todo lo suyo, incluidos sus exámenes diagnósticos con resultados, sus cursos inscritos, sus objetivos de aprendizaje, sus tickets y sus borradores de cursos. Lo que creó para otras personas o para la empresa se conserva sin su nombre. Esta acción no se puede deshacer."
+        level={3}
         confirmLabel="Eliminar cuenta"
         tone="danger"
         isSubmitting={isDeleting}

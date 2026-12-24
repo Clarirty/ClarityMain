@@ -30,7 +30,7 @@ it('Developer: organizaciones elegidas y global son siempre sugerencia; el modo 
   expect(latest).toMatchObject({ status: 'published', visibility: 'public', mandatory: false, unlisted: false });
   expect(container.textContent).toContain('Su admin decide si lo vuelve obligatorio');
   expect(container.querySelector('#course-due-days')).not.toBeNull();
-  expect(container.textContent).not.toContain('¿Cómo llega a las personas?');
+  expect(container.textContent).not.toContain('Modo de asignación');
   await act(async () => radio('Global').click());
   expect(latest).toMatchObject({ status: 'published', visibility: 'global', mandatory: false });
 });
@@ -55,7 +55,7 @@ it('Admin: publica para su organización y elige obligatorio o sugerencia', asyn
 it('Developer editando el curso de una empresa no cambia cómo lo comparte su admin', async () => {
   await render({ status: 'published', owner_company_id: 'c1', unlisted: true }, { role: 'Developer', companies: [] });
   expect(container.textContent).toContain('Su admin lo comparte como no listado');
-  expect(container.textContent).not.toContain('¿Cómo llega a las personas?');
+  expect(container.textContent).not.toContain('Modo de asignación');
   expect(container.textContent).not.toContain('Global');
 });
 

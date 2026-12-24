@@ -79,12 +79,12 @@ describe("racha", () => {
     getStreak.mockResolvedValueOnce(streak({ current: 3, practiced_today: true, week: week([0, 1]) }));
     await act(async () => { notifyPractice(); });
     await flush();
-    const dialog = document.body.querySelector(".streak-celebration [role='dialog']");
+    const dialog = document.body.querySelector(".streak-celebration[role='dialog']");
     expect(dialog).not.toBeNull();
-    expect(dialog.textContent).toContain("¡3 días de racha!");
+    expect(dialog.textContent).toContain("3 días de racha");
     expect(container.querySelector(".streak-badge__button").className).toContain("streak-badge__button--lit");
 
-    await act(async () => { [...dialog.querySelectorAll("button")].find((item) => item.textContent.includes("Seguir")).click(); });
+    await act(async () => { [...dialog.querySelectorAll("button")].find((item) => item.textContent.includes("Continuar")).click(); });
     expect(document.body.querySelector(".streak-celebration")).toBeNull();
 
     getStreak.mockResolvedValueOnce(streak({ current: 3, practiced_today: true, week: week([0, 1]) }));

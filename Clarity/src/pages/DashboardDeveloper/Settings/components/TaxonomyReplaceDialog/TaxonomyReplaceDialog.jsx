@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { Alert, Modal } from "@/components/feedback";
+import { Alert, ConfirmActionModal, Modal } from "@/components/feedback";
 import { Select } from "@/components/form";
-import { Button } from "@/components/ui";
+import { Badge, Button, DataTable } from "@/components/ui";
 import "./TaxonomyReplaceDialog.css";
 
 const NO_REPLACEMENT = "__none__";
@@ -28,6 +28,18 @@ const ListDetails = ({ summary, items, render }) =>
     </details>
   );
 
+/** Lo que entra o lo que sale, una al lado de la otra. */
+const ChangeBox = ({ title, items, label, variant }) => (
+  <section className="taxonomy-replace__box" aria-label={title}>
+    <h4>{title} ({items.length})</h4>
+    {items.length === 0 ? <p className="taxonomy-replace__meta">Ninguna.</p> : (
+      <ul>
+        {items.map((item) => <li key={item.id ?? item.skill}><span>{item.skill}</span><Badge variant={variant}>{label}</Badge></li>)}
+      </ul>
+    )}
+  </section>
+);
+
 /**
  * Cargar o reemplazar la taxonomía con la lista final de un archivo.
  *
@@ -38,10 +50,12 @@ const ListDetails = ({ summary, items, render }) =>
  *
  * `plan`: { loading } | { data } | { error }.
  */
-const TaxonomyReplaceDialog = ({ isOpen, fileName, problems = [], plan, applying, onClose, onApply }) => {
+const TaxonomyReplaceDialog = ({ isOpen, fileName, problems = [], plan, applying, onClose, onApply, onChangeFile }) => {
+  const [confirming, setConfirming] = useState(false);
   const data = plan?.data;
   const isLoad = data ? data.mode === "load" : false;
   const actionLabel = isLoad ? "Cargar taxonomía" : "Reemplazar taxonomía";
+  const title = isLoad ? "Cargar taxonomía" : "Importar y reemplazar taxonomía";
   const [choices, setChoices] = useState({});
 
   const targetOptions = useMemo(() => {
@@ -65,35 +79,51 @@ const TaxonomyReplaceDialog = ({ isOpen, fileName, problems = [], plan, applying
     <>
       <Button variant="ghost" onClick={onClose} disabled={applying}>Cancelar</Button>
       {data && problems.length === 0 && (
-        <Button variant={isLoad ? "primary" : "danger"} onClick={apply} loading={applying} disabled={!canApply}>
-          {actionLabel}
+        <Button onClick={isLoad ? apply : () => setConfirming(true)} loading={applying} disabled={!canApply}>
+          {isLoad ? actionLabel : "Revisar y reemplazar"}
         </Button>
       )}
     </>
   );
 
   return (
+    <>
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={data ? actionLabel : "Revisar la taxonomía"}
-      size="lg"
+      title={data ? title : "Revisar la taxonomía"}
+      size="md"
       footer={footer}
       closeOnOverlay={!applying}
       closeOnEscape={!applying}
       hideClose={applying}
     >
       <div className="taxonomy-replace">
-        {fileName && <p className="taxonomy-replace__file">Archivo: <strong>{fileName}</strong></p>}
+        {fileName && (
+          <div className="taxonomy-replace__head">
+            <p className="taxonomy-replace__file">Archivo: <strong>{fileName}</strong></p>
+            {onChangeFile && <Button variant="ghost" size="sm" onClick={onChangeFile} disabled={applying}>Cambiar archivo</Button>}
+          </div>
+        )}
 
         {problems.length > 0 && (
           <Alert variant="danger" title={`El archivo tiene ${plural(problems.length, "fila", "filas")} por corregir`}>
             Corrígelas en el archivo y vuelve a cargarlo. No se cambió nada.
-            <ul className="taxonomy-replace__problems">
-              {problems.slice(0, 50).map((problem) => <li key={problem.row}>Fila {problem.row}: {problem.message}</li>)}
-              {problems.length > 50 && <li>…y {problems.length - 50} más.</li>}
-            </ul>
           </Alert>
+        )}
+
+        {problems.length > 0 && (
+          <>
+            <DataTable>
+              <thead><tr><th>Fila</th><th>Problema</th></tr></thead>
+              <tbody>
+                {problems.slice(0, 50).map((problem) => (
+                  <tr key={problem.row}><td className="col-muted">{problem.row}</td><td><Badge variant="danger">Error</Badge> {problem.message}</td></tr>
+                ))}
+              </tbody>
+            </DataTable>
+            {problems.length > 50 && <p className="taxonomy-replace__note">…y {problems.length - 50} más.</p>}
+          </>
         )}
 
         {problems.length === 0 && plan?.loading && <p className="taxonomy-replace__note" role="status">Revisando la lista…</p>}
@@ -124,6 +154,13 @@ const TaxonomyReplaceDialog = ({ isOpen, fileName, problems = [], plan, applying
                   ))}
                 </ul>
               </Alert>
+            )}
+
+            {!isLoad && (
+              <div className="taxonomy-replace__changes">
+                <ChangeBox title="Entran" items={data.created} label="+ Nueva" variant="success" />
+                <ChangeBox title="Salen" items={[...data.removed, ...decisions]} label="− Sale" variant="danger" />
+              </div>
             )}
 
             {decisions.length > 0 && (
@@ -157,10 +194,7 @@ const TaxonomyReplaceDialog = ({ isOpen, fileName, problems = [], plan, applying
               </section>
             )}
 
-            <ListDetails summary={`Nuevas (${data.created.length})`} items={data.created}
-              render={(item) => <li key={item.skill}>{item.skill} <span className="taxonomy-replace__meta">· {item.category} · {item.subcategory}</span></li>} />
-            <ListDetails summary={`Se borran porque nadie las usa (${data.removed.length})`} items={data.removed}
-              render={(item) => <li key={item.id}>{item.skill}</li>} />
+            {isLoad && <ChangeBox title="Entran" items={data.created} label="+ Nueva" variant="success" />}
             <ListDetails summary={`Siguen con otro nombre o en otro grupo (${data.kept.filter((item) => item.previous || item.moved).length})`}
               items={data.kept.filter((item) => item.previous || item.moved)}
               render={(item) => <li key={item.id}>{item.previous ? <>{item.previous} → {item.skill}</> : item.skill}{item.moved ? " (cambia de grupo)" : ""}</li>} />
@@ -176,6 +210,20 @@ const TaxonomyReplaceDialog = ({ isOpen, fileName, problems = [], plan, applying
         )}
       </div>
     </Modal>
+    {confirming && (
+      <ConfirmActionModal
+        isOpen level={3} tone="danger" title="Reemplazar la taxonomía" confirmLabel="Reemplazar taxonomía" requireText="REEMPLAZAR"
+        consequences={[
+          `Entran ${plural(data.created.length, "habilidad", "habilidades")} y salen ${data.removed.length + decisions.length}.`,
+          "Aplica a todas las empresas de inmediato.",
+          dropped > 0 ? `${plural(dropped, "habilidad sale", "habilidades salen")} sin reemplazo.` : "Lo que usa una habilidad que sale pasa a la que elegiste.",
+          "No se puede deshacer.",
+        ]}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => { setConfirming(false); apply(); }}
+      />
+    )}
+    </>
   );
 };
 

@@ -45,10 +45,11 @@ describe("SettingsManagement: taxonomía", () => {
     expect(buttonWithText("Reemplazar taxonomía")).toBeUndefined();
   });
 
-  it('con habilidades el botón dice "Reemplazar taxonomía"', async () => {
+  it('con habilidades el botón dice "Importar / reemplazar" y abre el paso de elegir archivo', async () => {
     service.getTaxonomyItems.mockResolvedValue([SKILL]);
     await render();
-    expect(buttonWithText("Reemplazar taxonomía")).toBeDefined();
+    await act(async () => buttonWithText("Importar / reemplazar").click());
+    expect(document.body.querySelector('[role="dialog"]').textContent).toContain("Elige el archivo de taxonomía");
   });
 
   it("eliminar una habilidad pide confirmación con su nombre y explica que solo se borra si nadie la usa", async () => {

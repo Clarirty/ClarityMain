@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ChallengeResult, ChallengeScore } from "../../components/ChallengeParts/ChallengeParts";
+import { Button } from "@/components/ui";
+import { ChallengeResult } from "../../components/ChallengeParts/ChallengeParts";
 import TypingDots from "../../motion/TypingDots";
 import { useNumberKeys } from "../../motion/useNumberKeys";
 import { scrollToEnd, TYPING_MS, useReveal } from "../../motion/useReveal";
@@ -17,17 +18,6 @@ import "./SceneEngine.css";
 const TONE_CLASS = { ok: "ok", warn: "warn", err: "err" };
 const COACH_MS = 650;
 const PAUSE_MS = 400;
-
-/** Tarjeta de puntaje de la columna izquierda. */
-export const SceneAside = ({ view, progress }) => (
-  <ChallengeScore
-    label={`Respuestas con estilo ${view.target_label.toLowerCase()}`}
-    value={view.target_count}
-    total={view.steps_total}
-    note={view.note}
-    progress={progress}
-  />
-);
 
 const Message = ({ side, who, children }) => (
   <div className={`scene-msg scene-msg--${side} motion-rise`}>
@@ -63,11 +53,11 @@ const ChatItem = ({ item }) => {
       </div>
     );
   }
-  return <Message side={item.kind === "me" ? "me" : "npc"} who={item.who}>{item.text}</Message>;
+  return <Message side={item.kind === "me" ? "me" : "npc"} who={item.kind === "me" ? "Tú" : item.who}>{item.text}</Message>;
 };
 
 /** El chat, las opciones del paso actual o el resultado. */
-export const SceneMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished }) => {
+export const SceneMain = ({ view, progress, busy, onAnswer, onRestart, onExit, onFinished }) => {
   const optionsRef = useRef(null);
   const chatRef = useRef(null);
   const [pending, setPending] = useState(null); // la respuesta elegida mientras el servidor la corrige
@@ -78,6 +68,10 @@ export const SceneMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished 
   const showPending = Boolean(pending && view.current && pending.step === view.current.step);
   const ready = done && !showPending;
 
+  // Una escena que se abre ya terminada va directo al resultado; si se termina aquí, primero se lee la conversación.
+  const [seeResult, setSeeResult] = useState(() => Boolean(view.result));
+  if (!view.result && seeResult) setSeeResult(false);
+
   // Cuando termina el envío (bien o mal), la respuesta provisional se retira: si se guardó, ya está en el chat.
   const [wasBusy, setWasBusy] = useState(busy);
   if (busy !== wasBusy) {
@@ -86,7 +80,7 @@ export const SceneMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished 
   }
 
   // Con cada mensaje nuevo (o "escribiendo…") el chat baja hasta el último, sin mover la página.
-  useEffect(() => { scrollToEnd(chatRef.current, reduced); }, [shown, waiting, showPending, reduced]);
+  useEffect(() => { if (answered > 0 && !seeResult) scrollToEnd(chatRef.current?.closest(".challenge-full__body"), reduced); }, [shown, waiting, showPending, reduced, answered, seeResult]);
 
   // Al terminar de revelarse, el foco pasa a las opciones nuevas (o al resultado) para seguir con el teclado.
   useEffect(() => {
@@ -109,28 +103,42 @@ export const SceneMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished 
     onPick: (index) => choose(view.current.options[index]),
   });
 
+  if (view.result && ready && seeResult) {
+    const coachOf = (tones) => view.transcript.filter((turn) => tones.includes(turn.coach.tone)).map((turn) => turn.coach.text);
+    return (
+      <ChallengeResult
+        ref={optionsRef}
+        eyebrow="Tu estilo predominante"
+        title={view.result.verdict.label}
+        score={view.result.score}
+        text={view.result.verdict.text}
+        good={coachOf(["ok"])}
+        improve={coachOf(["warn", "err"])}
+        progress={progress}
+        busy={busy}
+        restartLabel="Repetir"
+        onExit={onExit}
+        onRestart={onRestart}
+      />
+    );
+  }
+
   return (
     <>
-      <section className="challenge-shell__card scene-chat-card" aria-label={view.channel}>
-        <div className="scene-chat-card__head">
-          <h2 className="scene-chat-card__title">{view.channel}</h2>
-          <span className="scene-chat-card__who">{view.participants}</span>
-        </div>
-        <div className="scene-chat" role="log" aria-live="polite" ref={chatRef} tabIndex={0} aria-label={`Conversación: ${view.channel}`}>
-          {items.slice(0, shown).map((item) => <ChatItem key={item.key} item={item} />)}
-          {showPending && <Message side="me">{pending.text}</Message>}
-          {waiting?.typing && (
-            <div className="scene-msg scene-msg--npc scene-msg--typing motion-rise">
-              <span className="scene-msg__who">{waiting.who}</span>
-              <TypingDots label={`${waiting.who} está escribiendo…`} />
-            </div>
-          )}
-        </div>
-      </section>
+      <div className="scene-chat" role="log" aria-live="polite" ref={chatRef} aria-label={`Conversación: ${view.channel}`}>
+        {items.slice(0, shown).map((item) => <ChatItem key={item.key} item={item} />)}
+        {showPending && <Message side="me" who="Tú">{pending.text}</Message>}
+        {waiting?.typing && (
+          <div className="scene-msg scene-msg--npc scene-msg--typing motion-rise">
+            <span className="scene-msg__who">{waiting.who}</span>
+            <TypingDots label={`${waiting.who} está escribiendo…`} />
+          </div>
+        )}
+      </div>
 
       {view.current && ready && (
-        <section className="challenge-shell__card scene-options motion-rise" aria-labelledby="scene-options-title" ref={optionsRef} tabIndex={-1}>
-          <h2 id="scene-options-title" className="scene-options__title">¿Qué respondes?</h2>
+        <section className="scene-options motion-rise" aria-labelledby="scene-options-title" ref={optionsRef} tabIndex={-1}>
+          <h2 id="scene-options-title" className="scene-options__title">Elige tu respuesta</h2>
           <div className="scene-options__list motion-stagger">
             {view.current.options.map((option, index) => (
               <button
@@ -141,7 +149,7 @@ export const SceneMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished 
                 disabled={busy}
                 onClick={() => choose(option)}
               >
-                <span className="scene-option__number" aria-hidden="true">{index + 1}</span>
+                <span className="scene-option__radio" aria-hidden="true" />
                 <span>{option.text}</span>
               </button>
             ))}
@@ -154,19 +162,9 @@ export const SceneMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished 
       )}
 
       {view.result && ready && (
-        <ChallengeResult
-          ref={optionsRef}
-          eyebrow="Tu estilo predominante"
-          title={view.result.verdict.label}
-          score={view.result.score}
-          text={view.result.verdict.text}
-          bars={view.result.counts.map((item) => ({ key: item.style, label: item.label, count: item.count, tone: item.tone }))}
-          total={view.steps_total}
-          busy={busy}
-          restartLabel="Repetir la escena"
-          onExit={onExit}
-          onRestart={onRestart}
-        />
+        <div className="scene-finish">
+          <Button size="lg" onClick={() => setSeeResult(true)}>Ver resultado</Button>
+        </div>
       )}
     </>
   );

@@ -1,0 +1,2 @@
+.course-status { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.course-status.badge--neutral { background: transparent; border: 1px solid var(--border-strong); color: var(--text-secondary); }
