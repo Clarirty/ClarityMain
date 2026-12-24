@@ -230,6 +230,22 @@ async function reconcileCargoStatus(lmsUser) {
   return { ...lmsUser, position_id: selectedId, position_status: 'confirmed', cargo: lmsUser.employee_selected_cargo, cargo_status: 'confirmed' };
 }
 
+/**
+ * Rol con el que entra la sesión. Developer sale SOLO de la membresía interna: `users.role` es una copia, y a quien se
+ * retira del equipo le queda esa fila.
+ */
+export function resolveRole({ isTeam, provider, workosRole, lmsUser }) {
+  if (isTeam) return 'Developer';
+  // Rol `provider_*` en el token Y organización registrada. Si tiene el rol pero la organización no está registrada,
+  // `provider` es null y cae a los casos de abajo.
+  if (provider) return 'Provider';
+  if (workosRole === 'admin') return 'Admin';
+  // Con rol de WorkOS que no es admin manda WorkOS: sin esto, a quien le quitaron el admin allá seguiría entrando como
+  // Admin por lo que diga public.users.role.
+  if (workosRole && lmsUser) return 'Usuario';
+  return lmsUser?.role && lmsUser.role !== 'Developer' ? lmsUser.role : null;
+}
+
 export async function resolveLmsIdentity(auth) {
   let [lmsUser, teamMembership, provider, tableAccess] = await Promise.all([
     findLmsUser(auth),
@@ -244,19 +260,8 @@ export async function resolveLmsIdentity(auth) {
 
   if (!lmsUser && (isTeam || provider)) lmsUser = await ensureLmsUser(auth, isTeam ? 'Developer' : 'Provider');
 
-  let role;
-  if (isTeam) role = 'Developer';
-  // Rol `provider_*` en el token Y organización registrada. Si tiene el rol
-  // pero la organización no está registrada, `provider` es null y cae a los
-  // casos de abajo: ninguno le da acceso (no es `admin`, y sin fila en
-  // public.users la función devuelve null).
-  else if (provider) role = 'Provider';
-  else if (auth.workosRole === 'admin') role = 'Admin';
-  // Con rol de WorkOS que no es admin manda WorkOS: sin esto, a quien le quitaron
-  // el admin allá seguiría entrando como Admin por lo que diga public.users.role.
-  else if (auth.workosRole && lmsUser) role = 'Usuario';
-  else if (lmsUser?.role) role = lmsUser.role;
-  else return null;
+  const role = resolveRole({ isTeam, provider, workosRole: auth.workosRole, lmsUser });
+  if (!role) return null;
 
   // users.role es solo una copia: si quedó desfasada de WorkOS, se corrige al iniciar sesión.
   if (lmsUser && lmsUser.role !== role) {

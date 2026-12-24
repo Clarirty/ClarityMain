@@ -214,7 +214,8 @@ export function createLaboratoryExamService(repo, { generate = generateExamQuest
     }).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   }
 
-  async function getExamDetail(examId) {
+  /** Con `hidePendingAnswers` (admin de empresa), un examen sin responder viaja sin la clave ni las explicaciones. */
+  async function getExamDetail(examId, { hidePendingAnswers = false } = {}) {
     const exam = await repo.getExam(examId);
     if (!exam) throw diagnosticError(404, 'EXAM_NOT_FOUND', 'No encontramos ese examen.');
     const rows = await repo.listQuestions([exam.id]);
@@ -223,7 +224,7 @@ export function createLaboratoryExamService(repo, { generate = generateExamQuest
 
     const questions = rows.map(row => ({
       id: row.id, skill_id: row.skill_id, skill_name: skillName(row.skill_id), question: row.question_text, options: row.options,
-      correct_index: row.correct_index, rationale: row.rationale, facet: row.facet, difficulty: row.difficulty,
+      ...(hidePendingAnswers && !exam.completed_at ? {} : { correct_index: row.correct_index, rationale: row.rationale }), facet: row.facet, difficulty: row.difficulty,
       answer_index: row.worker_answer_index, is_correct: row.is_correct,
     }));
 
@@ -241,8 +242,8 @@ export function createLaboratoryExamService(repo, { generate = generateExamQuest
     return { exam: toVersion(exam), jobTitle: exam.job_title, person: user ? toPerson(user) : { id: exam.user_id, full_name: 'Usuario asignado', email: '', company: null }, questions, result };
   }
 
-  async function getExamReport(examId) {
-    const detail = await getExamDetail(examId);
+  async function getExamReport(examId, options) {
+    const detail = await getExamDetail(examId, options);
     const pdf = await buildVersionReportPdf(detail);
     return { filename: `examen-diagnostico-v${detail.exam.version}-${slug(detail.person.full_name) || 'persona'}.pdf`, pdf };
   }

@@ -191,6 +191,14 @@ test('getExamReport devuelve un PDF de la versión elegida', async () => {
   assert.equal(report.pdf.subarray(0, 4).toString(), '%PDF');
 });
 
+test('getExamDetail oculta la clave de un examen sin responder cuando se pide', async () => {
+  const { exam } = await service.saveDefinitiveExam(payload(ana));
+  const hidden = await service.getExamDetail(exam.id, { hidePendingAnswers: true });
+  assert.ok(hidden.questions.every(item => !('correct_index' in item) && !('rationale' in item)));
+  assert.ok((await service.getExamDetail(exam.id)).questions.every(item => 'correct_index' in item));
+  assert.equal((await service.getExamReport(exam.id, { hidePendingAnswers: true })).pdf.subarray(0, 4).toString(), '%PDF');
+});
+
 test('deleteExamVersion borra solo la versión elegida y deja las otras y sus resultados', async () => {
   const { exam } = await service.saveDefinitiveExam(payload(ana));
   const second = (await service.saveDefinitiveExam(payload(ana))).exam;
