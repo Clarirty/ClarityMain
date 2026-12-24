@@ -1,9 +1,9 @@
 import React, { Suspense, useMemo, useState } from 'react';
 import { SectionBlock } from '@/components/layout';
-import { Button, EmptyState, Tabs } from '@/components/ui';
+import { Badge, Button, EmptyState, Tabs } from '@/components/ui';
 import { LoadingState } from '@/components/feedback';
 import { Select } from '@/components/form';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, CircleDashed, TrendingUp } from 'lucide-react';
 import { useCompanyReport } from './report/useCompanyReport';
 import { areaComparison, prioritiesFor, trendPoints } from './decisionData';
 import DecisionRadar from './DecisionRadar';
@@ -48,16 +48,16 @@ export default function Dashboard() {
   return <div className="admin-dashboard">
     <header className="admin-dashboard__header">
       <div>
-        <h1>Resumen</h1>
-        <p>Brechas del equipo y si lo que practica cada persona se refleja en sus diagnósticos.</p>
+        <h1>Decisiones de aprendizaje</h1>
+        <p>Brechas del equipo por área y cómo cambian entre diagnósticos.</p>
       </div>
       <Tabs tabs={VIEWS} activeTab={view} onChange={setView} size="sm" ariaLabel="Vista del resumen" />
     </header>
 
     {isSummary && <section className="admin-dashboard__filters" aria-label="Filtros">
-      <div className="admin-dashboard__filter-scope"><ScopeFilter scope={scope} onChange={setScope} /></div>
-      <Select label="Cargo" value={cargo} onChange={setCargo} options={[{ value: '', label: 'Todos los cargos' }, ...(report?.filters?.cargos || []).map(item => ({ value: item, label: item }))]} disabled={!report} />
       <Select label="Área" value={area} onChange={setArea} options={[{ value: '', label: 'Todas las áreas' }, ...(report?.filters?.areas || []).map(item => ({ value: item, label: item }))]} disabled={!report} />
+      <Select label="Cargo" value={cargo} onChange={setCargo} options={[{ value: '', label: 'Todos los cargos' }, ...(report?.filters?.cargos || []).map(item => ({ value: item, label: item }))]} disabled={!report} />
+      <div className="admin-dashboard__filter-scope"><ScopeFilter scope={scope} onChange={setScope} /></div>
       {hasFilters && <button type="button" className="admin-dashboard__clear" onClick={clearFilters}>Quitar filtros</button>}
     </section>}
 
@@ -81,6 +81,8 @@ function SummaryView({ report, loading, scope }) {
   const average = isGroup ? 'Promedio del grupo' : 'Promedio del equipo';
 
   return <div className={`admin-dashboard__view${loading ? ' is-loading' : ''}`} aria-busy={loading}>
+    {!selected && <TeamStatus report={report} threshold={threshold} />}
+
     <dl className="admin-dashboard__metrics" aria-label={`Indicadores de ${teamName}`}>
       <div><dt>Personas evaluadas</dt><dd>{report.summary.assessed}<small> de {report.summary.people}</small></dd></div>
       <div><dt>Con brechas</dt><dd>{report.summary.atRisk.count}<small> personas</small></dd></div>
@@ -93,9 +95,9 @@ function SummaryView({ report, loading, scope }) {
     <div className="admin-dashboard__visuals">
       <SectionBlock title="Mapa de brechas" className="admin-dashboard__block">
       <div className="admin-dashboard__panel admin-dashboard__radar">
-        <header className="admin-dashboard__panel-head">
-          <div><h3>{selected?.name || teamName}</h3><p>{selected ? `${selected.cargo} · ${selected.overall === null ? 'Sin diagnóstico' : `${selected.overall}% general`}` : `${report.summary.assessed} personas evaluadas`}</p></div>
-        </header>
+        {(selected || isGroup) && <header className="admin-dashboard__panel-head">
+          <div><h3>{selected ? selected.name : teamName}</h3><p>{selected ? `${selected.cargo} · ${selected.overall === null ? 'Sin diagnóstico' : `${selected.overall}% general`}` : `${report.summary.assessed} personas evaluadas`}</p></div>
+        </header>}
         {rows.length ? <DecisionRadar rows={rows} personName={selected?.name} /> : <div className="admin-dashboard__no-data">{selected ? 'Esta persona aún no tiene áreas evaluadas.' : 'Aparecerá cuando completen sus diagnósticos.'}</div>}
         {rows.length > 0 && <div className="admin-dashboard__legend"><span><i className="is-current" />{selected ? selected.name : isGroup ? scope.label : 'Equipo'}</span>{selected && <span><i className="is-team" />{average}</span>}<small>Meta: {threshold}%</small></div>}
       </div>
@@ -121,4 +123,29 @@ function SummaryView({ report, loading, scope }) {
     </div>
     </SectionBlock>
   </div>;
+}
+
+/** Franja de arriba, como en la captura: una frase con el estado del equipo y la barra apilada por estado. */
+function TeamStatus({ report, threshold }) {
+  const people = report.people || [];
+  const scored = people.filter(person => Number.isFinite(person.overall));
+  const average = scored.length ? Math.round(scored.reduce((sum, person) => sum + person.overall, 0) / scored.length) : null;
+  const total = report.summary.people || 0;
+  const noDiagnostic = Math.max(0, total - (report.summary.assessed || 0));
+  const attention = report.summary.atRisk?.count || 0;
+  const inGoal = Math.min(Math.max(0, (report.summary.assessed || 0) - attention), scored.filter(person => person.overall >= threshold && !person.needsAttention).length);
+  const improving = Math.max(0, (report.summary.assessed || 0) - attention - inGoal);
+  const parts = [
+    { key: 'goal', label: 'En meta', value: inGoal, variant: 'success', icon: CheckCircle2 },
+    { key: 'improve', label: 'Por mejorar', value: improving, variant: 'warning', icon: TrendingUp },
+    { key: 'attention', label: 'Requiere atención', value: attention, variant: 'danger', icon: AlertTriangle },
+    { key: 'none', label: 'Sin diagnóstico', value: noDiagnostic, variant: 'neutral', icon: CircleDashed },
+  ];
+  if (!total) return null;
+  const gap = average === null ? null : threshold - average;
+  return <section className="admin-dashboard__status" aria-label="Estado del equipo">
+    <h2>{average === null ? 'Tu equipo aún no tiene diagnósticos.' : gap > 0 ? `Tu equipo está en ${average}%, a ${gap} puntos de la meta.` : `Tu equipo está en ${average}%, sobre la meta de ${threshold}%.`} {attention > 0 && `${attention} ${attention === 1 ? 'persona requiere' : 'personas requieren'} atención.`}</h2>
+    <div className="admin-dashboard__status-bar" aria-hidden="true">{parts.filter(part => part.value > 0).map(part => <span key={part.key} className={`is-${part.key}`} style={{ flexGrow: part.value }} />)}</div>
+    <dl>{parts.map(part => { const Icon = part.icon; return <div key={part.key}><dt className="sr-only">{part.label}</dt><dd><strong>{part.value}</strong><Badge variant={part.variant}><Icon size={12} aria-hidden="true" /> {part.label}</Badge></dd></div>; })}</dl>
+  </section>;
 }

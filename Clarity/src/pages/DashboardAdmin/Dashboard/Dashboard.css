@@ -11,7 +11,7 @@
 .admin-dashboard__header .module-tabs-wrapper { margin: 0; }
 
 /* Filtros en línea, sin caja. */
-.admin-dashboard__filters { display: grid; grid-template-columns: minmax(240px, 2fr) repeat(2, minmax(150px, 1fr)) auto; align-items: start; gap: var(--space-3); }
+.admin-dashboard__filters { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)) auto; justify-content: start; align-items: end; gap: var(--space-2); }
 .admin-dashboard__filters .select-wrapper, .admin-dashboard__filter-scope { min-width: 0; }
 .admin-dashboard__filter-scope .multi-search { gap: var(--space-2); }
 .admin-dashboard__clear { align-self: end; height: var(--control-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--accent); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; cursor: pointer; }
@@ -114,3 +114,26 @@
 .admin-dashboard__no-data { display: grid; place-items: center; min-height: 160px; padding: var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); text-align: center; }
 
 @media (max-width: 560px) { .admin-dashboard__panel { padding: var(--space-4); } .decision-radar__plot { height: clamp(270px, 85vw, 360px); } }
+
+/* Filtros compactos, como en la captura: tres controles de 32 px. */
+[data-ui="app"] .admin-dashboard__filters .select-control, [data-ui="app"] .admin-dashboard__filters .input-field, [data-ui="app"] .admin-dashboard__filters input, 
+.admin-dashboard__filters .select-label, .admin-dashboard__filters .input-label { font-size: var(--text-xs); }
+/* Resumen | Detallado: segmentado de 40 px, como en la captura. */
+[data-ui="app"] .admin-dashboard__header .module-tabs--sm .tab-button { height: calc(var(--control-md) - 6px); padding: 0 var(--space-4); font-size: var(--text-sm); }
+
+/* Estado del equipo: una frase y la barra apilada por estado. */
+.admin-dashboard__status { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.admin-dashboard__status h2 { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); line-height: var(--leading-snug); color: var(--text-primary); }
+.admin-dashboard__status-bar { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 2px; }
+.admin-dashboard__status-bar span { flex-basis: 0; }
+.admin-dashboard__status-bar .is-goal { background: var(--success-fg); }
+.admin-dashboard__status-bar .is-improve { background: var(--warning-fg); }
+.admin-dashboard__status-bar .is-attention { background: var(--danger-fg); }
+.admin-dashboard__status-bar .is-none { background: var(--border-strong); }
+.admin-dashboard__status dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.admin-dashboard__status dd { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); margin: 0; }
+.admin-dashboard__status dd strong { font: var(--type-kpi); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.admin-dashboard__status .badge { gap: var(--space-1); }
+.admin-dashboard__status .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 700px) { .admin-dashboard__status dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[data-ui="app"] .admin-dashboard__filters .select-value { font-size: var(--text-xs); }
