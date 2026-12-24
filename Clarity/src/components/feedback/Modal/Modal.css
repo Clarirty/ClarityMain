@@ -112,3 +112,19 @@
     animation: none;
   }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+/* Diálogo: superficie plana con la sombra de capa (es lo único que flota), cabecera y pie con filete, sin fondo azulado. */
+[data-ui="app"] .modal-overlay { background: var(--overlay-scrim); backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-ui="app"] .modal-content, [data-ui="app"] .modal-content.theme-light { background: var(--surface-overlay) !important; border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-overlay); }
+[data-ui="app"] .modal-content--sm { max-width: 440px; }
+[data-ui="app"] .modal-content--md { max-width: 560px; }
+[data-ui="app"] .modal-content--lg { max-width: 760px; }
+[data-ui="app"] .modal-header { padding: var(--space-3) var(--space-4); border-bottom-color: var(--border-default); background: transparent; }
+[data-ui="app"] .modal-title { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+[data-ui="app"] .modal-close { width: var(--control-sm); height: var(--control-sm); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text-muted); }
+[data-ui="app"] .modal-close:hover { background: var(--surface-sunken); color: var(--text-primary); border-color: transparent; transform: none; }
+[data-ui="app"] .modal-close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+[data-ui="app"] .modal-body { padding: var(--space-4); background: transparent; color: var(--text-primary); line-height: var(--leading-normal); }
+[data-ui="app"] .modal-footer { gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top-color: var(--border-default); background: transparent; }
+@media (max-width: 560px) { [data-ui="app"] .modal-content { border-radius: var(--radius-lg) var(--radius-lg) 0 0; } }

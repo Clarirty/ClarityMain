@@ -90,3 +90,17 @@
 .empty-state-container--soft .empty-state__title { font-size: 1rem; }
 .empty-state-container--soft .empty-state__desc { max-width: 440px; margin-bottom: 0; }
 .empty-state-container--soft .empty-state__action { margin-top: var(--space-4); }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+/* Vacío sobrio: sin fondo ni borde punteado, ícono de línea sin círculo, título corto + una frase + una acción. */
+[data-ui="app"] .empty-state-container, [data-ui="app"] .empty-state-container--soft {
+  padding: var(--space-10) var(--space-6); background: transparent; border: 0; border-radius: 0; box-shadow: none; color: var(--text-muted); min-height: 0;
+}
+[data-ui="app"] .empty-state__icon, [data-ui="app"] .empty-state-container--soft .empty-state__icon,
+[data-ui="app"] .empty-state-container--soft.empty-state-container--teal .empty-state__icon {
+  width: auto; height: auto; margin-bottom: var(--space-3); border-radius: 0; background: transparent; color: var(--text-muted);
+}
+[data-ui="app"] .empty-state__icon svg { width: 24px; height: 24px; }
+[data-ui="app"] .empty-state__title, [data-ui="app"] .empty-state-container--soft .empty-state__title { margin-bottom: var(--space-1); font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+[data-ui="app"] .empty-state__desc, [data-ui="app"] .empty-state-container--soft .empty-state__desc { max-width: 380px; margin-bottom: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+[data-ui="app"] .empty-state__action, [data-ui="app"] .empty-state-container--soft .empty-state__action { margin-top: var(--space-4); }

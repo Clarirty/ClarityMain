@@ -44,3 +44,11 @@
   white-space: nowrap;
   border-width: 0;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+/* Arco de un solo color sobre riel transparente, trazo fino. */
+[data-ui="app"] .spinner--sm { border-width: 2px; }
+[data-ui="app"] .spinner--md { width: 20px; height: 20px; border-width: 2px; }
+[data-ui="app"] .spinner--lg { width: 32px; height: 32px; border-width: 2px; }
+[data-ui="app"] .spinner--primary { border-color: transparent; border-top-color: var(--accent); border-right-color: var(--accent); }
+[data-ui="app"] .spinner--muted { border-color: transparent; border-top-color: var(--text-muted); border-right-color: var(--text-muted); }

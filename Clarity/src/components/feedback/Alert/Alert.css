@@ -97,3 +97,21 @@
 .theme-light .alert__body { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+/* Aviso plano: fondo suave + borde de 1 px del mismo tono; título en medio peso y texto primario legible. */
+[data-ui="app"] .alert { gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--text-primary); animation: none; }
+[data-ui="app"] .alert--info { background: var(--info-bg); border-color: var(--info-fg); }
+[data-ui="app"] .alert--success { background: var(--success-bg); border-color: var(--success-fg); }
+[data-ui="app"] .alert--warning { background: var(--warning-bg); border-color: var(--warning-fg); }
+[data-ui="app"] .alert--danger { background: var(--danger-bg); border-color: var(--danger-fg); }
+[data-ui="app"] .alert--info .alert__icon { color: var(--info-fg); }
+[data-ui="app"] .alert--success .alert__icon { color: var(--success-fg); }
+[data-ui="app"] .alert--warning .alert__icon { color: var(--warning-fg); }
+[data-ui="app"] .alert--danger .alert__icon { color: var(--danger-fg); }
+[data-ui="app"] .alert__content { gap: 2px; }
+[data-ui="app"] .alert__title { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
+[data-ui="app"] .alert__body { opacity: 1; color: var(--text-secondary); line-height: var(--leading-normal); }
+[data-ui="app"] .alert__close { color: var(--text-muted); opacity: 1; }
+[data-ui="app"] .alert__close:hover { background: transparent; color: var(--text-primary); }
+[data-ui="app"] .alert__close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
