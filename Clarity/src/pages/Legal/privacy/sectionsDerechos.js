@@ -1,0 +1,153 @@
+import { lettered, numbered, table, subtitle } from "./blocks";
+
+export const SECTIONS_DERECHOS = [
+  {
+    title: "8. Sitios web, cookies y comunicaciones comerciales",
+    body: [
+      subtitle("8.1. Formularios y cookies"),
+      "Los formularios digitales indicarán su finalidad, enlazarán esta Política y separarán las autorizaciones opcionales. Los sitios web y aplicaciones pueden usar las siguientes cookies y tecnologías similares:",
+      table(["Tipo","Finalidad","Control del usuario"], [
+        ["Esenciales","Mantener la sesión, la seguridad y el funcionamiento básico.","Son necesarias para el servicio"],
+        ["Preferencias","Recordar idioma, accesibilidad u otras opciones.","Se pueden aceptar o rechazar"],
+        ["Analíticas","Conocer cómo se usa el sitio y mejorarlo.","Se pueden aceptar o rechazar"],
+        ["Publicitarias","Mostrar o medir contenido comercial.","Se pueden aceptar o rechazar"],
+      ]),
+      "Rechazar las cookies no esenciales no impedirá la navegación básica. El usuario podrá cambiar su elección desde el sitio o eliminar las cookies en la configuración de su navegador. Los enlaces a sitios de terceros se rigen por las políticas de esos terceros.",
+      subtitle("8.2. Publicidad por WhatsApp, correo, mensajes y llamadas"),
+      "La Compañía enviará publicidad únicamente a quienes la hayan aceptado de forma explícita y por los canales que hayan autorizado. Conforme a la Ley 2300 de 2023, observará estas reglas:",
+      table(["Aspecto","Regla"], [
+        ["Lunes a viernes","Entre las 7:00 a. m. y las 7:00 p. m."],
+        ["Sábados","Entre las 8:00 a. m. y las 3:00 p. m."],
+        ["Domingos y festivos","No se envían mensajes comerciales."],
+        ["Frecuencia","Una vez establecido contacto directo, no se contactará a la persona por varios canales en la misma semana ni más de una vez en el mismo día."],
+        ["Contacto fuera del horario","Solo si el consumidor lo solicita expresamente, en un documento distinto del contrato y posterior a su firma."],
+        ["Cancelación","Cada mensaje ofrecerá una forma sencilla de dejar de recibir publicidad."],
+      ]),
+      "La adquisición de bienes, el acceso a servicios o el ingreso a establecimientos no se condicionará a la aceptación de publicidad. Los avisos estrictamente relacionados con el servicio contratado, como un cambio de contraseña o el vencimiento de la suscripción, no son publicidad.",
+    ],
+  },
+  {
+    title: "9. Derechos de los Titulares",
+    body: [
+      "De conformidad con el artículo 8 de la Ley 1581 de 2012 y sus normas reglamentarias, los Titulares tienen derecho a:",
+      numbered(
+        "Conocer los Datos Personales que reposen en las bases de la Compañía.",
+        "Actualizar la información que haya cambiado.",
+        "Rectificar los datos parciales, inexactos, incompletos, fraccionados o que induzcan a error.",
+        "Solicitar prueba de la Autorización, salvo cuando la ley no la exija.",
+        "Recibir información, previa solicitud, sobre el uso dado a sus datos.",
+        "Revocar la Autorización o pedir la supresión de sus datos, en cualquier momento, salvo que exista un deber legal o contractual de permanecer en la Base de Datos.",
+        "Acceder gratuitamente a sus datos, al menos una vez cada mes calendario y cada vez que haya modificaciones sustanciales de esta Política que motiven nuevas consultas.",
+        "Abstenerse de responder preguntas sobre Datos Sensibles o sobre niñas, niños y adolescentes.",
+        "Presentar quejas ante la SIC por infracciones a la ley.",
+      ),
+      "Como garantías adicionales, la Compañía reconoce al Titular la posibilidad de pedir una explicación y revisión humana de los resultados automatizados que lo afecten, y de cancelar la publicidad sin dar razones.",
+      subtitle("9.1. Legitimación para su ejercicio"),
+      lettered(
+        "El Titular, quien deberá acreditar su identidad por los medios que la Compañía ponga a su disposición.",
+        "Sus causahabientes, quienes deberán acreditar esa calidad.",
+        "Su representante o apoderado, con la prueba de la representación o del poder.",
+        "Otra persona a favor de la cual, o para la cual, se haya estipulado.",
+        "El representante legal, cuando se trate de niñas, niños o adolescentes.",
+      ),
+      "La Compañía pedirá solo la información necesaria para verificar la identidad sin que ello constituya un obstáculo para el ejercicio de los derechos.",
+      subtitle("9.2. Deberes de los Titulares"),
+      "Los Titulares deberán suministrar información veraz, informar sus modificaciones, custodiar sus credenciales y contar con autorización cuando entreguen datos de terceros.",
+    ],
+  },
+  {
+    title: "10. Procedimiento para consultas y reclamos",
+    body: [
+      subtitle("10.1. Canales de atención"),
+      table(["Canal","Detalle"], [
+        ["Área encargada","Representación Legal, función de Protección de Datos Personales"],
+        ["Correo electrónico","admin@claritylearning.co"],
+        ["Costo","Gratuito. Si se hace más de una consulta en el mismo mes calendario, solo podrán cobrarse los gastos de envío, reproducción y, en su caso, certificación de documentos."],
+      ]),
+      subtitle("10.2. Contenido de la solicitud"),
+      "La solicitud podrá presentarse por escrito, sin formalidades especiales, e incluirá:",
+      lettered(
+        "Nombre e identificación del Titular y, si es el caso, de quien lo representa.",
+        "Dirección física o electrónica para recibir respuesta.",
+        "Descripción clara de los hechos o de lo que se solicita.",
+        "Documentos que se quieran hacer valer, cuando corresponda.",
+      ),
+      subtitle("10.3. Trámite y términos"),
+      table(["Etapa","Actuación","Término máximo"], [
+        ["Consulta","La Compañía entrega la información vinculada con la identificación del Titular.","10 días hábiles desde su recibo"],
+        ["Prórroga de la consulta","Se informan los motivos de la demora y la fecha de respuesta.","5 días hábiles más"],
+        ["Reclamo incompleto","Se pide al interesado corregir o completar la solicitud. Si pasan 2 meses sin respuesta, se entiende que desistió.","5 días siguientes al recibo"],
+        ["Falta de competencia","Si quien recibe el reclamo no puede resolverlo, lo traslada a quien corresponda e informa al interesado.","2 días hábiles"],
+        ["Marcación","Se incluye en la Base de Datos la leyenda “reclamo en trámite” y su motivo, hasta que se decida.","2 días hábiles desde el recibo del reclamo completo"],
+        ["Respuesta al reclamo","Se resuelve de fondo y se comunica la decisión.","15 días hábiles desde el día siguiente al recibo"],
+        ["Prórroga del reclamo","Se informan los motivos de la demora y la fecha de respuesta.","8 días hábiles más"],
+      ]),
+      subtitle("10.4. Revocatoria y supresión"),
+      "El Titular puede revocar toda la Autorización o solo una parte, por ejemplo, la relativa a publicidad. Cuando la solicitud proceda, la Compañía dejará de usar los datos y los suprimirá. Si debe conservar algunos por obligación legal o contractual, explicará el motivo, limitará su uso a ese propósito y los suprimirá cuando termine la obligación.",
+      subtitle("10.5. Queja ante la Superintendencia de Industria y Comercio"),
+      "El Titular o causahabiente podrá presentar una queja ante la SIC después de agotar el trámite de consulta o reclamo ante la Compañía o el Encargado. La información sobre este trámite está disponible en www.sic.gov.co.",
+    ],
+  },
+  {
+    title: "11. Circulación, transmisión y transferencia de datos",
+    body: [
+      subtitle("11.1. Destinatarios de la información"),
+      "La Compañía podrá comunicar los datos estrictamente necesarios a:",
+      lettered(
+        "La organización cliente que contrató la formación o evaluación, en los términos informados al Titular.",
+        "Proveedores de nube, soporte, mensajería, pagos, analítica, facturación, contabilidad y asesoría.",
+        "Entidades de seguridad social, cajas de compensación, administradoras de riesgos laborales y entidades financieras, para obligaciones laborales y pagos.",
+        "Autoridades administrativas o judiciales, cuando exista un requerimiento legal.",
+        "El Titular, sus causahabientes, sus representantes y los terceros autorizados por él o por la ley.",
+      ),
+      subtitle("11.2. Transmisión a Encargados"),
+      "La comunicación de datos a un Encargado se respaldará con un contrato que señale el alcance del Tratamiento, las actividades por realizar, las obligaciones de seguridad y confidencialidad, y el deber de cumplir esta Política. Los Encargados no podrán subcontratar el Tratamiento sin autorización de la Compañía.",
+      subtitle("11.3. Transferencia y transmisión internacional"),
+      "Algunos servicios digitales pueden operar desde servidores ubicados fuera de Colombia. Antes de enviar datos al exterior, la Compañía:",
+      lettered(
+        "Verificará si el país de destino figura entre los que la SIC reconoce con nivel adecuado de protección.",
+        "Si no figura, comprobará que se cumpla una de las excepciones del artículo 26 de la Ley 1581 de 2012, que el país satisfaga los estándares fijados por la SIC o que se cuente con declaración de conformidad.",
+        "Suscribirá los contratos necesarios y podrá utilizar las cláusulas contractuales modelo de la Circular Externa 003 de 2025 de la SIC.",
+        "Informará al Titular, cuando corresponda, y documentará el análisis realizado.",
+      ),
+    ],
+  },
+  {
+    title: "12. Seguridad de la información",
+    body: [
+      subtitle("12.1. Medidas de protección"),
+      "La Compañía adopta medidas acordes con su tamaño, el tipo de datos y los riesgos del Tratamiento. Su programa de seguridad comprende:",
+      table(["Clase de medida","Contenido"], [
+        ["Técnicas","Control de acceso por perfiles, contraseñas robustas, autenticación multifactor en accesos críticos, cifrado de las comunicaciones, actualización de sistemas, registros de actividad y copias de respaldo."],
+        ["Humanas","Capacitación, acuerdos de confidencialidad, asignación de responsabilidades y retiro oportuno de accesos."],
+        ["Administrativas","Inventario de bases de datos, clasificación de la información, evaluación de proveedores, procedimientos documentados y revisiones periódicas."],
+        ["Físicas","Custodia de documentos y equipos, control de ingreso y destrucción segura de soportes."],
+        ["De diseño","Privacidad desde el diseño y por defecto en la Plataforma, separación lógica de la información de cada cliente y pruebas antes de publicar cambios importantes."],
+      ]),
+      "La Compañía revisará periódicamente la eficacia de sus controles y aplicará el procedimiento de atención de incidentes previsto a continuación.",
+    ],
+  },
+  {
+    title: "13. Conservación y supresión de los datos",
+    body: [
+      "Los datos se conservan mientras sean necesarios para la finalidad autorizada, dure la relación o exista una obligación legal o contractual. Se aplican los siguientes criterios:",
+      table(["Información","Tiempo de conservación"], [
+        ["Contabilidad, facturación y contratos","Diez (10) años desde el último asiento, documento o comprobante, según el artículo 28 de la Ley 962 de 2005."],
+        ["Cuentas y resultados de usuarios","Durante el servicio y hasta un (1) año después, para permitir consultas y expedir certificados, salvo solicitud de supresión, instrucción distinta del cliente o deber legal de conservarlos."],
+        ["Datos para publicidad","Hasta que el Titular revoque la Autorización. Podrá conservarse un registro mínimo para no volver a contactarlo."],
+        ["Registros técnicos de actividad","Hasta un (1) año, salvo que se requieran para investigar un incidente."],
+        ["Prueba de la Autorización","Durante el Tratamiento y por el tiempo en que pueda exigirse a la Compañía demostrar su cumplimiento."],
+      ]),
+      "Terminado el plazo, los datos se suprimen de forma segura o se anonimizan. Las copias de respaldo se eliminan en su ciclo ordinario y, mientras tanto, no se usan para otros fines.",
+    ],
+  },
+  {
+    title: "14. Modificaciones e interpretación",
+    body: [
+      subtitle("14.1. Modificaciones"),
+      "Los cambios sustanciales, como los relativos a la identificación del Responsable o a las finalidades, se comunicarán a los Titulares de manera eficiente, por correo, por la Plataforma o por los sitios web de la Compañía, antes de aplicarlos o, a más tardar, al momento de implementarlos. Si cambia la finalidad, se solicitará una nueva Autorización.",
+      subtitle("14.2. Interpretación y publicación"),
+      "En caso de duda, se preferirá la interpretación más favorable a la protección del Titular. Si una disposición resulta contraria a la ley, las demás conservarán su validez. La Política estará disponible en los canales digitales de la Compañía y podrá solicitarse, sin costo, a través de los medios de la sección 10.",
+    ],
+  },
+];

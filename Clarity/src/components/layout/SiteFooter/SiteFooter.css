@@ -25,8 +25,39 @@
   color: var(--ink-400);
 }
 
-.site-footer__legal a { color: var(--clr-brand-soft); }
+.site-footer__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
 
+.site-footer__links {
+  display: flex;
+  gap: var(--space-5);
+  font: var(--type-caption);
+}
+
+.site-footer__links a { color: var(--clr-brand-soft); }
+
+/* Celular: todo centrado, enlaces fáciles de tocar y el aviso de derechos al final */
 @media (max-width: 640px) {
-  .site-footer__inner { padding: var(--space-8) var(--space-5); }
+  .site-footer__inner {
+    flex-direction: column;
+    padding: var(--space-8) var(--space-5) var(--space-6);
+    gap: var(--space-5);
+    text-align: center;
+  }
+
+  .site-footer__info { flex-direction: column; width: 100%; }
+
+  .site-footer__links {
+    justify-content: center;
+    width: 100%;
+    padding-block: var(--space-2);
+    border-block: 1px solid rgba(255, 255, 255, 0.12);
+    font: var(--type-body-sm);
+  }
+
+  .site-footer__links a { display: inline-flex; align-items: center; min-height: 44px; }
 }

@@ -30,6 +30,15 @@ const AccessRequestForm = () => {
     <form className="access-form" noValidate onSubmit={(event) => { event.preventDefault(); next(); }}>
       <h3 className="access-form__title">Solicitar acceso</h3>
       <WizardStepper steps={ACCESS_STEPS} currentStep={step} />
+      <div className="access-form__progress">
+        <p className="access-form__step">
+          <span>Paso {step + 1} de {ACCESS_STEPS.length}</span>
+          <strong>{ACCESS_STEPS[step].label}</strong>
+        </p>
+        <div className="access-form__bar" aria-hidden="true">
+          {ACCESS_STEPS.map(({ label }, index) => <span key={label} className={index <= step ? "is-done" : undefined} />)}
+        </div>
+      </div>
 
       <div className="access-form__body">
         <StepView {...form} />
