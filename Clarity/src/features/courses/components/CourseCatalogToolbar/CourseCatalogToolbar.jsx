@@ -13,7 +13,7 @@ import "./CourseCatalogToolbar.css";
  * "Competencias sin curso" va al final del catálogo (ContentNeedsPanel, en CursosManagement).
  */
 
-// Cada píldora fija un solo filtro y limpia los demás de estado: un único "estado" visible a la vez.
+// Las píldoras se combinan entre grupos (estado, revisión, visibilidad); dentro de un grupo se reemplazan.
 const MANAGE_PILLS = [
   { value: "", label: "Todos" },
   { value: "status:draft", label: "Borrador" },
@@ -21,6 +21,7 @@ const MANAGE_PILLS = [
   { value: "status:published", label: "Publicado" },
   { value: "visibility:public", label: "Público" },
   { value: "visibility:global", label: "Global" },
+  { value: "review:approved", label: "Aprobado", developerOnly: true },
   { value: "review:rejected", label: "Rechazado", developerOnly: true },
   { value: "status:archived", label: "Anterior" },
 ];
@@ -63,13 +64,20 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
   const quotaLow = Boolean(quota) && quota.limit > 0 && !quotaFull && left <= Math.max(3, Math.ceil(quota.limit * 0.3));
 
   const pills = reviewMode ? REVIEW_PILLS : MANAGE_PILLS.filter((pill) => !pill.developerOnly || isDeveloper);
-  const activePill = statusFilter ? `status:${statusFilter}` : reviewFilter ? `review:${reviewFilter}` : visibilityFilter ? `visibility:${visibilityFilter}` : "";
-  const choosePill = (value) => {
-    const [kind, key = ""] = value.split(":");
-    setStatusFilter(kind === "status" ? key : "");
-    setReviewFilter(kind === "review" ? key : "");
-    setVisibilityFilter(kind === "visibility" ? key : "");
+  const groups = { status: [statusFilter, setStatusFilter], review: [reviewFilter, setReviewFilter], visibility: [visibilityFilter, setVisibilityFilter] };
+  const clearPills = () => Object.values(groups).forEach(([, set]) => set(""));
+  const isActive = (value) => {
+    if (!value) return !statusFilter && !reviewFilter && !visibilityFilter;
+    const [kind, key] = value.split(":");
+    return groups[kind][0] === key;
   };
+  const togglePill = (value) => {
+    if (!value) return clearPills();
+    const [kind, key] = value.split(":");
+    const [current, set] = groups[kind];
+    set(current === key ? "" : key);
+  };
+  const showOnlyInReview = () => { clearPills(); setReviewFilter("in_review"); };
 
   return (
     <>
@@ -114,7 +122,7 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
       {!reviewMode && stats.pendingReview > 0 && (
         <Alert variant="info" icon={<Clock size={16} />} className="course-catalog__review-alert" title={`${stats.pendingReview} ${stats.pendingReview === 1 ? "curso espera" : "cursos esperan"} tu revisión`}>
           <span>Son cursos enviados por proveedores. No pueden editarlos mientras tanto.</span>
-          <Button variant="outline" size="sm" onClick={() => choosePill("review:in_review")}>Ver solo en revisión</Button>
+          <Button variant="outline" size="sm" onClick={showOnlyInReview}>Ver solo en revisión</Button>
         </Alert>
       )}
       {!reviewMode && context?.legacy_drafts > 0 && (
@@ -199,9 +207,9 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
             <button
               key={pill.value || "all"}
               type="button"
-              className={`filter-pill ${activePill === pill.value ? "active" : ""}`}
-              aria-pressed={activePill === pill.value}
-              onClick={() => choosePill(pill.value)}
+              className={`filter-pill ${isActive(pill.value) ? "active" : ""}`}
+              aria-pressed={isActive(pill.value)}
+              onClick={() => togglePill(pill.value)}
             >
               {pill.label}
             </button>
