@@ -86,6 +86,8 @@
 [data-ui="app"] .stat-card:hover { transform: none; box-shadow: none; border-color: var(--border-default); }
 [data-ui="app"] .stat-card-icon { width: 32px; height: 32px; border-radius: var(--radius-md); align-self: flex-start; }
 [data-ui="app"] .stat-card .stat-card-icon { background: var(--surface-sunken); color: var(--text-secondary); }
+/* El diseño no lleva íconos en las cifras: la etiqueta basta. */
+[data-ui="app"] .stat-card .stat-card-icon { display: none; }
 [data-ui="app"] .stat-card-icon svg { width: 16px; height: 16px; }
 [data-ui="app"] .stat-card-content { gap: var(--space-1); }
 [data-ui="app"] .stat-card-label { min-height: 0; font-size: var(--text-xs); font-weight: var(--weight-regular); letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
