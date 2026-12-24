@@ -1,0 +1,3 @@
+.course-capacity { display: flex; flex-direction: column; gap: var(--space-4); }
+.course-capacity__form { display: flex; flex-direction: column; gap: var(--space-3); }
+.course-capacity__hint { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }

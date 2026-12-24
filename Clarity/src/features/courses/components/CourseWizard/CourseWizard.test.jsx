@@ -128,7 +128,9 @@ describe("CourseWizard: publicación y guardado", () => {
   it("el panel de proveedor (hideStatus) no muestra visibilidad ni audiencia", async () => {
     await render({ context: null, hideStatus: true });
     expect(container.textContent).not.toContain("Visibilidad del curso");
-    await render();
+    await render({ initialData: course("c1", "Curso uno"), key: "con-publicacion" });
+    await act(async () => buttonByText("Continuar").click());
+    await act(async () => buttonByText("Continuar").click());
     expect(container.textContent).toContain("Visibilidad del curso");
   });
 
@@ -136,7 +138,8 @@ describe("CourseWizard: publicación y guardado", () => {
     let finish;
     const onSave = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
     await render({ initialData: course("c1", "Curso uno"), onSave });
-    await act(async () => buttonByText("Configurar contenido").click());
+    await act(async () => buttonByText("Continuar").click());
+    await act(async () => buttonByText("Continuar").click());
     const save = buttonByText("Guardar");
     await act(async () => {
       save.click();

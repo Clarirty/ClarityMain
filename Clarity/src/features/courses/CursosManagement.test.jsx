@@ -129,17 +129,17 @@ describe("CursosManagement: catálogo", () => {
     expect(container.querySelector("#course-title")).not.toBeNull();
   });
 
-  it("la carga masiva (plantilla y carga) solo aparece para Developer, junto a Crear", async () => {
+  it("la capacidad y la importación solo aparece para Developer, junto a Crear", async () => {
     await open([OWN]);
     const actions = container.querySelector(".course-catalog__actions");
-    expect(actions.textContent).toContain("Plantilla");
-    expect(actions.textContent).toContain("Carga masiva");
+    expect(actions.textContent).toContain("Capacidad por empresa");
+    expect(actions.textContent).toContain("Importar");
     await act(async () => root.unmount());
     container.remove();
 
     getCourseContext.mockResolvedValueOnce({ role: "Admin", companies: [], can_create: true });
     await open([OWN]);
-    expect(container.textContent).not.toContain("Carga masiva");
+    expect(container.textContent).not.toContain("Importar");
   });
 
   it("sin cupo para crear (`can_create` en falso) el aviso sale solo al intentar crear y se puede cerrar", async () => {
@@ -205,7 +205,7 @@ describe("CursosManagement: borrar", () => {
     expect(document.body.textContent).toContain("Eliminar curso");
     expect(api.deleteCourse).not.toHaveBeenCalled();
 
-    await click(byText("Sí, eliminar")[0]);
+    await click(byText("Eliminar curso")[0]);
     await settle();
     expect(api.deleteCourse).toHaveBeenCalledWith("c1");
     expect(api.getCourses).toHaveBeenCalledTimes(2);

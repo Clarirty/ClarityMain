@@ -62,4 +62,5 @@ export const WIZARD_DRAFT_KEY = "clarity_course_wizard_draft";
 export const WIZARD_STEPS = [
   { label: "Información básica" },
   { label: "Contenido" },
+  { label: "Publicación y audiencia" },
 ];

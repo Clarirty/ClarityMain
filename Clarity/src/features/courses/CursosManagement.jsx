@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Spinner, useToast } from "@/components/feedback";
 import { EmptyState, Button, SlideOver } from "@/components/ui";
-import { Info, RotateCcw } from "lucide-react";
+import { Gauge, Info, RotateCcw } from "lucide-react";
 
 // Componentes del Módulo
 import CourseGrid   from "./components/CourseGrid/CourseGrid";
@@ -12,6 +12,7 @@ import ContentNeedsPanel from "./components/ContentNeedsPanel";
 import CourseActionDialogs from "./components/CourseActionDialogs/CourseActionDialogs";
 import CourseAccessPanel from "./components/CourseAccessPanel/CourseAccessPanel";
 import CourseImportActions from "./components/CourseImport/CourseImportPanel";
+import CourseCapacityDrawer from "./components/CourseCapacity/CourseCapacityDrawer";
 import { useCourseCatalog } from "./hooks/useCourseCatalog";
 import { useCourseActions } from "./hooks/useCourseActions";
 import { useAuth } from "@/auth/useAuth";
@@ -46,6 +47,7 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
   const [currentView, setCurrentView] = useState("catalog");
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [accessCourse, setAccessCourse] = useState(null);
+  const [capacityOpen, setCapacityOpen] = useState(false);
   const toast = useToast();
   const { run, busy: isOpening } = useInFlight();
 
@@ -126,6 +128,7 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
 
   // Carga masiva desde Markdown: solo el equipo de Clarity (el servidor también lo exige).
   // VISTA POR DEFECTO: CATÁLOGO
+  const isClarity = !reviewMode && !companyAccess && catalog.context?.role === "Developer";
   return (
     <div className="cursos-management fade-in">
       <CourseCatalogToolbar
@@ -133,10 +136,17 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         stats={catalog.stats}
         filters={catalog.filters}
         onCreate={openCreateWizard}
-        extraActions={!reviewMode && !companyAccess && catalog.context?.role === "Developer" ? <CourseImportActions onImported={catalog.loadCourses} /> : null}
+        extraActions={isClarity ? (
+          <>
+            <Button variant="secondary" iconLeft={<Gauge size={16} />} onClick={() => setCapacityOpen(true)}>Capacidad por empresa</Button>
+            <CourseImportActions onImported={catalog.loadCourses} />
+          </>
+        ) : null}
         context={catalog.context}
         taxonomy={catalog.taxonomy}
       />
+
+      {isClarity && capacityOpen && <CourseCapacityDrawer companies={catalog.context.companies || []} onChanged={catalog.loadCourses} onClose={() => setCapacityOpen(false)} />}
 
       {companyAccess && <SlideOver isOpen={Boolean(accessCourse)} onClose={() => setAccessCourse(null)} title="Acceso al curso" description={accessCourse?.title} size="md">
         {accessCourse && <CourseAccessPanel key={accessCourse.id} course={accessCourse} onCancel={() => setAccessCourse(null)} onSaved={() => { setAccessCourse(null); catalog.loadCourses(); }} />}

@@ -68,6 +68,7 @@ const CourseActionDialogs = ({ dialogs, reviewMode, versionsFamily, canCreateVer
           onConfirm={onConfirmWithdraw}
           isSubmitting={isWorking}
           title="Retirar de revisión"
+          level={1}
           description={`«${courseToWithdraw.title}» volverá a ser un borrador y podrás editarlo. Cuando lo tengas listo, vuelve a enviarlo.`}
           confirmLabel="Retirar"
         />
@@ -81,6 +82,7 @@ const CourseActionDialogs = ({ dialogs, reviewMode, versionsFamily, canCreateVer
           onConfirm={onConfirmVersion}
           isSubmitting={isWorking}
           title="Crear versión nueva"
+          level={1}
           description={`Crearemos una copia de «${courseToVersion.title}» como borrador para que la corrijas. La versión actual sigue publicada hasta que Clarity apruebe la nueva; entonces se archiva.`}
           confirmLabel="Crear versión nueva"
         />
@@ -94,6 +96,7 @@ const CourseActionDialogs = ({ dialogs, reviewMode, versionsFamily, canCreateVer
           onConfirm={onConfirmSubmit}
           isSubmitting={isSubmitting}
           title="Enviar a revisión"
+          level={1}
           description={`«${courseToSubmit.title}» quedará bloqueado mientras Clarity lo revisa: no podrás editarlo ni eliminarlo hasta que lo aprueben o lo rechacen.`}
           confirmLabel="Enviar a revisión"
           tone="default"

@@ -1,6 +1,5 @@
 import React from "react";
-import { Modal } from "@/components/feedback";
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, SlideOver } from "@/components/ui";
 import { lessonCount } from "@/lib/courseContent";
 import { COURSE_STATUS, REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "../../constants/courseConfig";
 import { buildCourseActions } from "../../utils/courseActions";
@@ -22,16 +21,12 @@ const CourseVersionsDialog = ({ family, reviewMode, canCreateVersion, currentRev
   const title = family.representative.title;
 
   return (
-    <Modal
+    <SlideOver
       isOpen
       onClose={onClose}
-      title={`Versiones de «${title}»`}
-      size="lg"
-      footer={
-        <Button variant="ghost" onClick={onClose}>
-          Cerrar
-        </Button>
-      }
+      title="Versiones del curso"
+      description={title}
+      size="md"
     >
       <ul className="course-versions">
         {family.versions.map((course) => {
@@ -94,7 +89,7 @@ const CourseVersionsDialog = ({ family, reviewMode, canCreateVersion, currentRev
           );
         })}
       </ul>
-    </Modal>
+    </SlideOver>
   );
 };
 

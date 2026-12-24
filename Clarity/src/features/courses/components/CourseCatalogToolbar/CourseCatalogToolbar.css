@@ -11,8 +11,16 @@
 }
 
 /* ═══ Rediseño · barra del catálogo ═══ */
-.course-catalog__review-alert .alert__content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.course-catalog__review-alert .alert__title { flex-basis: 100%; margin: 0; }
+[data-ui="app"] .course-catalog__review-alert { text-align: left; }
+.course-catalog__review-alert .alert__content { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--space-4); }
+.course-catalog__review-alert .alert__title { grid-column: 1; margin: 0; }
+.course-catalog__review-alert .alert__body { display: contents; }
+.course-catalog__review-alert .alert__body > span { grid-column: 1; }
+.course-catalog__review-alert .alert__body > button { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 640px) {
+  .course-catalog__review-alert .alert__content { grid-template-columns: 1fr; row-gap: var(--space-2); }
+  .course-catalog__review-alert .alert__body > button { grid-column: 1; grid-row: auto; justify-self: start; }
+}
 .course-catalog__filters { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border-default); }
 .course-catalog__filters-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .course-catalog__search { flex: 0 1 300px; min-width: 220px; }

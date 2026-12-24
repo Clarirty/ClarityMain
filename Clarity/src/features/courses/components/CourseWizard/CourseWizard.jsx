@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui';
 import { Alert, ConfirmActionModal } from '@/components/feedback';
-import { ArrowLeft, ImagePlus, Info, Archive } from 'lucide-react';
-import { SectionHeader } from '@/components/layout';
+import { ArrowLeft, ImagePlus, Info, Archive, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/auth/useAuth';
 import WizardStepper from '@/components/ui/WizardStepper/WizardStepper';
 import StepBasicInfo from './steps/StepBasicInfo/StepBasicInfo';
 import StepContent from './steps/StepContent/StepContent';
+import StepPublication from './steps/StepPublication/StepPublication';
 import { WIZARD_STEPS, WIZARD_DRAFT_KEY } from '../../constants/courseConfig';
 import { sanitizeCourse } from '../../services/courseService';
 import { estimateCourseHours } from '../../utils/estimateCourseDuration';
@@ -125,42 +125,55 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
       .catch(() => setError('No pudimos leer la imagen. Selecciónala nuevamente.'));
   }
 
+  const steps = hideStatus ? WIZARD_STEPS.slice(0, 2) : WIZARD_STEPS;
+  const isLastStep = currentStep === steps.length - 1;
+  const firstStepReady = stepValid && (!hideStatus || audienceValid);
+  const saveLabel = formData.status === 'draft' ? 'Guardar borrador' : formData.status === 'archived' ? 'Guardar archivado' : 'Guardar y publicar';
+  const leave = () => (isDirty ? setCancelOpen(true) : onCancel());
+
   return (
     <div className="course-wizard-view fade-in">
-      <SectionHeader title={isEditing ? 'Editar curso' : 'Crear curso'} subtitle="Prepara el contenido y elige con quién compartirlo." actions={
-        <Button variant="ghost" iconLeft={<ArrowLeft size={16} />} disabled={isSubmitting} onClick={() => isDirty ? setCancelOpen(true) : onCancel()}>Volver al catálogo</Button>
-      } />
+      <header className="course-wizard-view__header">
+        <Button variant="ghost" size="sm" aria-label="Volver al catálogo" disabled={isSubmitting} onClick={leave}><ArrowLeft size={16} aria-hidden="true" /></Button>
+        <div className="course-wizard-view__heading">
+          <h1>{isEditing ? 'Editar curso' : 'Crear curso'}</h1>
+          <p>{formData.title.trim() || 'Prepara el contenido y elige con quién compartirlo.'}</p>
+        </div>
+        {!isEditing && isDirty && !storageWarning && <p className="course-wizard-view__saved" title="Guarda el curso para conservarlo en tu cuenta."><CheckCircle2 size={14} aria-hidden="true" />Recuperación temporal en esta pestaña</p>}
+      </header>
+      <WizardStepper steps={steps} currentStep={currentStep} />
       {storageWarning && <Alert variant="warning" icon={<Info size={18} />}>{storageWarning}</Alert>}
       {error && <div ref={errorRef} tabIndex={-1}><Alert variant="danger" icon={<Info size={18} />}>{error}</Alert></div>}
-      <div className="course-wizard-view__content">
-        <aside className="course-wizard-view__sidebar">
-          <div className="course-wizard-view__stepper-container"><WizardStepper steps={WIZARD_STEPS} currentStep={currentStep} orientation="vertical" /></div>
-          {!isEditingPiece && <div className="wizard-sidebar__thumbnail-section">
-            <p className="form-label">Portada del curso</p>
-            {formData.thumbnail_url ? <div className="thumbnail-preview-container">
-              <img src={formData.thumbnail_url} alt="Portada del curso" className="thumbnail-preview-img" />
-              <Button variant="ghost" size="sm" onClick={() => handleFieldChange('thumbnail_url', '')}>Quitar portada</Button>
-            </div> : <label className="thumbnail-dropzone">
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={selectCover} className="course-cover-input" />
-              <span className="thumbnail-dropzone__icon"><ImagePlus size={23} aria-hidden="true" /></span>
-              <span className="thumbnail-dropzone__title">Elegir imagen</span><small>PNG, JPG o WebP · Hasta 5 MB</small>
-            </label>}
-          </div>}
-          {!isEditing && isDirty && !storageWarning && <p className="form-hint">Recuperación temporal en esta pestaña. Guarda el curso para conservarlo en tu cuenta.</p>}
-        </aside>
-        <main className="course-wizard-view__body-wrapper" aria-busy={isSubmitting}>
-          <fieldset className="course-wizard-view__body course-editor-fieldset" disabled={isSubmitting}>
-            <legend className="course-sr-only">Contenido del curso</legend>
-            {currentStep === 0 ? <StepBasicInfo data={formData} onChange={handleFieldChange} context={context} taxonomy={taxonomy} hidePublication={hideStatus} /> : <StepContent blocks={formData.content_blocks} onChange={handleBlocksChange} onEditingPieceChange={setIsEditingPiece} hasUnsavedChanges={isDirty} />}
-          </fieldset>
-          {!isEditingPiece && <div className="course-wizard-view__footer">
-            <Button variant="ghost" onClick={() => setCurrentStep(0)} disabled={isSubmitting || currentStep === 0}>Paso anterior</Button>
-            <div className="wizard-footer__nav">
-              {isEditing && !hideStatus && formData.status !== 'archived' && <Button variant="ghost" iconLeft={<Archive size={16} />} disabled={isSubmitting} onClick={() => handleFieldChange('status', 'archived')}>Archivar al guardar</Button>}
-              {currentStep === 0 ? <Button onClick={() => setCurrentStep(1)} disabled={!stepValid || !audienceValid}>Configurar contenido</Button> : <Button onClick={handleSubmit} loading={isSubmitting} disabled={!stepValid || !audienceValid}>{formData.status === 'draft' ? 'Guardar borrador' : formData.status === 'archived' ? 'Guardar archivado' : 'Guardar y publicar'}</Button>}
+      <div className="course-wizard-view__body-wrapper" aria-busy={isSubmitting}>
+        <fieldset className={`course-wizard-view__body course-editor-fieldset course-wizard-view__body--${currentStep}`} disabled={isSubmitting}>
+          <legend className="course-sr-only">Contenido del curso</legend>
+          {currentStep === 0 && <>
+            <StepBasicInfo data={formData} onChange={handleFieldChange} taxonomy={taxonomy} hidePublication={hideStatus} />
+            <div className="wizard-cover">
+              <p className="form-label">Portada del curso</p>
+              {formData.thumbnail_url ? <div className="thumbnail-preview-container">
+                <img src={formData.thumbnail_url} alt="Portada del curso" className="thumbnail-preview-img" />
+                <Button variant="ghost" size="sm" onClick={() => handleFieldChange('thumbnail_url', '')}>Quitar portada</Button>
+              </div> : <label className="thumbnail-dropzone">
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={selectCover} className="course-cover-input" />
+                <span className="thumbnail-dropzone__icon"><ImagePlus size={23} aria-hidden="true" /></span>
+                <span className="thumbnail-dropzone__title">Elegir imagen</span><small>PNG, JPG o WebP · Hasta 5 MB</small>
+              </label>}
             </div>
-          </div>}
-        </main>
+          </>}
+          {currentStep === 1 && <StepContent blocks={formData.content_blocks} onChange={handleBlocksChange} onEditingPieceChange={setIsEditingPiece} hasUnsavedChanges={isDirty} />}
+          {currentStep === 2 && <StepPublication data={formData} onChange={handleFieldChange} context={context} />}
+        </fieldset>
+        {!isEditingPiece && <div className="course-wizard-view__footer">
+          <Button variant="ghost" onClick={leave} disabled={isSubmitting}>Salir</Button>
+          <div className="wizard-footer__nav">
+            {isEditing && !hideStatus && formData.status !== 'archived' && <Button variant="ghost" iconLeft={<Archive size={16} />} disabled={isSubmitting} onClick={() => handleFieldChange('status', 'archived')}>Archivar al guardar</Button>}
+            {currentStep > 0 && <Button variant="outline" onClick={() => setCurrentStep(currentStep - 1)} disabled={isSubmitting}>Atrás</Button>}
+            {isLastStep
+              ? <Button onClick={handleSubmit} loading={isSubmitting} disabled={!stepValid || !audienceValid}>{saveLabel}</Button>
+              : <Button onClick={() => setCurrentStep(currentStep + 1)} disabled={!firstStepReady}>Continuar</Button>}
+          </div>
+        </div>}
       </div>
       <ConfirmActionModal isOpen={cancelOpen} onClose={() => setCancelOpen(false)} onConfirm={onCancel} title="¿Volver al catálogo?" description={isEditing ? 'Los cambios de esta edición aún no están guardados en el curso.' : 'El borrador temporal quedará en esta pestaña. Para conservarlo en tu cuenta, guarda el curso antes de salir.'} confirmLabel="Volver al catálogo" />
     </div>

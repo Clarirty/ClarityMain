@@ -102,7 +102,7 @@ export default function CourseImportDialog({ isOpen, onClose, onImported }) {
   );
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Cargar cursos desde Markdown" size="lg" footer={footer} closeOnOverlay={!busy} closeOnEscape={!busy} hideClose={busy}>
+    <Modal isOpen={isOpen} onClose={close} title="Importar cursos desde Markdown" size="lg" footer={footer} closeOnOverlay={!busy} closeOnEscape={!busy} hideClose={busy}>
       <div className="course-import">
         {problem && <p className="course-import__problem" role="alert"><AlertCircle size={16} aria-hidden="true" /> {problem}</p>}
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, GitBranch, Send, Undo2, UserCheck, UserMinus, XCircle } from "lucide-react";
-import { Modal, Spinner } from "@/components/feedback";
-import { Button, InlineEmpty } from "@/components/ui";
+import { Spinner } from "@/components/feedback";
+import { InlineEmpty, SlideOver } from "@/components/ui";
 import { REVIEW_EVENT_LABEL } from "../../constants/courseConfig";
 import "./CourseReviewHistoryDialog.css";
 
@@ -44,16 +44,12 @@ const CourseReviewHistoryDialog = ({ course, loadEvents, onClose }) => {
   const visibleEvents = (events ?? []).filter((event) => versionFilter === "all" || event.version === versionFilter);
 
   return (
-    <Modal
+    <SlideOver
       isOpen
       onClose={onClose}
-      title={`Historial de «${course.title}»`}
+      title="Historial de revisión"
+      description={course.title}
       size="md"
-      footer={
-        <Button variant="ghost" onClick={onClose}>
-          Cerrar
-        </Button>
-      }
     >
       {error ? (
         <p className="review-history__error">{error}</p>
@@ -100,7 +96,7 @@ const CourseReviewHistoryDialog = ({ course, loadEvents, onClose }) => {
           </ol>
         </>
       )}
-    </Modal>
+    </SlideOver>
   );
 };
 
