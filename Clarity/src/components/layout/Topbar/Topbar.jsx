@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown, ChevronRight, LogOut, Menu } from "lucide-react";
 import { Avatar } from "../../ui";
 import "./Topbar.css";
+import { accountDetails } from "./accountDetails";
 
 /**
  * Topbar de los paneles (no la de la landing): migas a la izquierda; a la derecha la acción
@@ -22,6 +23,7 @@ const Topbar = ({ crumbs = [], action, userData, onLogout, onOpenMenu, menuOpen 
   const accountRef = useRef(null);
   const userName = userData?.full_name || userData?.name || "Usuario";
   const userEmail = userData?.email || "";
+  const details = accountDetails(userData);
 
   useEffect(() => {
     if (!accountOpen) return undefined;
@@ -91,6 +93,13 @@ const Topbar = ({ crumbs = [], action, userData, onLogout, onOpenMenu, menuOpen 
                 <p className="topbar__account-info-name">{userName}</p>
                 {userEmail && <p className="topbar__account-info-email">{userEmail}</p>}
               </div>
+              {details.length > 0 && (
+                <dl className="topbar__account-details">
+                  {details.map(([label, value]) => (
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                </dl>
+              )}
               <button type="button" className="topbar__account-item" onClick={onLogout || (() => { window.location.href = "/"; })}>
                 <LogOut size={16} aria-hidden="true" />
                 Cerrar sesión

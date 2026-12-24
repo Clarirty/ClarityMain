@@ -64,7 +64,7 @@
   top: calc(100% + var(--space-2));
   right: 0;
   z-index: var(--z-popover);
-  width: 248px;
+  width: 280px;
   padding: var(--space-1);
   background: var(--surface-overlay);
   border: 1px solid var(--border-default);
@@ -102,3 +102,9 @@
   .topbar__end { gap: var(--space-2); }
   .topbar__account-name { display: none; }
 }
+
+/* Rol, empresa y cargo: etiqueta a la izquierda y valor que puede ocupar dos líneas. */
+.topbar__account-details { margin: 0 0 var(--space-1); padding: 0 var(--space-2) var(--space-2); border-bottom: 1px solid var(--border-default); display: grid; gap: var(--space-1); font-size: var(--text-xs); }
+.topbar__account-details div { display: flex; justify-content: space-between; gap: var(--space-3); }
+.topbar__account-details dt { color: var(--text-muted); }
+.topbar__account-details dd { margin: 0; color: var(--text-primary); text-align: right; overflow-wrap: anywhere; }
