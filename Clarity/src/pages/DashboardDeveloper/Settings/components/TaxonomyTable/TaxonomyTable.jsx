@@ -1,5 +1,5 @@
 import React, { useRef, useEffect } from "react";
-import { Badge, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Checkbox } from "@/components/form";
 import { Edit2, Trash2, X } from "lucide-react";
 import "./TaxonomyTable.css";
@@ -198,7 +198,7 @@ const TaxonomyTable = ({
 
                   {/* Categoría */}
                   <td>
-                    <Badge variant="primary">{item.category}</Badge>
+                    <span className="taxonomy-category">{item.category}</span>
                   </td>
 
                   {/* Subcategoría */}

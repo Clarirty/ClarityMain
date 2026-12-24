@@ -17,3 +17,20 @@
   flex-direction: column;
   gap: var(--space-5);
 }
+
+/* ═══ Rediseño · barra y tabla en una caja (captura DevTax) ═══ */
+[data-ui="app"] .settings-taxonomy-box { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); overflow: hidden; }
+[data-ui="app"] .settings-taxonomy-box > .filter-bar-container { padding: var(--space-3); border: 0; border-bottom: 1px solid var(--border-default); border-radius: 0; box-shadow: none; background: none; }
+[data-ui="app"] .settings-taxonomy-box .filter-bar__row { gap: var(--space-2); }
+[data-ui="app"] .settings-taxonomy-box .filter-bar__search { flex: 0 1 320px; min-width: 220px; }
+[data-ui="app"] .settings-taxonomy-box .input-field input,
+[data-ui="app"] .settings-taxonomy-box .select-control { height: var(--control-sm); font-size: var(--text-sm); }
+[data-ui="app"] .settings-taxonomy-box .select-value { font-size: var(--text-sm); }
+[data-ui="app"] .settings-taxonomy-box .settings-card-container,
+[data-ui="app"] .settings-taxonomy-box .taxonomy-table-container { border: 0; border-radius: 0; box-shadow: none; margin: 0; }
+[data-ui="app"] .taxonomy-table { font-size: var(--text-sm); }
+[data-ui="app"] .taxonomy-table td { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+[data-ui="app"] .taxonomy-category, [data-ui="app"] .taxonomy-subcategory { font-size: var(--text-sm); color: var(--text-primary); }
+[data-ui="app"] .taxonomy-skill-title { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+[data-ui="app"] .taxonomy-description { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+[data-ui="app"] .settings-taxonomy-box .taxonomy-table tbody td { padding: var(--space-2) var(--space-4); height: 36px; }

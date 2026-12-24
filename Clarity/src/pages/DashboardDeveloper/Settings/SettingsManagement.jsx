@@ -3,7 +3,7 @@ import { SectionHeader } from "@/components/layout";
 import { useConfirm, useToast, Spinner } from "@/components/feedback";
 import { FilterBar } from "@/components/form";
 import { Button, Tabs } from "@/components/ui";
-import { Plus, Layers, Upload, Mail } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 
 import { parseTaxonomyFile } from "./utils/parseTaxonomyFile";
@@ -229,11 +229,11 @@ const SettingsManagement = () => {
 
       {/* Encabezado Principal */}
       <SectionHeader
-        title="Configuraciones del sistema"
+        title="Settings"
         subtitle={
           activeTab === "taxonomy"
-            ? "Administra la taxonomía global de los cursos: categorías, subcategorías, habilidades y sus descripciones."
-            : "Los correos que envía Clarity Learning: cuándo salen, a quién llegan, cómo se ven y un envío de prueba."
+            ? "Configuración global: afecta a todas las empresas."
+            : "Los correos que envía Clarity: cuándo salen, a quién llegan y cómo se ven."
         }
         actions={
           activeTab === "taxonomy" ? (
@@ -256,7 +256,7 @@ const SettingsManagement = () => {
                 {items.length === 0 ? "Cargar taxonomía" : "Reemplazar taxonomía"}
               </Button>
               <Button variant="primary" iconLeft={<Plus size={18} />} onClick={handleOpenCreate}>
-                Crear
+                Nueva habilidad
               </Button>
             </div>
           ) : null
@@ -266,8 +266,8 @@ const SettingsManagement = () => {
       {/* Navegación por pestañas */}
       <Tabs
         tabs={[
-          { id: "taxonomy", label: <><Layers size={16} aria-hidden="true" /> Taxonomía y habilidades</> },
-          { id: "templates", label: <><Mail size={16} aria-hidden="true" /> Correos del sistema</> },
+          { id: "taxonomy", label: "Taxonomía y habilidades" },
+          { id: "templates", label: "Correos del sistema" },
         ]}
         activeTab={activeTab}
         onChange={setActiveTab}
@@ -275,10 +275,10 @@ const SettingsManagement = () => {
 
       {/* VISTA SEGÚN EL TAB ACTIVO */}
       {activeTab === "taxonomy" ? (
-        <>
+        <div className="settings-taxonomy-box">
           <FilterBar
             search={{
-              placeholder: "Buscar por categoría, subcategoría, habilidad o descripción…",
+              placeholder: "Buscar habilidad o descripción",
               value: searchQuery,
               onChange: setSearchQuery,
             }}
@@ -317,7 +317,7 @@ const SettingsManagement = () => {
               />
             )}
           </div>
-        </>
+        </div>
       ) : (
         <EmailTemplatesManager />
       )}
