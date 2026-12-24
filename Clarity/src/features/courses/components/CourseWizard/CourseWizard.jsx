@@ -41,7 +41,6 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [isEditingPiece, setIsEditingPiece] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [error, setError] = useState('');
   const [storageWarning, setStorageWarning] = useState(restored.warning);
@@ -161,10 +160,10 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
               </label>}
             </div>
           </>}
-          {currentStep === 1 && <StepContent blocks={formData.content_blocks} onChange={handleBlocksChange} onEditingPieceChange={setIsEditingPiece} hasUnsavedChanges={isDirty} />}
+          {currentStep === 1 && <StepContent blocks={formData.content_blocks} onChange={handleBlocksChange} />}
           {currentStep === 2 && <StepPublication data={formData} onChange={handleFieldChange} context={context} />}
         </fieldset>
-        {!isEditingPiece && <div className="course-wizard-view__footer">
+        <div className="course-wizard-view__footer">
           <Button variant="ghost" onClick={leave} disabled={isSubmitting}>Salir</Button>
           <div className="wizard-footer__nav">
             {isEditing && !hideStatus && formData.status !== 'archived' && <Button variant="ghost" iconLeft={<Archive size={16} />} disabled={isSubmitting} onClick={() => handleFieldChange('status', 'archived')}>Archivar al guardar</Button>}
@@ -173,7 +172,7 @@ export default function CourseWizard({ onCancel, onSave, initialData, context, t
               ? <Button onClick={handleSubmit} loading={isSubmitting} disabled={!stepValid || !audienceValid}>{saveLabel}</Button>
               : <Button onClick={() => setCurrentStep(currentStep + 1)} disabled={!firstStepReady}>Continuar</Button>}
           </div>
-        </div>}
+        </div>
       </div>
       <ConfirmActionModal isOpen={cancelOpen} onClose={() => setCancelOpen(false)} onConfirm={onCancel} title="¿Volver al catálogo?" description={isEditing ? 'Los cambios de esta edición aún no están guardados en el curso.' : 'El borrador temporal quedará en esta pestaña. Para conservarlo en tu cuenta, guarda el curso antes de salir.'} confirmLabel="Volver al catálogo" />
     </div>

@@ -1,6 +1,7 @@
 import React from "react";
-import { Trash2 } from "lucide-react";
+import { AlertCircle, Check, Plus, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/feedback";
+import { isQuestionIncomplete } from "./pieceInfo";
 
 const DEFAULT_QUESTION = { question: "", options: ["Opción A", "Opción B", "Opción C", "Opción D"], correctIndex: 0 };
 
@@ -51,9 +52,12 @@ const QuizBlockEditor = ({ block, onUpdate }) => {
   return (
     <div className="quiz-detail-editor">
       {(block.data?.questions || [DEFAULT_QUESTION]).map((q, qIdx) => (
-        <div key={qIdx} className="quiz-question-card">
+        <fieldset key={qIdx} className={`quiz-question-card${isQuestionIncomplete(q) ? " is-error" : ""}`}>
+          <legend className="course-sr-only">Pregunta {qIdx + 1}</legend>
+          <span className="quiz-question-card__label">Pregunta {qIdx + 1}</span>
           <div className="quiz-question-card__header">
             <textarea
+              aria-label={`Pregunta ${qIdx + 1}`}
               rows={1}
               className="quiz-question-input"
               placeholder="¿Cuál es el concepto clave de esta lección?"
@@ -79,9 +83,10 @@ const QuizBlockEditor = ({ block, onUpdate }) => {
 
           <div className="quiz-options-list">
             {(q.options || DEFAULT_QUESTION.options).map((opt, optIdx) => (
-              <div key={optIdx} className="quiz-option-item">
+              <div key={optIdx} className={`quiz-option-item${q.correctIndex === optIdx ? " is-correct" : ""}`}>
                 <input
                   type="radio"
+                  aria-label={`Marcar como correcta la opción ${optIdx + 1} de la pregunta ${qIdx + 1}`}
                   name={`quiz-correct-${qIdx}`}
                   checked={q.correctIndex === optIdx}
                   onChange={() => {
@@ -90,9 +95,9 @@ const QuizBlockEditor = ({ block, onUpdate }) => {
                     save(questions);
                   }}
                 />
-                <span className="quiz-option-letter">{String.fromCharCode(65 + optIdx)}</span>
                 <textarea
                   rows={1}
+                  aria-label={`Opción ${optIdx + 1} de la pregunta ${qIdx + 1}`}
                   className="quiz-option-input"
                   value={opt}
                   placeholder={`Opción ${optIdx + 1}`}
@@ -106,6 +111,7 @@ const QuizBlockEditor = ({ block, onUpdate }) => {
                     save(questions);
                   }}
                 />
+                {q.correctIndex === optIdx && <span className="quiz-option-badge"><Check size={12} aria-hidden="true" />Correcta</span>}
                 {q.options.length > 2 && (
                   <button
                     type="button"
@@ -132,12 +138,13 @@ const QuizBlockEditor = ({ block, onUpdate }) => {
               + Añadir opción
             </button>
           </div>
-        </div>
+          {isQuestionIncomplete(q) && <span className="quiz-question-card__error"><AlertCircle size={13} aria-hidden="true" />Completa la pregunta y todas sus opciones</span>}
+        </fieldset>
       ))}
 
       <button
         type="button"
-        className="step-piece-btn"
+        className="btn btn--secondary btn--sm quiz-add-question"
         onClick={() => {
           const newQ = [...(block.data?.questions || []), { question: "", options: ["", "", "", ""], correctIndex: 0 }];
           save(newQ);
