@@ -106,7 +106,7 @@ it('un grupo pide el informe solo de sus integrantes; el Detallado no muestra fi
   await flush();
   await pick('Recursos Humanos');
   expect(useCompanyReport).toHaveBeenLastCalledWith({ person: '', cargo: '', area: '', group: 'g1' });
-  expect(container.querySelector('.admin-dashboard__radar h2').textContent).toBe('Recursos Humanos');
+  expect(container.querySelector('.admin-dashboard__radar h3').textContent).toBe('Recursos Humanos');
   expect(container.querySelector('.person-journey')).toBeNull();
 
   await openTab('Detallado');

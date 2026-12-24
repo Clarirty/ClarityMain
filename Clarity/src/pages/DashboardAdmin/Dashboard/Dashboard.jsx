@@ -1,5 +1,5 @@
 import React, { Suspense, useMemo, useState } from 'react';
-import { SectionHeader } from '@/components/layout';
+import { SectionBlock } from '@/components/layout';
 import { Button, EmptyState, Tabs } from '@/components/ui';
 import { LoadingState } from '@/components/feedback';
 import { Select } from '@/components/form';
@@ -46,7 +46,13 @@ export default function Dashboard() {
   else content = <Suspense fallback={<LoadingState label="Preparando el análisis detallado…" />}><ManagementReport report={report} loading={loading} /></Suspense>;
 
   return <div className="admin-dashboard">
-    <SectionHeader className="admin-dashboard__header" badge="Decisiones de aprendizaje" title="Resumen" subtitle="Brechas del equipo y si lo que practica cada persona se refleja en sus diagnósticos." actions={<Tabs tabs={VIEWS} activeTab={view} onChange={setView} />} />
+    <header className="admin-dashboard__header">
+      <div>
+        <h1>Resumen</h1>
+        <p>Brechas del equipo y si lo que practica cada persona se refleja en sus diagnósticos.</p>
+      </div>
+      <Tabs tabs={VIEWS} activeTab={view} onChange={setView} size="sm" ariaLabel="Vista del resumen" />
+    </header>
 
     {isSummary && <section className="admin-dashboard__filters" aria-label="Filtros">
       <div className="admin-dashboard__filter-scope"><ScopeFilter scope={scope} onChange={setScope} /></div>
@@ -85,28 +91,34 @@ function SummaryView({ report, loading, scope }) {
     {personId && <PersonJourney personId={personId} />}
 
     <div className="admin-dashboard__visuals">
-      <section className="admin-dashboard__panel admin-dashboard__radar" aria-label="Mapa de brechas">
+      <SectionBlock title="Mapa de brechas" className="admin-dashboard__block">
+      <div className="admin-dashboard__panel admin-dashboard__radar">
         <header className="admin-dashboard__panel-head">
-          <div><p className="admin-dashboard__eyebrow">Mapa de áreas</p><h2>{selected?.name || teamName}</h2><p>{selected ? `${selected.cargo} · ${selected.overall === null ? 'Sin diagnóstico' : `${selected.overall}% general`}` : `${report.summary.assessed} personas evaluadas`}</p></div>
+          <div><h3>{selected?.name || teamName}</h3><p>{selected ? `${selected.cargo} · ${selected.overall === null ? 'Sin diagnóstico' : `${selected.overall}% general`}` : `${report.summary.assessed} personas evaluadas`}</p></div>
         </header>
         {rows.length ? <DecisionRadar rows={rows} personName={selected?.name} /> : <div className="admin-dashboard__no-data">{selected ? 'Esta persona aún no tiene áreas evaluadas.' : 'Aparecerá cuando completen sus diagnósticos.'}</div>}
         {rows.length > 0 && <div className="admin-dashboard__legend"><span><i className="is-current" />{selected ? selected.name : isGroup ? scope.label : 'Equipo'}</span>{selected && <span><i className="is-team" />{average}</span>}<small>Meta: {threshold}%</small></div>}
-      </section>
+      </div>
+      </SectionBlock>
 
-      <section className="admin-dashboard__panel admin-dashboard__priorities" aria-label="Brechas prioritarias">
-        <header className="admin-dashboard__panel-head"><div><p className="admin-dashboard__eyebrow">Para decidir</p><h2>Áreas con menor resultado</h2><p>Abre un área para ver su punto más débil.</p></div></header>
+      <SectionBlock title="Áreas con menor resultado" className="admin-dashboard__block">
+      <div className="admin-dashboard__panel admin-dashboard__priorities">
+        <header className="admin-dashboard__panel-head"><div><p>Abre un área para ver su punto más débil.</p></div></header>
         {priorities.length ? <AreaPriorityAccordion areas={priorities} person={selected} threshold={threshold} /> : <div className="admin-dashboard__no-data">Aún no hay competencias evaluadas.</div>}
         {!selected && priorities.length > 0 && <div className="admin-dashboard__legend"><span>{priorities.length} {priorities.length === 1 ? 'área evaluada' : 'áreas evaluadas'}, de la más baja a la más alta</span><small>Meta: {threshold}%</small></div>}
         {selected && <div className="admin-dashboard__person-facts"><span>{selected.gapsCount} {selected.gapsCount === 1 ? 'brecha' : 'brechas'}</span><span>{selected.courses?.overdue || 0} cursos vencidos</span><span>{selected.change === null ? 'Sin comparación anterior' : `${selected.change > 0 ? '+' : ''}${selected.change} puntos frente al anterior`}</span></div>}
-      </section>
+      </div>
+      </SectionBlock>
     </div>
 
-    <section className="admin-dashboard__panel admin-dashboard__trend" aria-label="Evolución entre diagnósticos">
-      <header className="admin-dashboard__panel-head"><div><p className="admin-dashboard__eyebrow">Evolución</p><h2>{selected ? `${selected.name} frente al ${isGroup ? 'grupo' : 'equipo'}` : `Resultado ${isGroup ? 'del grupo' : 'del equipo'} por diagnóstico`}</h2><p>{selected ? `Línea gris: ${average.toLocaleLowerCase('es')}.` : 'Promedio en el 1.º, 2.º y siguientes diagnósticos de cada persona.'}</p></div></header>
+    <SectionBlock title="Evolución entre diagnósticos">
+    <div className="admin-dashboard__panel admin-dashboard__trend">
+      <header className="admin-dashboard__panel-head"><div><h3>{selected ? `${selected.name} frente al ${isGroup ? 'grupo' : 'equipo'}` : `Resultado ${isGroup ? 'del grupo' : 'del equipo'} por diagnóstico`}</h3><p>{selected ? `Línea gris: ${average.toLocaleLowerCase('es')}.` : 'Promedio en el 1.º, 2.º y siguientes diagnósticos de cada persona.'}</p></div></header>
       {trend.length
         ? <DiagnosticTrendChart points={trend} primaryName={selected ? selected.name : isGroup ? scope.label : 'Equipo'} compareName={selected ? average : undefined} threshold={threshold} height={240} />
         : <div className="admin-dashboard__no-data">{selected ? 'Esta persona aún no ha completado diagnósticos.' : 'Aparecerá cuando completen sus diagnósticos.'}</div>}
       {trend.length === 1 && <p className="admin-dashboard__trend-note">Con el 2.º diagnóstico verás si sube o baja.</p>}
-    </section>
+    </div>
+    </SectionBlock>
   </div>;
 }

@@ -39,7 +39,7 @@
 .mr-impact-card__value strong {
   color: var(--text-primary);
   font-size: var(--text-xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -82,10 +82,10 @@
 .mr-view-tab.is-active { background: var(--accent); color: var(--text-on-accent); }
 .mr-view-tab b {
   padding: 1px var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-sunken);
   color: var(--text-secondary);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
 }
 .mr-view-tab.is-active b { background: var(--surface-card); color: var(--accent-strong); }
 
@@ -155,7 +155,7 @@
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-page);
   color: var(--text-secondary);
   font: inherit;
@@ -166,10 +166,10 @@
 
 .mr-audit-pill b {
   padding: 0 6px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-sunken);
   color: var(--text-primary);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
 }
 
 .mr-audit-pill.is-active {
@@ -182,7 +182,7 @@
 .mr-audit-table { width: 100%; border-collapse: collapse; min-width: 760px; }
 .mr-audit-table th,
 .mr-audit-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); text-align: left; vertical-align: middle; font-size: var(--text-sm); }
-.mr-audit-table thead th { background: var(--surface-page); color: var(--text-muted); font-size: var(--text-2xs); font-weight: var(--weight-bold); text-transform: uppercase; letter-spacing: 0.05em; }
+.mr-audit-table thead th { background: var(--surface-page); color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); text-transform: none; letter-spacing: 0.05em; }
 .mr-audit-table tbody tr:last-child th,
 .mr-audit-table tbody tr:last-child td { border-bottom: 0; }
 .mr-audit-table .is-right { text-align: right; }
@@ -225,7 +225,7 @@
 .mr-drawer { display: grid; gap: var(--space-5); }
 .mr-drawer__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
 .mr-drawer__kpis div { display: grid; gap: 2px; padding: var(--space-3); background: var(--surface-page); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
-.mr-drawer__kpis span { color: var(--text-muted); font-size: var(--text-2xs); font-weight: var(--weight-bold); text-transform: uppercase; }
+.mr-drawer__kpis span { color: var(--text-muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); text-transform: none; }
 .mr-drawer__kpis strong { color: var(--text-primary); font-size: var(--text-md); }
 
 .mr-drawer__section { display: grid; gap: var(--space-3); }
@@ -244,8 +244,8 @@
 }
 .mr-drawer__timeline-head { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-xs); }
 .mr-drawer__timeline-head span:nth-child(2) { color: var(--text-muted); margin-right: auto; }
-.mr-drawer__bar { height: 6px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
-.mr-drawer__bar span { display: block; height: 100%; border-radius: var(--radius-pill); }
+.mr-drawer__bar { height: 6px; border-radius: var(--radius-sm); background: var(--surface-sunken); overflow: hidden; }
+.mr-drawer__bar span { display: block; height: 100%; border-radius: var(--radius-sm); }
 
 .mr-drawer__skills li,
 .mr-drawer__courses li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }

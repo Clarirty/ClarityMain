@@ -36,7 +36,7 @@ export default function AreaPriorityAccordion({ areas, person, threshold }) {
     {areas.map((area, index) => <li key={area.id}>
       <details className="admin-dashboard__priority-item" name="admin-priority-areas">
         <summary>
-          <span className="admin-dashboard__rank">{String(index + 1).padStart(2, '0')}</span>
+          <span className="admin-dashboard__rank">{index + 1}.</span>
           <span className="admin-dashboard__priority-main"><strong>{area.name}</strong><small>{person ? 'Ver el punto más débil' : `${area.peopleBelow} ${area.peopleBelow === 1 ? 'persona bajo' : 'personas bajo'} la meta`}</small></span>
           <b className={area.score < threshold ? 'is-gap' : ''}>{area.score}%</b>
           <ChevronDown size={16} aria-hidden="true" />
