@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { SectionHeader } from "../../../components/layout";
-import { Card } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
+import { Pencil } from "lucide-react";
 import { Alert, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
 import CompanyHeader from "../../CompanyContext/components/CompanyHeader/CompanyHeader";
@@ -67,7 +68,12 @@ const InfoEmpresa = () => {
   return (
     <div className="info-empresa">
       {isViewing ? (
-        // El encabezado de la empresa (nombre, responsable, descripción y datos) abre la pantalla sin tarjeta.
+        <>
+        <SectionHeader
+          title="Empresa"
+          subtitle="Perfil, contexto y reglas de aprendizaje"
+          actions={!isDemo && isLoaded ? <Button variant="outline" iconLeft={<Pencil size={16} />} onClick={() => setIsEditing(true)}>Editar contexto</Button> : null}
+        />
         <CompanyHeader
           context={context}
           name={user?.company ?? "Tu empresa"}
@@ -75,6 +81,7 @@ const InfoEmpresa = () => {
           email={user?.email}
           onSaveDetail={saveDetail}
         />
+        </>
       ) : (
         <SectionHeader
           badge="Empresa"
@@ -107,11 +114,6 @@ const InfoEmpresa = () => {
         <p className="info-empresa__dates">
           {context.completedAt && <span>Registrada el {formatDate(context.completedAt)}</span>}
           {context.updatedAt && <span>Última actualización: {formatDate(context.updatedAt)}</span>}
-          {!isDemo && (
-            <button type="button" className="info-empresa__edit" onClick={() => setIsEditing(true)}>
-              Editar información
-            </button>
-          )}
         </p>
       )}
     </div>
