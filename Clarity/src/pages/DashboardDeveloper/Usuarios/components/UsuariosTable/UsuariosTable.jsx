@@ -13,7 +13,7 @@ import { ACCESS_STATUS_LABEL, ACCESS_STATUS_VARIANT, displayName } from "@/featu
  * vieja UserTable (CRUD directo con contraseña): acá "invitar" manda un
  * correo y el detalle muestra las empresas a las que pertenece.
  */
-const UsuariosTable = ({ users, companies, onRefresh }) => {
+const UsuariosTable = ({ users, companies, onRefresh, onDeleted }) => {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [companyFilter, setCompanyFilter] = useState("");
@@ -96,7 +96,7 @@ const UsuariosTable = ({ users, companies, onRefresh }) => {
       </Card>
 
       {selectedUser && (
-        <UserDetailPanel userId={selectedUser.id} initialUser={selectedUser} companies={companies} onClose={() => setSelectedUser(null)} onChanged={onRefresh} />
+        <UserDetailPanel userId={selectedUser.id} initialUser={selectedUser} companies={companies} onClose={() => setSelectedUser(null)} onChanged={onRefresh} onDeleted={onDeleted} />
       )}
     </div>
   );

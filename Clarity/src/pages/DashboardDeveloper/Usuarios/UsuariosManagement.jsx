@@ -94,6 +94,18 @@ const UsuariosManagement = () => {
     loadProviders();
   }, [loadCompanies, loadUsers, loadAdmins, loadProviders]);
 
+  // Un cambio en una pestaña mueve las demás (borrar una empresa cambia a sus personas y al revés): se recargan todas.
+  const reloadAll = useCallback(() => {
+    loadCompanies();
+    loadUsers();
+    loadAdmins();
+    loadProviders();
+  }, [loadCompanies, loadUsers, loadAdmins, loadProviders]);
+
+  // Lo borrado sale de la lista al momento, sin esperar a que WorkOS responda la recarga.
+  const dropCompany = useCallback((id) => setCompanies((list) => list?.filter((company) => company.id !== id) ?? list), []);
+  const dropUser = useCallback((id) => setUsers((list) => list?.filter((user) => user.id !== id) ?? list), []);
+
   const counts = { empresas: companies, usuarios: users, administradores: admins, proveedores: providers };
   const tabs = TABS.map((tab) => ({ ...tab, count: counts[tab.id]?.length ?? undefined }));
   const companyOptions = (companies ?? []).map(({ id, name }) => ({ id, name }));
@@ -114,7 +126,7 @@ const UsuariosManagement = () => {
       <SectionHeader
         title="Usuarios"
         subtitle="Empresas, personas y proveedores"
-        actions={activeTab === "empresas" ? <CreateCompanyDialog create={createCompany} onCreated={loadCompanies} /> : null}
+        actions={activeTab === "empresas" ? <CreateCompanyDialog create={createCompany} onCreated={reloadAll} /> : null}
       />
 
       <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
@@ -126,12 +138,12 @@ const UsuariosManagement = () => {
           <LoadError title="No pudimos cargar esta lista" description={activeTabError} onRetry={retryActiveTab} />
         ) : (
           <>
-            {activeTab === "empresas" && <EmpresasTable companies={companies} onRefresh={loadCompanies} />}
-            {activeTab === "usuarios" && <UsuariosTable users={users} companies={companyOptions} onRefresh={loadUsers} />}
+            {activeTab === "empresas" && <EmpresasTable companies={companies} onRefresh={reloadAll} onDeleted={dropCompany} />}
+            {activeTab === "usuarios" && <UsuariosTable users={users} companies={companyOptions} onRefresh={reloadAll} onDeleted={dropUser} />}
             {activeTab === "administradores" && (
-              <AdministradoresPanel admins={admins} invitations={adminInvitations} onRefresh={loadAdmins} />
+              <AdministradoresPanel admins={admins} invitations={adminInvitations} onRefresh={reloadAll} />
             )}
-            {activeTab === "proveedores" && <ProveedoresTable providers={providers} onRefresh={loadProviders} />}
+            {activeTab === "proveedores" && <ProveedoresTable providers={providers} onRefresh={reloadAll} />}
           </>
         )}
       </div>
