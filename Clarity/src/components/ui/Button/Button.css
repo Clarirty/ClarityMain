@@ -188,7 +188,7 @@
 [data-ui="app"] .btn:active:not(:disabled) { transform: none; box-shadow: none; }
 [data-ui="app"] .btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); box-shadow: none; }
 
-[data-ui="app"] .btn--sm { height: var(--control-sm); padding: 0 var(--space-3); font-size: var(--text-xs); border-radius: var(--radius-md); }
+[data-ui="app"] .btn--sm { height: var(--control-sm); padding: 0 var(--space-3); font-size: var(--text-sm); border-radius: var(--radius-md); }
 [data-ui="app"] .btn--md { height: var(--control-md); padding: 0 var(--space-4); font-size: var(--text-sm); }
 [data-ui="app"] .btn--lg { height: var(--control-lg); padding: 0 var(--space-5); font-size: var(--text-md); border-radius: var(--radius-md); }
 

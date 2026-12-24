@@ -22,7 +22,7 @@ const SidebarLink = ({ item, onNavigate }) => {
     return <Link to={item.path} title={item.label} onClick={onNavigate} aria-current="true" className="sidebar__item is-active">{content}</Link>;
   }
   return (
-    <NavLink to={item.path} title={item.label} onClick={onNavigate} className={({ isActive }) => `sidebar__item ${isActive ? "is-active" : ""}`}>
+    <NavLink to={item.path} title={item.label} onClick={onNavigate} aria-current={item.forceActive ? "page" : undefined} className={({ isActive }) => `sidebar__item ${isActive || item.forceActive ? "is-active" : ""}`}>
       {content}
     </NavLink>
   );

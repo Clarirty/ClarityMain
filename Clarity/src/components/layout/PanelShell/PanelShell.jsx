@@ -31,7 +31,10 @@ const PanelShell = ({ panelId, menuItems = [], user, onLogout, topbarAction, chi
   const firstRender = useRef(true);
 
   const panel = getPanel(panelId);
-  const current = findCurrentItem(menuItems, pathname);
+  // La raíz del panel (/employee) muestra la primera sección, así que cuenta como ella.
+  const isPanelRoot = /^\/[^/]+\/?$/.test(pathname);
+  const current = findCurrentItem(menuItems, pathname) ?? (isPanelRoot ? menuItems[0] : undefined);
+  const navItems = isPanelRoot && current ? menuItems.map((item) => (item === current ? { ...item, forceActive: true } : item)) : menuItems;
   // Solo un cambio de sección del menú mueve el foco; una URL nueva dentro de la misma sección (p. ej. abrir un desafío) no.
   const sectionKey = current?.id ?? pathname;
   const crumbs = [
@@ -84,7 +87,7 @@ const PanelShell = ({ panelId, menuItems = [], user, onLogout, topbarAction, chi
       <a className="panel-shell__skip" href="#panel-main">Saltar al contenido</a>
       <Sidebar
         panelLabel={panel?.shortLabel}
-        menuItems={menuItems}
+        menuItems={navItems}
         panels={panelMenuItems(user, panelId)}
         userData={user}
         drawerOpen={drawerOpen}
