@@ -34,14 +34,14 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-default);
   background: var(--surface-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
 }
 
 .card.exam-card-item:hover {
-  transform: translateY(-2px);
+  transform: none;
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
 }
 
 .exam-card-header {
@@ -53,7 +53,7 @@
 
 .badge-job-title {
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--text-primary);
   text-transform: capitalize;
 }
@@ -113,7 +113,7 @@
 .stat-pill {
   background: var(--surface-sunken);
   padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   color: var(--text-secondary);
@@ -139,22 +139,22 @@
 
 .q-num {
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--blue-600);
 }
 
 .q-skill {
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   background: var(--surface-accent-soft);
   color: var(--blue-700);
   padding: 3px var(--space-3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
 }
 
 .q-text {
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--ink-950);
   margin: 0;
 }

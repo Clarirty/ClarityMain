@@ -36,17 +36,17 @@
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
   transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
 @media (hover: hover) {
-  .desafios-admin__item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .desafios-admin__item:hover { transform: none; box-shadow: none; }
   .desafios-admin__item:hover .challenge-cover > :first-child { transform: translateY(-3px) scale(1.04); }
 }
 
 .desafios-admin__cover { position: relative; }
-.desafios-admin__state { position: absolute; top: var(--space-3); left: var(--space-3); box-shadow: var(--shadow-xs); }
+.desafios-admin__state { position: absolute; top: var(--space-3); left: var(--space-3); box-shadow: none; }
 
 /* ⚠ en la esquina: alguien necesita esta competencia y el desafío aún no se ve. */
 .desafios-admin__needed {
@@ -58,11 +58,11 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--warning-bg);
   color: var(--warning-fg);
   border: 1px solid currentColor;
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
   cursor: help;
 }
 
@@ -74,11 +74,11 @@
   height: 20px;
   margin-left: var(--space-1);
   padding: 0 6px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--warning-bg);
   color: var(--warning-fg);
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -99,7 +99,7 @@
 .desafios-admin__competency {
   align-self: flex-start;
   padding: 2px 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-accent-soft);
   color: var(--accent);
   font-size: var(--text-xs);
@@ -109,7 +109,7 @@
 .desafios-admin__title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--text-primary);
 }
 
