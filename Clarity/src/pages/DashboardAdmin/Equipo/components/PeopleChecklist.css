@@ -1,0 +1,9 @@
+.people-list { display: grid; max-height: 240px; overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-sm); }
+.people-list__row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-md); padding: var(--space-2) var(--space-3); cursor: pointer; }
+.people-list__row + .people-list__row { border-top: 1px solid var(--border-default); }
+.people-list__row:hover { background: var(--surface-hover); }
+.people-list__row input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.people-list__row span { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.people-list__row strong { overflow: hidden; color: var(--text-primary); font-size: var(--text-sm); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.people-list__row small { color: var(--text-muted); font-size: var(--text-xs); }
+.people-list-empty { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }

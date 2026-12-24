@@ -38,7 +38,7 @@ const pickCourse = async title => {
   const option = [...document.body.querySelectorAll('[role="option"]')].find(item => item.textContent.includes(title));
   await act(async () => option.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
 };
-const checkboxOf = name => [...document.body.querySelectorAll(".assign-course__row")].find(row => row.textContent.includes(name)).querySelector("input");
+const checkboxOf = name => [...document.body.querySelectorAll(".people-list__row")].find(row => row.textContent.includes(name)).querySelector("input");
 const typeDate = async value => {
   const input = document.body.querySelector('input[type="date"]');
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
@@ -103,7 +103,7 @@ describe("Asignar un curso", () => {
     expect(document.body.querySelector('input[type="date"]').value).toBe(dateInDays(30));
     await typeDate(dateInDays(10));
     expect(document.body.querySelector('input[type="date"]').value).toBe(dateInDays(10));
-    const all = [...document.body.querySelectorAll(".assign-course__row--all input")][0];
+    const all = [...document.body.querySelectorAll(".assign-course__all input")][0];
     await click(all);
     expect(checkboxOf("Ana Pérez").checked && checkboxOf("Luis Gómez").checked).toBe(true);
     await click(all);
@@ -116,7 +116,7 @@ describe("Asignar un curso", () => {
     await act(async () => root.render(<AssignCourseDialog people={many} onClose={onClose} onAssigned={onAssigned} />));
     await act(async () => {});
     await pickCourse("Excel básico");
-    await click([...document.body.querySelectorAll(".assign-course__row--all input")][0]);
+    await click([...document.body.querySelectorAll(".assign-course__all input")][0]);
     expect(document.body.textContent).toContain("Puedes asignar a 200 personas por vez y llevas 205. Desmarca 5");
     expect(submitButton().disabled).toBe(true);
     await click(checkboxOf("Persona 0"));
@@ -133,7 +133,7 @@ describe("Asignar un curso", () => {
     const search = document.body.querySelector('input[aria-label="Buscar personas"]');
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
     await act(async () => { setter.call(search, "vendedor"); search.dispatchEvent(new Event("input", { bubbles: true })); });
-    const rows = [...document.body.querySelectorAll(".assign-course__list .assign-course__row")];
+    const rows = [...document.body.querySelectorAll(".people-list__row")];
     expect(rows.map(row => row.textContent)).toEqual(["Luis GómezVendedor"]);
   });
 

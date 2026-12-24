@@ -1,11 +1,5 @@
 .assign-course { display: grid; gap: var(--space-4); }
 .assign-course__people { display: grid; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .assign-course__people legend { padding: 0; margin-bottom: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); }
-.assign-course__list { display: grid; max-height: 240px; overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-sm); }
-.assign-course__row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); cursor: pointer; }
-.assign-course__row:hover { background: var(--surface-hover); }
-.assign-course__row--all { color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-medium); border-bottom: 1px solid var(--border-default); }
-.assign-course__row span { display: grid; min-width: 0; }
-.assign-course__row strong { overflow: hidden; color: var(--text-primary); font-size: var(--text-sm); font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
-.assign-course__row small { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
-.assign-course__empty { margin: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.assign-course__all { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); cursor: pointer; }
+.assign-course__all input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }

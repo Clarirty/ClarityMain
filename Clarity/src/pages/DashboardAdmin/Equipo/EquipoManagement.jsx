@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Button, Card, EmptyState, SlideOver } from '@/components/ui';
-import { LoadingState, TicketFormModal, useToast } from '@/components/feedback';
-import { Select } from '@/components/form';
-import { AlertCircle, BookPlus, Search, Users } from 'lucide-react';
+import { Button, EmptyState, Tabs } from '@/components/ui';
+import { Alert, LoadError, RowsSkeleton, TicketFormModal, useToast } from '@/components/feedback';
+import { BookPlus, Download, Search, Users } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { apiRequest } from '@/lib/apiRequest';
 import { useInFlight } from '@/hooks/useInFlight';
 import TeamGroups from './TeamGroups';
-import { MemberStreakCard } from './MemberStreak';
+import MemberDrawer from './MemberDrawer';
 import TeamDirectoryTable from './TeamDirectoryTable';
 import AssignCourseDialog from './components/AssignCourseDialog';
 import { describeAssignment } from './assignmentSummary';
+import { downloadTeamCsv } from './teamCsv';
+import { listGroups } from '@/features/groups/groupService';
 import './EquipoManagement.css';
 
 const VIEWS = [
@@ -27,13 +28,6 @@ const FILTERS = [
   { id: 'pending', label: 'Diagnóstico pendiente', matches: member => member.diagnostic.pending },
 ];
 
-const reasonFor = member => {
-  if (member.courses.overdue > 0) return `${member.courses.overdue} curso(s) vencido(s)`;
-  if (member.diagnostic.pending) return 'Diagnóstico pendiente';
-  if (member.gaps?.length) return `${member.gaps.length} competencia(s) por reforzar`;
-  return 'Al día';
-};
-
 export default function EquipoManagement() {
   const toast = useToast();
   const [members, setMembers] = useState(null);
@@ -41,6 +35,13 @@ export default function EquipoManagement() {
   const [adminsTrain, setAdminsTrain] = useState(false);
   // La racha de cada persona (user_id → racha). Es un extra: si no carga, la columna muestra "—".
   const [streaks, setStreaks] = useState(null);
+  const [streaksError, setStreaksError] = useState(false);
+  const [streaksKey, setStreaksKey] = useState(0);
+  const [groups, setGroups] = useState(null);
+  const [groupsError, setGroupsError] = useState(null);
+  const [groupsKey, setGroupsKey] = useState(0);
+  const [selected, setSelected] = useState(() => new Set());
+  const [page, setPage] = useState(1);
   const [error, setError] = useState(null);
   const [searchParams] = useSearchParams();
   const [view, setView] = useState(() => VIEW_PARAM[searchParams.get('vista')] || 'people');
@@ -53,7 +54,7 @@ export default function EquipoManagement() {
   const [requestPosition, setRequestPosition] = useState(false);
   const { run: lock, busy: isSavingCargo } = useInFlight();
   // Asignar un curso: `null` cerrado; si no, las personas ya marcadas al abrir.
-  const [assigning, setAssigning] = useState(null);
+  const [assigning, setAssigning] = useState(() => (searchParams.get('asignar') === '1' ? [] : null));
   const [reloadKey, setReloadKey] = useState(0);
 
   // El equipo se vuelve a pedir después de asignar un curso, para ver los cursos nuevos de cada persona.
@@ -70,11 +71,24 @@ export default function EquipoManagement() {
     apiRequest('/company-profile/positions', { signal: controller.signal })
       .then(data => setPositions(data.positions || []))
       .catch(cause => { if (cause.name !== 'AbortError') setPositionsError(true); });
-    apiRequest('/streak/team', { signal: controller.signal })
-      .then(data => setStreaks(new Map((data.members || []).map(item => [item.user_id, item]))))
-      .catch(() => {});
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiRequest('/streak/team', { signal: controller.signal })
+      .then(data => { setStreaks(new Map((data.members || []).map(item => [item.user_id, item]))); setStreaksError(false); })
+      .catch(cause => { if (cause.name !== 'AbortError') setStreaksError(true); });
+    return () => controller.abort();
+  }, [streaksKey]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listGroups(controller.signal)
+      .then(list => { setGroups(list); setGroupsError(null); })
+      .catch(cause => { if (cause.name !== 'AbortError') setGroupsError(cause); });
+    return () => controller.abort();
+  }, [groupsKey]);
 
   const workers = useMemo(() => members || [], [members]);
   const activeFilter = FILTERS.find(item => item.id === filter) || FILTERS[0];
@@ -90,8 +104,14 @@ export default function EquipoManagement() {
     const { text, ok } = describeAssignment(result.summary);
     (ok ? toast.success : toast.error)(text);
     setAssigning(null);
+    setSelected(new Set());
     setReloadKey(key => key + 1);
   };
+
+  const toggleSelected = id => setSelected(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+  const chooseFilter = id => { setFilter(id); setPage(1); };
+  const search = value => { setQuery(value); setPage(1); };
+  const retry = () => { setError(null); setReloadKey(key => key + 1); };
 
   const openProfile = member => { setSelectedMember(member); setCargoDraft(member.cargo); };
   const saveCargo = event => {
@@ -113,35 +133,44 @@ export default function EquipoManagement() {
     {actions}
   </header>;
 
-  if (error) return <div className="team-management">{header()}<EmptyState icon={<AlertCircle size={28} />} title="No pudimos cargar tu equipo" description={error.message} /></div>;
-  if (!members) return <div className="team-management">{header()}<LoadingState label="Cargando el equipo…" /></div>;
+  if (error) return <div className="team-management">{header()}<LoadError title="No pudimos cargar esta sección" description={error.message} onRetry={retry} /></div>;
+  if (!members) return <div className="team-management">{header()}<RowsSkeleton label="Cargando el equipo…" /></div>;
+
+  const selectedIds = [...selected].filter(id => assignable.some(member => member.id === id));
+  const filtering = Boolean(query) || filter !== 'all';
 
   return <div className="team-management">
-    {header(view === 'people' && <Button variant="primary" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([])} disabled={!assignable.length}>Asignar curso</Button>)}
-    <div className="team-management__views" role="tablist" aria-label="Vistas del equipo">
-      {VIEWS.map(item => <button key={item.id} type="button" role="tab" aria-selected={view === item.id} className={view === item.id ? 'is-active' : ''} onClick={() => setView(item.id)}>{item.label}</button>)}
+    {header(view === 'people' && <div className="team-management__actions">
+      <Button variant="outline" iconLeft={<Download size={16} />} onClick={() => downloadTeamCsv(filtered)} disabled={!filtered.length}>Exportar</Button>
+      <Button variant="primary" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([])} disabled={!assignable.length}>Asignar curso</Button>
+    </div>)}
+    <div className="team-management__views">
+      <Tabs variant="line" ariaLabel="Vistas del equipo" activeTab={view} onChange={setView}
+        tabs={VIEWS.map(item => ({ ...item, count: item.id === 'people' ? workers.length : groups?.length }))} />
     </div>
 
-    {view === 'people' ? <section className="team-management__directory" aria-label="Directorio y prioridades">
-      <div className="team-management__toolbar">
-        <label className="team-management__search"><Search size={16} aria-hidden="true" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar por nombre, correo o cargo" aria-label="Buscar persona" /></label>
-        <div className="team-management__filters" role="group" aria-label="Filtrar personas">
-          {FILTERS.map(item => <button type="button" key={item.id} className={filter === item.id ? 'is-active' : ''} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}<span>{workers.filter(item.matches).length}</span></button>)}
+    {view === 'people' ? <>
+      {streaksError && <Alert variant="warning">No pudimos cargar las rachas. El resto del directorio sí está al día. <button type="button" className="team-management__retry" onClick={() => setStreaksKey(key => key + 1)}>Reintentar</button></Alert>}
+      <section className="team-management__directory" aria-label="Directorio y prioridades">
+        <div className="team-management__toolbar">
+          <label className="team-management__search"><Search size={16} aria-hidden="true" /><input value={query} onChange={event => search(event.target.value)} placeholder="Buscar persona o cargo" aria-label="Buscar persona" /></label>
+          <div className="team-management__filters" role="group" aria-label="Filtrar personas">
+            {FILTERS.map(item => <button type="button" key={item.id} className={filter === item.id ? 'is-active' : ''} aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}<span>{workers.filter(item.matches).length}</span></button>)}
+          </div>
         </div>
-      </div>
-      {!filtered.length ? <EmptyState variant="soft" icon={<Users size={28} />} title={query || filter !== 'all' ? 'No encontramos personas' : 'Aún no hay personas'} description={query || filter !== 'all' ? 'Prueba con otra búsqueda o filtro.' : 'Cuando se incorporen a la empresa, aparecerán aquí.'} />
-        : <TeamDirectoryTable members={filtered} streaks={streaks} onOpen={openProfile} reasonFor={reasonFor} />}
-    </section> : <TeamGroups members={workers} />}
+        {selectedIds.length > 0 && <div className="team-management__selection" role="status">
+          <span>{selectedIds.length} {selectedIds.length === 1 ? 'seleccionada' : 'seleccionadas'}</span>
+          <Button size="sm" onClick={() => setAssigning(selectedIds)}>Asignar curso</Button>
+          <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>Quitar selección</Button>
+        </div>}
+        {!filtered.length ? <EmptyState icon={<Users size={24} />} title={filtering ? 'No encontramos personas' : 'Aún no hay personas'} description={filtering ? 'Prueba con otra búsqueda o filtro.' : 'Cuando se incorporen a la empresa, aparecerán aquí.'} />
+          : <TeamDirectoryTable members={filtered} streaks={streaks} onOpen={openProfile} canSelect={canTrain} selected={selected} onToggle={toggleSelected} onAssign={id => setAssigning([id])} page={page} onPageChange={setPage} />}
+      </section>
+    </> : <TeamGroups members={workers} groups={groups} setGroups={setGroups} error={groupsError} onRetry={() => { setGroupsError(null); setGroupsKey(key => key + 1); }} canTrain={canTrain} onAssign={setAssigning} />}
 
-    <SlideOver isOpen={Boolean(selectedMember)} onClose={() => setSelectedMember(null)} title={selectedMember?.name || 'Persona'} description={selectedMember ? `${selectedMember.cargo} · ${selectedMember.role === 'Admin' ? 'Administración' : 'Trabajador'}` : undefined}>
-      {selectedMember && <div className="team-profile">
-        <div className="team-profile__summary"><span className="team-member__avatar">{selectedMember.name.slice(0, 2).toUpperCase()}</span><div><strong>{selectedMember.email}</strong><span>{reasonFor(selectedMember)}</span></div></div>
-        <Card><h3>Datos del perfil</h3><form className="team-profile__cargo" onSubmit={saveCargo}><Select label="Cargo" value={positions.some(position => position.name === cargoDraft) ? cargoDraft : ''} onChange={setCargoDraft} placeholder="Selecciona un cargo" options={positions.map(position => ({ value: position.name, label: position.name }))} disabled={isSavingCargo || positionsError} /><p>{positionsError ? 'No pudimos cargar los cargos. Vuelve a abrir Equipo.' : 'Elige un cargo del catálogo aprobado para tu empresa.'}</p><div className="team-profile__cargo-actions"><button type="submit" disabled={isSavingCargo || !positions.some(position => position.name === cargoDraft) || cargoDraft === selectedMember.cargo}>{isSavingCargo ? 'Guardando…' : 'Guardar cargo'}</button><button type="button" className="is-secondary" onClick={() => setRequestPosition(true)}>Solicitar otro cargo</button></div></form>{selectedMember.diagnostic.reassessmentRequired && <p className="team-profile__reassessment">El diagnóstico anterior corresponde a otro cargo. Se necesita una nueva evaluación de habilidades.</p>}</Card>
-        <Card><h3>Actividad de aprendizaje</h3>{canTrain(selectedMember) && <Button variant="outline" size="sm" iconLeft={<BookPlus size={16} />} onClick={() => setAssigning([selectedMember.id])}>Asignarle un curso</Button>}<dl><div><dt>Cursos completados</dt><dd>{selectedMember.courses.completed}/{selectedMember.courses.total}</dd></div><div><dt>En curso</dt><dd>{selectedMember.courses.active}</dd></div><div><dt>Vencidos</dt><dd>{selectedMember.courses.overdue}</dd></div><div><dt>Diagnóstico</dt><dd>{selectedMember.diagnostic.pending ? 'Pendiente' : selectedMember.diagnostic.score === null ? 'Sin resultado' : `${selectedMember.diagnostic.score}%`}</dd></div></dl></Card>
-        <Card><h3>Competencias a reforzar</h3>{selectedMember.gaps?.length ? <div className="team-profile__skills">{selectedMember.gaps.map(skill => <span key={skill.id}>{skill.name}<b>{skill.score}%</b></span>)}</div> : <p>Con la información diagnóstica disponible, no hay competencias por debajo del umbral de refuerzo.</p>}</Card>
-        <MemberStreakCard memberId={selectedMember.id} />
-      </div>}
-    </SlideOver>
+    <MemberDrawer member={selectedMember} onClose={() => setSelectedMember(null)} streak={streaks?.get(selectedMember?.id)} positions={positions} positionsError={positionsError}
+      cargoDraft={cargoDraft} onCargoChange={setCargoDraft} onSaveCargo={saveCargo} saving={isSavingCargo} onRequestPosition={() => setRequestPosition(true)}
+      canAssign={Boolean(selectedMember) && canTrain(selectedMember)} onAssign={() => setAssigning([selectedMember.id])} />
     {assigning && <AssignCourseDialog people={assignable} initialUserIds={assigning} onClose={() => setAssigning(null)} onAssigned={handleAssigned} />}
     {requestPosition && <TicketFormModal isOpen onClose={() => setRequestPosition(false)} initialData={{ title: 'Solicitar nuevo cargo', description: `Necesitamos agregar un cargo al catálogo de ${selectedMember?.name || 'la empresa'}. Cargo solicitado: ` }} />}
   </div>;

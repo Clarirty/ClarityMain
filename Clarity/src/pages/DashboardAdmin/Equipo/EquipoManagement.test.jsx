@@ -28,7 +28,7 @@ it('Equipo solo tiene Personas y Grupos: el análisis vive en Resumen', async ()
   await act(async () => [...container.querySelectorAll('.team-management__filters button')].find(button => button.textContent.includes('Requieren atención')).click());
   expect(container.querySelectorAll('.team-member')).toHaveLength(1);
   expect(container.textContent).toContain('Ana Pérez');
-  expect([...container.querySelectorAll('.team-management__views button')].map(button => button.textContent)).toEqual(['Personas', 'Grupos']);
+  expect([...container.querySelectorAll('.team-management__views button')].map(button => button.textContent)).toEqual(['Personas2', 'Grupos0']);
 });
 
 it('la vista Grupos crea un grupo con personas del equipo', async () => {
@@ -44,24 +44,17 @@ it('la vista Grupos crea un grupo con personas del equipo', async () => {
   await act(async () => root.render(<MemoryRouter initialEntries={['/admin/equipo?vista=grupos']}><ToastProvider><EquipoManagement /></ToastProvider></MemoryRouter>));
   await act(async () => { await Promise.resolve(); });
   expect(container.textContent).toContain('Aún no tienes grupos');
-  await act(async () => [...container.querySelectorAll('button')].find(button => button.textContent.includes('Nuevo grupo')).click());
+  await act(async () => [...container.querySelectorAll('button')].find(button => button.textContent.includes('Crear grupo')).click());
   const name = document.querySelector('#group-name');
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(name, 'Recursos Humanos');
     name.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  const search = document.querySelector('.team-groups__form input[type="search"]');
-  await act(async () => {
-    search.focus();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, 'ana');
-    search.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-  const option = [...document.querySelectorAll('[role="option"]')].find(item => item.textContent.includes('Ana Pérez'));
-  await act(async () => option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })));
+  await act(async () => document.querySelector('.team-groups__form .people-list input').click());
   await act(async () => document.querySelector('.team-groups__form').requestSubmit());
   expect(apiRequest).toHaveBeenCalledWith('/company-profile/groups', { method: 'POST', body: { name: 'Recursos Humanos', userIds: ['u1'] } });
   expect(container.textContent).toContain('Recursos Humanos');
-  expect(container.textContent).toContain('1 persona');
+  expect(container.textContent).toContain('1 integrante');
 });
 
 it('muestra la racha de cada persona y, al abrirla, su calendario', async () => {
@@ -109,7 +102,7 @@ it('la tabla se ordena al tocar los encabezados y el panel muestra primero lo qu
   await act(async () => root.render(<MemoryRouter><ToastProvider><EquipoManagement /></ToastProvider></MemoryRouter>));
   const names = () => [...container.querySelectorAll('tbody .team-member strong')].filter(node => node.closest('.team-member__identity')).map(node => node.textContent);
   const header = label => [...container.querySelectorAll('thead th')].find(th => th.textContent === label);
-  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['Persona', 'Cargo', 'Cursos', 'Diagnóstico', 'Racha', 'Estado']);
+  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['Sel.', 'Persona', 'Cargo', 'Cursos', 'Diagnóstico', 'Racha', 'Estado', 'Curso']);
   expect(names()).toEqual(['Bea', 'Ana', 'Carla']);
 
   await act(async () => header('Diagnóstico').querySelector('button').click());
@@ -129,5 +122,5 @@ it('la tabla se ordena al tocar los encabezados y el panel muestra primero lo qu
   await act(async () => bea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
   await act(async () => { await Promise.resolve(); });
   const titles = [...document.querySelectorAll('.team-profile h3')].map(node => node.textContent);
-  expect(titles.indexOf('Competencias a reforzar')).toBeLessThan(titles.indexOf('Racha de práctica'));
+  expect(titles.indexOf('Competencias y puntaje')).toBeLessThan(titles.indexOf('Racha de práctica'));
 });
