@@ -1,4 +1,5 @@
 import React from "react";
+import { Search } from "lucide-react";
 import { Input, Select } from "../";
 import "./FilterBar.css";
 
@@ -20,7 +21,7 @@ const FilterBar = ({ search, pills, selects = [], sort, className = "" }) => {
         {search && (
           <div className="filter-bar__search">
             <Input 
-              icon="search" 
+              iconLeft={<Search size={16} aria-hidden="true" />}
               placeholder={search.placeholder || "Buscar..."} 
               aria-label={search.label || search.placeholder || 'Buscar'}
               value={search.value}

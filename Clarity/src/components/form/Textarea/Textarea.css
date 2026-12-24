@@ -41,3 +41,15 @@
 .textarea-field--error {
   border-color: #DC2626;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+[data-ui="app"] .textarea-field {
+  min-height: 88px; padding: var(--space-2) var(--space-3); background: var(--surface-card); border: 1px solid var(--border-control);
+  border-radius: var(--radius-md); color: var(--text-primary); font-size: var(--text-sm); font-weight: var(--weight-regular); box-shadow: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+[data-ui="app"] .textarea-field::placeholder { color: var(--text-muted); }
+[data-ui="app"] .textarea-field:hover:not(:disabled) { border-color: var(--text-secondary); background: var(--surface-card); }
+[data-ui="app"] .textarea-field:focus { border-color: var(--border-focus); box-shadow: none; outline: var(--focus-ring); outline-offset: 0; background: var(--surface-card); }
+[data-ui="app"] .textarea-field:disabled { opacity: 1; background: var(--surface-sunken); border-color: var(--border-default); color: var(--text-muted); }
+[data-ui="app"] .textarea-field--error { border-color: var(--danger-fg); }

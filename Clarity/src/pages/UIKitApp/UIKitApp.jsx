@@ -81,7 +81,7 @@ const UIKitApp = () => {
             options={[{ value: "1", label: "Laura Ríos", meta: "Analista" }, { value: "2", label: "Mateo Gil", meta: "Asesor" }]} />
           <TagInput label="Competencias que desarrolla" value={tags} onChange={setTags} suggestions={["Liderazgo", "Cartera"]} hint="Hasta 10." />
         </div>
-        <Row label="selección">
+        <Row label="Selección">
           <Checkbox label="Recordar filtros" checked={check} onChange={(e) => setCheck(e.target.checked)} />
           <Checkbox label="Con descripción" description="Se aplica a todo el equipo." />
           <Checkbox label="Con error" error="Debes aceptar." />
