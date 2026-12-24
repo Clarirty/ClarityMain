@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, BookOpen, Plus } from "lucide-react";
+import { BookOpen, Building2, CircleCheck, FilePen, Image as ImageIcon, Plus, Rocket, Send, TriangleAlert } from "lucide-react";
 import { SectionHeader } from "@/components/layout";
-import { Alert, Spinner, useToast } from "@/components/feedback";
-import { Avatar, Badge, Button, EmptyState, StatCard } from "@/components/ui";
+import { Alert, LoadError, RowsSkeleton, useToast } from "@/components/feedback";
+import { Avatar, Button, EmptyState, StatCard } from "@/components/ui";
 import { useAuth } from "@/auth/useAuth";
 import { lessonCount } from "@/lib/courseContent";
-import { REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "@/features/courses/constants/courseConfig";
+import CourseStatusBadge from "@/features/courses/components/CourseStatusBadge/CourseStatusBadge";
 import { groupCourseFamilies } from "@/features/courses/utils/courseVersions";
 import { providerCourseApi } from "../Cursos/services/providerCourseService";
 import { listTeam } from "../Equipo/services/providerTeamService";
@@ -15,29 +15,34 @@ import "@/features/courses/CursosManagement.css";
 import "./DashboardProveedor.css";
 
 const STEPS = [
-  { title: "Crea", text: "Arma lecciones, videos y quizzes. Se guarda como borrador." },
-  { title: "Envía a revisión", text: "Clarity revisa contenido y calidad. Mientras tanto no se edita." },
-  { title: "Aprobado", text: "Si algo falta, te decimos qué corregir." },
-  { title: "Llega a las empresas", text: "Se publica como Público o Global." },
+  { title: "Crea", text: "Arma lecciones, videos y quizzes.", Icon: FilePen },
+  { title: "Envía a revisión", text: "Clarity revisa contenido y calidad.", Icon: Send },
+  { title: "Aprobado", text: "Si algo falta, te decimos qué corregir.", Icon: CircleCheck },
+  { title: "Llega a las empresas", text: "Como Público o Global.", Icon: Building2 },
 ];
 const ROLE_LABEL = { owner: "Jefe", instructor: "Profesor" };
 
-const statusLabel = (value) => REVIEW_STATUS.find((status) => status.value === value)?.label ?? value;
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) : "");
 
-/** Fila de curso, compartida por "Requiere tu atención" y "Cursos recientes". */
-const CourseRow = ({ course, detail, onOpen }) => (
-  <div className="provider-row" onClick={onOpen} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}>
-    <div className="provider-row__main">
-      <span className="provider-row__title">{course.title}</span>
-      {detail}
+/** Curso reciente: portada en miniatura, cuánto trae y en qué va. */
+const CourseRow = ({ course, onOpen }) => {
+  const pieces = lessonCount(course);
+  return (
+    <div className="provider-row" onClick={onOpen} role="link" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); } }}>
+      <span className={`provider-row__cover${course.thumbnail_url ? "" : " provider-row__cover--none"}`} aria-hidden="true">
+        {course.thumbnail_url ? <img src={course.thumbnail_url} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /> : <BookOpen size={16} />}
+        {course.thumbnail_url && <ImageIcon size={16} />}
+      </span>
+      <div className="provider-row__main">
+        <span className="provider-row__title">{course.title}</span>
+        <span className="provider-row__meta">
+          {pieces} {pieces === 1 ? "pieza" : "piezas"} · {formatDate(course.updated_at || course.created_at)}
+        </span>
+      </div>
+      <CourseStatusBadge course={course} reviewMode />
     </div>
-    <Badge variant={REVIEW_STATUS_VARIANT[course.review_status]} size="sm">
-      {statusLabel(course.review_status)}
-    </Badge>
-    <ArrowRight size={14} aria-hidden="true" />
-  </div>
-);
+  );
+};
 
 /** Tarjeta con encabezado, mismo aspecto que las del dashboard del Developer. */
 const Panel = ({ title, subtitle = null, action = null, children }) => (
@@ -69,6 +74,9 @@ const DashboardProveedor = () => {
   // Un fallo de carga no es «no tienes cursos»: se muestra el error con «Reintentar» y no el aviso de «crea tu primer curso».
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // El equipo es un extra: si no carga, el resto del panel sirve igual y se avisa.
+  const [teamError, setTeamError] = useState(false);
+  const [teamAttempt, setTeamAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -86,9 +94,9 @@ const DashboardProveedor = () => {
   useEffect(() => {
     if (!isOwner) return;
     listTeam()
-      .then(setTeam)
-      .catch(() => setTeam(null));
-  }, [isOwner]);
+      .then((data) => { setTeam(data); setTeamError(false); })
+      .catch(() => setTeamError(true));
+  }, [isOwner, teamAttempt]);
 
   const { stats, needsAttention, recent } = useMemo(() => {
     // Se cuenta por curso, no por versión: v1.0 archivada y v1.1 vigente son un solo curso.
@@ -104,7 +112,9 @@ const DashboardProveedor = () => {
     };
   }, [courses]);
 
-  const showTeam = isOwner && Boolean(team);
+  const isNew = courses?.length === 0;
+  // Sin cursos todavía, la pantalla es solo el primer paso.
+  const showTeam = isOwner && !isNew && Boolean(team?.members);
   const goToCourses = () => navigate("/provider/cursos");
   const providerName = user?.providerName ?? user?.providerAccess?.providerName;
 
@@ -112,7 +122,7 @@ const DashboardProveedor = () => {
     <SectionHeader
       title={providerName ? `Hola, ${providerName}` : "Panel de proveedor"}
       subtitle={`${user?.full_name || user?.name || "Tu cuenta"} · ${isOwner ? "jefe del proveedor" : "profesor"}`}
-      actions={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear curso</Button>}
+      actions={isNew ? undefined : <Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear curso</Button>}
     />
   );
 
@@ -120,10 +130,7 @@ const DashboardProveedor = () => {
     return (
       <div className="provider-dashboard">
         {header}
-        <Alert variant="danger" title="No pudimos cargar tus cursos">
-          Revisa tu conexión e inténtalo de nuevo.
-          <Button variant="outline" onClick={() => { setLoadError(false); setAttempt((n) => n + 1); }}>Reintentar</Button>
-        </Alert>
+        <LoadError title="No pudimos cargar tus cursos" description="Revisa tu conexión e inténtalo de nuevo. Lo que ya guardaste está a salvo." onRetry={() => { setLoadError(false); setAttempt((n) => n + 1); }} />
       </div>
     );
   }
@@ -132,13 +139,19 @@ const DashboardProveedor = () => {
     return (
       <div className="provider-dashboard">
         {header}
-        <div className="cursos-loading"><Spinner size="lg" /></div>
+        <RowsSkeleton label="Cargando tu panel" />
       </div>
     );
   }
 
   return (
     <div className="provider-dashboard fade-in">
+      {teamError && (
+        <Alert variant="warning" icon={<TriangleAlert size={18} />} title="Se cargó solo una parte" className="provider-dashboard__partial">
+          <span>El equipo no cargó. Tus cursos están al día.</span>
+          <Button variant="secondary" size="sm" onClick={() => setTeamAttempt((n) => n + 1)}>Reintentar</Button>
+        </Alert>
+      )}
       {header}
 
       <div className="cursos-stats-grid">
@@ -150,30 +163,30 @@ const DashboardProveedor = () => {
 
       <div className={`provider-dashboard__grid${showTeam ? "" : " provider-dashboard__grid--single"}`}>
         <div className="provider-dashboard__col">
-          {courses.length === 0 ? (
-            <Panel title="Empieza aquí">
+          {isNew ? (
+            <div className="provider-panel provider-panel--start">
               <EmptyState
-                icon={<BookOpen size={32} />}
-                title="Crea tu primer curso"
-                description="Sube tu contenido y envíalo a revisión para que llegue a las empresas."
-                action={<Button variant="primary" onClick={goToCourses}>Crear mi primer curso</Button>}
+                icon={<Rocket size={24} />}
+                title="Empieza aquí: crea tu primer curso"
+                description="Son tres pasos y puedes guardarlo como borrador cuando quieras."
+                action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={goToCourses}>Crear mi primer curso</Button>}
               />
-            </Panel>
+            </div>
           ) : (
             <>
               <Panel title="Requiere tu atención">
                 {needsAttention.length === 0 ? (
-                  <p className="provider-panel__empty">Todo al día: no tienes cursos por corregir ni por enviar.</p>
+                  <EmptyState icon={<CircleCheck size={24} />} title="Todo al día" description="No hay cursos rechazados ni pendientes de envío." />
                 ) : (
                   <ul className="provider-attention">
                     {needsAttention.map((course) => {
                       const rejected = course.review_status === "rejected";
                       return (
                         <li key={course.id}>
-                          <Badge variant={REVIEW_STATUS_VARIANT[course.review_status]}>{statusLabel(course.review_status)}</Badge>
+                          <CourseStatusBadge course={course} reviewMode />
                           <div className="provider-attention__main">
                             <span className="provider-row__title">{course.title}</span>
-                            <span className={`provider-row__meta${rejected ? " provider-row__meta--danger" : ""}`}>
+                            <span className="provider-row__meta">
                               {rejected
                                 ? (course.review_notes ? `Motivo: ${course.review_notes}` : "Rechazado: corrígelo y vuelve a enviarlo.")
                                 : "Aún no lo envías a revisión"}
@@ -191,21 +204,7 @@ const DashboardProveedor = () => {
 
               <Panel title="Cursos recientes" action={<Button variant="ghost" size="sm" onClick={goToCourses}>Ver todos</Button>}>
                 <div className="provider-panel__body">
-                  {recent.map((course) => {
-                    const blocks = lessonCount(course);
-                    return (
-                      <CourseRow
-                        key={course.id}
-                        course={course}
-                        onOpen={goToCourses}
-                        detail={
-                          <span className="provider-row__meta">
-                            {blocks} {blocks === 1 ? "bloque" : "bloques"} · {formatDate(course.updated_at || course.created_at)}
-                          </span>
-                        }
-                      />
-                    );
-                  })}
+                  {recent.map((course) => <CourseRow key={course.id} course={course} onOpen={goToCourses} />)}
                 </div>
               </Panel>
             </>
@@ -237,11 +236,12 @@ const DashboardProveedor = () => {
       <section className="provider-how" aria-labelledby="provider-how-title">
         <h2 id="provider-how-title">Cómo funciona: de tu curso a las empresas</h2>
         <ol>
-          {STEPS.map((step, index) => (
-            <li key={step.title}>
+          {STEPS.map(({ title, text, Icon }, index) => (
+            <li key={title}>
               <span className="provider-how__number">{index + 1}</span>
-              <strong>{step.title}</strong>
-              <p>{step.text}</p>
+              <Icon size={16} aria-hidden="true" />
+              <strong>{title}</strong>
+              <p>{text}</p>
             </li>
           ))}
         </ol>
