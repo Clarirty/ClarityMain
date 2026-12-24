@@ -78,12 +78,14 @@ app.use('/api', sameOriginWrites(authEnv.APP_URL));
 // primer parser que lee el cuerpo gana, por eso van de mayor a menor.
 // Esos cuerpos grandes (imágenes en base64) solo se leen de quien ya tiene sesión válida: sin sesión, 401 antes de
 // gastar memoria y CPU en 10 MB. `requireAuth` no repite el trabajo cuando se vuelve a montar más abajo.
+// El tope por IP va antes que la autenticación: una petición sin sesión también cuenta (y también escribe en el registro).
+app.use('/api', apiLimiter);
 app.use(['/api/courses', '/api/provider/courses', '/api/tickets'], requireAuth, express.json({ limit: '10mb' }));
 // `auditTrail` va primero para que un intento sin sesión (401) también quede en el registro; no se duplica más abajo.
 app.use(['/api/taxonomy', '/api/provider/taxonomy', '/api/laboratory'], auditTrail, requireAuth, express.json({ limit: '2mb' }));
 app.use(express.json({ limit: '100kb' }));
 
-app.use('/api', apiLimiter, userLimiter);
+app.use('/api', userLimiter);
 // Una misma escritura repetida (doble clic, reintento) no se aplica dos veces. El login no entra: sus rutas son redirecciones.
 app.use('/api', (req, res, next) => (req.path.startsWith('/auth') ? next() : idempotency(req, res, next)));
 

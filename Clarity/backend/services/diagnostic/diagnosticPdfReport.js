@@ -54,7 +54,8 @@ export function buildVersionReportPdf({ person, jobTitle, exam, result, question
       doc.moveDown(0.5).font('Helvetica-Bold').fontSize(10).text(`${index + 1}. ${question.skill_name}`, { paragraphGap: 4 });
       doc.font('Helvetica').text(question.question, { paragraphGap: 5 });
       if (result) line('Su respuesta', answer(question, question.answer_index));
-      line('Respuesta correcta', answer(question, question.correct_index));
+      // Sin clave (examen sin responder visto por la empresa) no se imprime.
+      if (question.correct_index !== undefined) line('Respuesta correcta', answer(question, question.correct_index));
       if (question.rationale) line('Explicación', question.rationale);
     });
     doc.end();
