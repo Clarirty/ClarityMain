@@ -46,13 +46,14 @@
 .desafios-admin__table .desafios-admin__needed { position: static; display: inline-flex; align-items: center; gap: var(--space-1); margin-top: 2px; padding: 1px var(--space-2); border-radius: var(--radius-sm); background: var(--warning-bg); color: var(--warning-fg); font-size: var(--text-xs); width: auto; height: auto; }
 .desafios-admin__mono { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
 .desafios-admin__table .desafios-admin__actions { display: flex; justify-content: flex-end; gap: var(--space-2); flex-wrap: nowrap; }
-.desafios-admin__table td { white-space: nowrap; }
-.desafios-admin__table td:first-child { white-space: normal; min-width: 300px; }
+/* El texto parte en varias líneas para que las acciones siempre queden a la vista. */
+.desafios-admin__table th, .desafios-admin__table td { padding-inline: var(--space-3); }
+.desafios-admin__table .col-actions { width: 1%; white-space: nowrap; }
 .desafios-admin__table .desafios-admin__actions .btn { white-space: nowrap; }
 .desafios-admin { gap: var(--space-5); }
 @media (max-width: 1100px) { .desafios-admin__coverage { grid-template-columns: 1fr; } }
-.desafios-admin__table td.desafios-admin__muted { white-space: normal; min-width: 140px; }
-.desafios-admin__table td:first-child { min-width: 260px; }
+.desafios-admin__table td.desafios-admin__muted { min-width: 120px; }
+.desafios-admin__table td:first-child { min-width: 180px; }
 .desafios-admin__table .desafios-admin__actions .btn { height: var(--control-sm); font-size: var(--text-sm); }
 .desafios-admin__toolbar .select-control, .desafios-admin__toolbar .select-control span { font-size: var(--text-sm); }
 @media (max-width: 1100px) { .desafios-admin__table .desafios-admin__col-usage { display: none; } .desafios-admin__table td:first-child { min-width: 200px; } .desafios-admin__table .desafios-admin__actions { flex-direction: column; align-items: flex-end; } }
