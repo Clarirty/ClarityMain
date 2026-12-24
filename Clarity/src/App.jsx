@@ -72,6 +72,11 @@ const MARKETING_PAGES = ["/", "/privacidad", "/terminos", "/ui-kit"];
 // porque su mitad izquierda es oscura; su formulario se pone claro por su cuenta.
 const DARK_PAGES = ["/ui-kit", "/login"];
 
+// Rutas de la app autenticada: reciben `data-ui="app"`, que activa los tokens del rediseño (tokens.css, sección 7).
+// La landing, las legales, el login y las páginas de estado quedan fuera y no cambian.
+const APP_PREFIXES = ["/developer", "/admin", "/employee", "/provider", "/onboarding", "/company-onboarding", "/cargo-conflict", "/account-suspended"];
+const isAppPath = (pathname) => APP_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
 // «Equipo» solo es del jefe del proveedor: el menú ya lo oculta al profesor y el servidor lo rechaza; esto evita que
 // llegue a una pantalla vacía escribiendo la URL.
 const ProviderOwnerOnly = ({ children }) => {
@@ -87,8 +92,20 @@ const LayoutManager = () => {
   // Así los modales, paneles y avisos que se dibujan en portales a <body> heredan los mismos
   // tokens que el resto, sin parches por componente.
   useLayoutEffect(() => {
-    document.body.classList.toggle("theme-light", !DARK_PAGES.includes(location.pathname));
-    return () => document.body.classList.remove("theme-light");
+    const { body } = document;
+    body.classList.toggle("theme-light", !DARK_PAGES.includes(location.pathname));
+    if (isAppPath(location.pathname)) {
+      body.dataset.ui = "app";
+      body.dataset.theme = "light"; // el tema oscuro existe en tokens.css pero aún no se ofrece
+    } else {
+      delete body.dataset.ui;
+      delete body.dataset.theme;
+    }
+    return () => {
+      body.classList.remove("theme-light");
+      delete body.dataset.ui;
+      delete body.dataset.theme;
+    };
   }, [location.pathname]);
 
   return (
