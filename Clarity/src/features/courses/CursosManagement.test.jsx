@@ -85,6 +85,11 @@ async function open(courses, props = {}, user = session.user) {
 }
 
 const buttons = () => [...document.body.querySelectorAll("button")];
+/** Abre el menú de tres puntos de una tarjeta y devuelve los textos de sus opciones. */
+const menuOf = async (title) => {
+  await click(cardOf(title).querySelector(`[aria-label="Más acciones de ${title}"]`));
+  return [...document.body.querySelectorAll('[role="menuitem"]')].map((item) => item.textContent.trim());
+};
 const byText = (text) => buttons().filter((button) => button.textContent.trim() === text);
 const click = (node) => act(async () => node.click());
 const cardOf = (title) => [...container.querySelectorAll(".catalog-course-card")].find((card) => card.textContent.includes(title));
@@ -108,8 +113,8 @@ describe("CursosManagement: catálogo", () => {
     expect(container.textContent).toContain("Curso de proveedor");
     expect(container.textContent).toContain("Cursos totales");
     expect(container.textContent).toContain("1 curso espera tu revisión");
-    expect(cardOf('Curso de empresa').textContent).toContain('Producido por Empresa Azul');
-    expect([...cardOf('Curso de proveedor').querySelectorAll('button')].some(button => button.textContent.trim() === 'Eliminar')).toBe(true);
+    expect(cardOf('Curso de empresa').textContent).toContain('Empresa Azul');
+    expect(await menuOf('Curso de proveedor')).toContain('Eliminar');
   });
 
   it("el panel del proveedor no muestra las estadísticas del catálogo", async () => {
@@ -120,7 +125,7 @@ describe("CursosManagement: catálogo", () => {
 
   it("'Crear' abre el asistente de cursos", async () => {
     await open([OWN]);
-    await click(byText("Crear")[0]);
+    await click(byText("Crear curso")[0]);
     expect(container.querySelector("#course-title")).not.toBeNull();
   });
 
@@ -141,8 +146,8 @@ describe("CursosManagement: catálogo", () => {
     getCourseContext.mockResolvedValueOnce({ role: "Admin", companies: [], can_create: false });
     await open([OWN]);
     expect(container.textContent).not.toContain("Alcanzaste el límite de cursos");
-    expect(byText("Crear")[0].disabled).toBe(false);
-    await click(byText("Crear")[0]);
+    expect(byText("Crear curso")[0].disabled).toBe(false);
+    await click(byText("Crear curso")[0]);
     expect(container.querySelector("#course-title")).toBeNull();
     expect(container.textContent).toContain("Alcanzaste el límite de cursos");
     await click(container.querySelector('button[aria-label="Cerrar alerta"]'));
@@ -160,7 +165,9 @@ describe("CursosManagement: catálogo", () => {
     expect(byText("Asignar")).toHaveLength(0);
     // Solo los cursos ajenos ofrecen "Acceso"; ninguno ajeno se puede gestionar ni eliminar.
     expect(byText("Acceso")).toHaveLength(2);
-    expect(byText("Gestionar")).toHaveLength(1);
+    expect(byText("Gestionar")).toHaveLength(0);
+    expect(await menuOf("Curso de empresa")).toContain("Gestionar");
+    await click(document.body);
     // La tarjeta solo dice la visibilidad y si es obligatorio, sin el plazo.
     expect(container.textContent).toContain("Obligatorio");
     expect(container.textContent).not.toContain("30 días");
@@ -193,7 +200,8 @@ describe("CursosManagement: borrar", () => {
     await open([OWN]);
     expect(api.getCourses).toHaveBeenCalledTimes(1);
 
-    await click([...cardOf("Curso propio").querySelectorAll("button")].find((button) => button.textContent.trim() === "Eliminar"));
+    await menuOf("Curso propio");
+    await click([...document.body.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent.includes("Eliminar")));
     expect(document.body.textContent).toContain("Eliminar curso");
     expect(api.deleteCourse).not.toHaveBeenCalled();
 
@@ -205,7 +213,8 @@ describe("CursosManagement: borrar", () => {
 
   it("cancelar no borra nada", async () => {
     await open([OWN]);
-    await click([...cardOf("Curso propio").querySelectorAll("button")].find((button) => button.textContent.trim() === "Eliminar"));
+    await menuOf("Curso propio");
+    await click([...document.body.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent.includes("Eliminar")));
     await click(byText("Cancelar")[0]);
     expect(api.deleteCourse).not.toHaveBeenCalled();
   });

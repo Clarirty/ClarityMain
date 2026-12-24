@@ -8,6 +8,7 @@ import CourseGrid   from "./components/CourseGrid/CourseGrid";
 import CourseWizard from "./components/CourseWizard/CourseWizard";
 import CourseViewer from "./components/CourseViewer/CourseViewer";
 import CourseCatalogToolbar from "./components/CourseCatalogToolbar/CourseCatalogToolbar";
+import ContentNeedsPanel from "./components/ContentNeedsPanel";
 import CourseActionDialogs from "./components/CourseActionDialogs/CourseActionDialogs";
 import CourseAccessPanel from "./components/CourseAccessPanel/CourseAccessPanel";
 import CourseImportActions from "./components/CourseImport/CourseImportPanel";
@@ -134,7 +135,6 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         onCreate={openCreateWizard}
         extraActions={!reviewMode && !companyAccess && catalog.context?.role === "Developer" ? <CourseImportActions onImported={catalog.loadCourses} /> : null}
         context={catalog.context}
-        contentNeeds={catalog.contentNeeds}
         taxonomy={catalog.taxonomy}
       />
 
@@ -166,6 +166,9 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
           onAccess={companyAccess ? setAccessCourse : undefined}
         />
       )}
+
+      {/* Competencias que alguien necesita y ningún curso cubre (Developer), al final del catálogo. */}
+      {!reviewMode && !catalog.isLoading && catalog.context?.role === "Developer" && <ContentNeedsPanel needs={catalog.contentNeeds} />}
 
       <CourseActionDialogs
         dialogs={actions.dialogs}

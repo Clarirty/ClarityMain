@@ -35,3 +35,13 @@
 /* Textos largos sin desbordar la tarjeta. */
 .catalog-course-card__title, .catalog-course-card__description, .catalog-course-card__comp-chip { overflow-wrap: anywhere; }
 .catalog-course-card__body > .badge { align-self: flex-start; }
+
+/* ═══ Rediseño · tarjeta del catálogo (captura CurDev) ═══ */
+.catalog-course-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.catalog-course-card__top .action-menu-wrapper { flex: none; margin: -4px -6px 0 0; }
+.catalog-course-card__title { font-size: var(--text-sm); }
+.catalog-course-card__facts { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.catalog-course-card__facts span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catalog-course-card__note { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+.catalog-course-card__note--danger { padding-left: var(--space-2); border-left: 2px solid var(--danger-fg); color: var(--text-primary); }
+.catalog-course-card__actions { padding-top: var(--space-2); }

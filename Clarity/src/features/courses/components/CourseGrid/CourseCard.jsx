@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, Building2, Clock, Image as ImageIcon } from "lucide-react";
+import { Eye, Image as ImageIcon, Pencil, Settings2, Trash2, X } from "lucide-react";
 import { ActionMenu, Badge, Button, Card } from "@/components/ui";
 import { lessonCount } from "@/lib/courseContent";
 import { COURSE_STATUS, REVIEW_STATUS, REVIEW_STATUS_VARIANT } from "../../constants/courseConfig";
@@ -21,6 +21,18 @@ import "./CourseCard.css";
  * @param {node} action       acción extra junto a "Ver" (por ejemplo "Inscribirme" al explorar)
  * @param {object} handlers   onPreview, onEdit, onDelete, onSubmitReview, onReview, onClaim, onRelease, onHistory, onWithdraw, onNewVersion, onVersions
  */
+const EDIT_FIRST = ["draft", "rejected"];
+const MENU_ICONS = { preview: <Eye size={15} />, edit: <Pencil size={15} />, access: <Settings2 size={15} />, delete: <Trash2 size={15} />, reject: <X size={15} /> };
+
+/** 0.7 → "42 min"; 1.58 → "1 h 35 min". */
+const formatCourseDuration = (hours) => {
+  const total = Math.round((Number(hours) || 0) * 60);
+  if (!total) return null;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min`;
+};
+
 export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId = null, reviewMode = false, action, ...handlers }) => {
   const [failedImage, setFailedImage] = useState(null);
   const claimedByMe = Boolean(course.review_claimed_by) && course.review_claimed_by === currentReviewerId;
@@ -46,8 +58,16 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
   const isMandatory = !reviewMode && isPublished && (course.access_mode ? course.access_mode === "mandatory" : course.mandatory === true);
 
   const actions = buildCourseActions(course, { reviewMode, currentReviewerId, canCreateVersion, versionCount, handlers });
-  const buttons = actions.filter((action) => action.placement === "button");
-  const menuItems = actions.filter((action) => action.placement === "menu");
+  // Una sola acción visible (la más usada en ese estado); el resto va al menú de tres puntos.
+  const editFirst = reviewMode ? EDIT_FIRST.includes(course.review_status) : course.status === "draft";
+  const primaryOrder = editFirst ? ["approve", "submit", "edit", "preview", "access"] : ["approve", "submit", "access", "preview", "edit"];
+  const primary = primaryOrder.map((id) => actions.find((item) => item.id === id && item.placement === "button")).find(Boolean) || null;
+  const menuItems = actions.filter((item) => item !== primary).map((item) => ({ ...item, icon: item.icon || MENU_ICONS[item.id] }));
+  const primaryIsMain = Boolean(primary) && ["approve", "submit", "edit"].includes(primary.id);
+  const duration = formatCourseDuration(course.duration_hours);
+  const topic = competencyCount > 0
+    ? course.competencies.slice(0, 2).join(" · ") + (competencyCount > 2 ? ` +${competencyCount - 2}` : "")
+    : categoryLabel;
 
   return (
     <Card className="catalog-course-card" padding="none">
@@ -68,105 +88,65 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
       </div>
 
       <div className="catalog-course-card__body">
-        <div className="catalog-course-card__badges">
-          {/* Quien aprende no gestiona la publicación: no le mostramos «Público» o «Global». */}
-          {!(course.can_manage === false && isPublished) && <Badge variant={reviewMode ? REVIEW_STATUS_VARIANT[course.review_status] : isPublished ? "success" : isArchived ? "neutral" : "warning"}>
-            {statusLabel}
-          </Badge>}
-          {!reviewMode && course.provider_id && (
-            <Badge variant={pendingReview ? "info" : "neutral"}>{pendingReview ? "Por revisar" : "Proveedor"}</Badge>
-          )}
-          {isMandatory && <Badge variant="info">Obligatorio</Badge>}
-          {versionCount > 1 && <Badge variant="neutral">{versionLabel(course)}</Badge>}
-          {reviewMode && isArchived && <Badge variant="neutral">Reemplazado</Badge>}
-        </div>
-        {(categoryLabel || ownerLabel) && (
-          <div className="catalog-course-card__meta">
-            {categoryLabel && <span className="catalog-course-card__category">{categoryLabel}</span>}
-            {ownerLabel && (
-              <span className="catalog-course-card__provider" title="Producido por">
-                <Building2 size={12} /> Producido por {ownerLabel}
-              </span>
+        <div className="catalog-course-card__top">
+          <div className="catalog-course-card__badges">
+            {/* Quien aprende no gestiona la publicación: no le mostramos «Público» o «Global». */}
+            {!(course.can_manage === false && isPublished) && (
+              <Badge variant={reviewMode ? REVIEW_STATUS_VARIANT[course.review_status] : isPublished ? (course.visibility === "global" ? "info" : "success") : isArchived ? "neutral" : "warning"}>
+                {statusLabel}
+              </Badge>
             )}
+            {pendingReview && <Badge variant="info">Por revisar</Badge>}
+            {isMandatory && <Badge variant="neutral">Obligatorio</Badge>}
+            {versionCount > 1 && <Badge variant="neutral">{versionLabel(course)}</Badge>}
+            {reviewMode && isArchived && <Badge variant="neutral">Reemplazado</Badge>}
           </div>
-        )}
+          {menuItems.length > 0 && <ActionMenu items={menuItems} ariaLabel={`Más acciones de ${course.title}`} />}
+        </div>
 
         <h3 className="catalog-course-card__title">{course.title}</h3>
         {course.opportunity?.is_reinforcement && <Badge variant="warning">Refuerzo de tu plan</Badge>}
-        {course.opportunity?.enrollment_origin === 'company' && <Badge variant="primary">Asignado por tu empresa</Badge>}
+        {course.opportunity?.enrollment_origin === "company" && <Badge variant="primary">Asignado por tu empresa</Badge>}
         {course.opportunity?.matches_personal_goal && <Badge variant="info">Relacionado con tus objetivos</Badge>}
+
+        <div className="catalog-course-card__facts">
+          {topic && <span>{topic}</span>}
+          <span>
+            {contentBlockCount} {contentBlockCount === 1 ? "bloque" : "bloques"}
+            {duration ? ` · ${duration}` : ""}
+          </span>
+          {ownerLabel && <span title="Producido por">{ownerLabel}</span>}
+        </div>
+
         {course.can_manage !== false && course.status === "published" && course.visibility === "public" && !course.audience_company_ids?.length && (
-          <p className="catalog-course-card__audience-note">Audiencia pendiente de configurar</p>
+          <p className="catalog-course-card__note">Audiencia pendiente de configurar</p>
         )}
-        <p className="catalog-course-card__description">{course.description}</p>
-
         {currentVersion && (
-          <p className="catalog-course-card__description">
-            Versión vigente: {versionLabel(currentVersion)} (publicada). Esta es la versión nueva.
-          </p>
+          <p className="catalog-course-card__note">Versión vigente: {versionLabel(currentVersion)} (publicada). Esta es la versión nueva.</p>
         )}
-
         {course.review_status === "in_review" && course.review_claimed_name && (
-          <p className="catalog-course-card__description">
+          <p className="catalog-course-card__note">
             {reviewMode ? "Clarity lo está revisando" : `En revisión por ${claimedByMe ? "ti" : course.review_claimed_name}`}
           </p>
         )}
-
-        {reviewMode && course.review_status === "rejected" && course.review_notes && (
-          <p className="catalog-course-card__description catalog-course-card__description--danger">
-            Motivo del rechazo: {course.review_notes}
-          </p>
+        {course.review_status === "rejected" && course.review_notes && (
+          <p className="catalog-course-card__note catalog-course-card__note--danger">Motivo del rechazo: {course.review_notes}</p>
         )}
-
-        {competencyCount > 0 && (
-          <div className="catalog-course-card__competencies">
-            {(course.competencies || []).slice(0, 3).map((competency) => (
-              <span key={competency} className="catalog-course-card__comp-chip">
-                {competency}
-              </span>
-            ))}
-            {competencyCount > 3 && (
-              <span className="catalog-course-card__comp-more">
-                +{competencyCount - 3}
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="catalog-course-card__metrics">
-          <div className="catalog-course-card__metric">
-            <Clock size={13} />
-            <span>{course.duration_hours || 0}h</span>
-          </div>
-          <div className="catalog-course-card__metric">
-            <BookOpen size={13} />
-            <span>
-              {contentBlockCount} {contentBlockCount === 1 ? "bloque" : "bloques"}
-            </span>
-          </div>
-        </div>
 
         <div className="catalog-course-card__actions">
-          {buttons.map((action) => (
-            <React.Fragment key={action.id}>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={action.disabled}
-                title={action.title}
-                style={action.danger && !action.disabled ? { color: "var(--danger-fg)" } : undefined}
-                onClick={action.onClick}
-              >
-                {action.label}
-              </Button>
-            </React.Fragment>
-          ))}
-          {action}
-          {menuItems.length > 0 && (
-            <>
-              <ActionMenu items={menuItems} ariaLabel={`Más acciones de ${course.title}`} />
-            </>
+          {primary && (
+            <Button
+              variant={primaryIsMain ? "primary" : "outline"}
+              size="sm"
+              disabled={primary.disabled}
+              title={primary.title}
+              iconLeft={primary.id === "preview" ? <Eye size={15} /> : undefined}
+              onClick={primary.onClick}
+            >
+              {primary.id === "preview" ? "Vista previa" : primary.label}
+            </Button>
           )}
+          {action}
         </div>
       </div>
     </Card>

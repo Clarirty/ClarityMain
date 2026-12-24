@@ -30,3 +30,8 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
+
+/* ═══ Rediseño · catálogo (captura CurDev) ═══ */
+.cursos-stats-grid--5 { grid-template-columns: repeat(5, 1fr); }
+@media (max-width: 1100px) { .cursos-stats-grid--5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .cursos-stats-grid--5 { grid-template-columns: repeat(2, 1fr); } }

@@ -9,3 +9,18 @@
   cursor: pointer;
   font: inherit;
 }
+
+/* ═══ Rediseño · barra del catálogo ═══ */
+.course-catalog__review-alert .alert__content { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.course-catalog__review-alert .alert__title { flex-basis: 100%; margin: 0; }
+.course-catalog__filters { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border-default); }
+.course-catalog__filters-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.course-catalog__search { flex: 0 1 300px; min-width: 220px; }
+.course-catalog__select { width: 200px; }
+.course-catalog__select .select-control { height: var(--control-sm); font-size: var(--text-sm); }
+.course-catalog__pills { align-self: flex-start; }
+@media (max-width: 640px) {
+  .course-catalog__search, .course-catalog__select { flex: 1 1 100%; width: 100%; }
+  .course-catalog__pills { align-self: stretch; }
+}
+.course-catalog__select .select-value { font-size: var(--text-sm); }
