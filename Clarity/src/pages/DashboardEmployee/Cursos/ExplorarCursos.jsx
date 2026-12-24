@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SectionHeader } from '@/components/layout';
+import { SectionBlock } from '@/components/layout';
 import { Button, EmptyState } from '@/components/ui';
 import { Alert, LoadingState, useToast } from '@/components/feedback';
 import { Input } from '@/components/form';
-import { BookOpen, Building2, CheckCircle2, ClipboardCheck, Info, PlayCircle, SearchX, Sparkles } from 'lucide-react';
+import { BookOpen, Info, Search, SearchX } from 'lucide-react';
 import CourseGrid from '@/features/courses/components/CourseGrid/CourseGrid';
 import CourseViewer from '@/features/courses/components/CourseViewer/CourseViewer';
 import LearningContextPanel from './components/LearningContextPanel';
@@ -14,15 +14,12 @@ import { notifyPractice } from '@/features/streak/services/streakService';
 import '@/features/courses/components/CoursePublicationFields.css';
 import './ExplorarCursos.css';
 
-function LearningSection({ icon, title, description, courses, emptyTitle, emptyDescription, children, className = '' }) {
-  return <section className={`learning-section ${className}`.trim()}>
-    <header className="learning-section__header">
-      <span className="learning-section__icon" aria-hidden="true">{icon}</span>
-      <div><h2>{title}</h2><p>{description}</p></div>
-      {courses.length > 0 && <span className="learning-section__count">{courses.length}</span>}
-    </header>
-    {courses.length > 0 ? children : <EmptyState variant="soft" icon={icon} title={emptyTitle} description={emptyDescription} />}
-  </section>;
+/** Sección del catálogo: título con línea, cuántos cursos tiene y una frase de qué contiene. */
+function LearningSection({ title, description, courses, emptyTitle, emptyDescription, children, className = '' }) {
+  return <SectionBlock className={`learning-section ${className}`.trim()} title={title} action={courses.length > 0 ? <span className="learning-section__count">{courses.length} {courses.length === 1 ? 'curso' : 'cursos'}</span> : null}>
+    <p className="learning-section__description">{description}</p>
+    {courses.length > 0 ? children : <div className="learning-section__empty"><strong>{emptyTitle}</strong><span>{emptyDescription}</span></div>}
+  </SectionBlock>;
 }
 
 /**
@@ -135,18 +132,21 @@ export default function ExplorarCursos({ basePath = '/employee' }) {
     return <CourseViewer key={`${selected.id}:${enrollmentId || 'preview'}`} course={selected} onBack={leave} onGoHome={() => navigate(`${basePath}/dashboard`)} onStartCourse={enrollmentId ? undefined : startCourse} isStartingCourse={pendingCourse === selected.id} learningProgress={selected.opportunity?.progress} {...study} />;
   }
   return <div className="learning-explore" aria-busy={data.loading}>
-    <SectionHeader title="Cursos" subtitle="Retoma lo que empezaste y encuentra tu próximo curso." actions={data.hasLoaded && (inProgress > 0 || finished > 0) ? <div className="learning-explore__stats" aria-label="Tu avance"><span><b>{inProgress}</b> en curso</span><span><b>{finished}</b> {finished === 1 ? 'completado' : 'completados'}</span></div> : null} />
+    <header className="learning-explore__head">
+      <h1>Cursos</h1>
+      <p>{data.hasLoaded && (inProgress > 0 || finished > 0) ? `${inProgress} en curso · ${finished} ${finished === 1 ? 'completado' : 'completados'}` : 'Retoma lo que empezaste y encuentra tu próximo curso.'}</p>
+    </header>
     {!data.hasLoaded ? data.error ? <EmptyState icon={<Info size={32} />} title="Estamos preparando tu aprendizaje" description={data.error.message} action={<Button variant="outline" onClick={() => data.reload()}>Reintentar</Button>} /> : <LoadingState label="Cargando tus cursos y objetivos…" /> : <>
       {data.error && <Alert variant="danger" icon={<Info size={18} />}>{data.error.message}<Button variant="ghost" onClick={() => data.reload()}>Reintentar</Button></Alert>}
       {actionError && <Alert variant="danger" icon={<Info size={18} />}>{actionError}</Alert>}
-      {!search && sections.continuing.length > 0 && <LearningSection className="learning-section--continue" icon={<PlayCircle size={19} />} title="Continúa aprendiendo" description="Los cursos que empezaste, en el punto donde los dejaste." courses={sections.continuing}>{renderGrid(sections.continuing, 'Cursos que estás haciendo')}</LearningSection>}
-      <Input id="learning-course-search" label="Buscar cursos" placeholder="Título, tema o competencia" value={search} onChange={event => setSearch(event.target.value)} />
-      {search ? courses.length ? <section className="learning-section learning-section--results"><header className="learning-section__header"><span className="learning-section__icon" aria-hidden="true"><SearchX size={19} /></span><div><h2>Resultados</h2><p>Coincidencias para “{search.trim()}”.</p></div></header>{renderGrid(courses, 'Resultados de la búsqueda')}</section> : <EmptyState variant="soft" icon={<SearchX size={28} />} title="No encontramos cursos con esa búsqueda" description="Prueba otro término para seguir explorando." action={<Button variant="outline" onClick={() => setSearch('')}>Limpiar búsqueda</Button>} /> : <>
-        <LearningSection icon={<ClipboardCheck size={19} />} title="Asignados para ti" description="Cursos que debes completar: los que refuerzan una competencia de tu diagnóstico y los que tu empresa te asignó." courses={sections.assigned} emptyTitle="No tienes cursos obligatorios ahora" emptyDescription="Cuando tu empresa o tu diagnóstico te asignen un curso, aparecerá aquí con su fecha límite.">{renderGrid(sections.assigned, 'Cursos asignados por tu diagnóstico')}</LearningSection>
+      {!search && sections.continuing.length > 0 && <LearningSection className="learning-section--continue" title="Continúa aprendiendo" description="Los cursos que empezaste, en el punto donde los dejaste." courses={sections.continuing}>{renderGrid(sections.continuing, 'Cursos que estás haciendo')}</LearningSection>}
+      <div className="learning-explore__search"><Input id="learning-course-search" label="Buscar cursos" placeholder="Título, tema o competencia" iconLeft={<Search size={16} aria-hidden="true" />} value={search} onChange={event => setSearch(event.target.value)} /></div>
+      {search ? courses.length ? <LearningSection title="Resultados" description={`Coincidencias para “${search.trim()}”.`} courses={courses}>{renderGrid(courses, 'Resultados de la búsqueda')}</LearningSection> : <EmptyState variant="soft" icon={<SearchX size={28} />} title="No encontramos cursos con esa búsqueda" description="Prueba otro término para seguir explorando." action={<Button variant="outline" onClick={() => setSearch('')}>Limpiar búsqueda</Button>} /> : <>
+        <LearningSection title="Asignados para ti" description="Cursos que debes completar: los que refuerzan una competencia de tu diagnóstico y los que tu empresa te asignó." courses={sections.assigned} emptyTitle="No tienes cursos obligatorios ahora" emptyDescription="Cuando tu empresa o tu diagnóstico te asignen un curso, aparecerá aquí con su fecha límite.">{renderGrid(sections.assigned, 'Cursos asignados por tu diagnóstico')}</LearningSection>
         <LearningContextPanel key={`${data.learner?.user_id}:${data.learner?.company_id}:${data.context?.version || 0}`} learner={data.learner} context={data.context} taxonomy={data.taxonomy} onSaved={contextSaved} onReload={() => data.reload()} />
-        <LearningSection icon={<Sparkles size={19} />} title="Tu espacio personal" description="Cursos relacionados con las metas que compartiste para tu propio crecimiento." courses={sections.personal} emptyTitle={data.context ? 'Aún no hay cursos para esa meta' : 'Tu espacio personal está listo para empezar'} emptyDescription={data.context ? 'Prueba elegir otras áreas en tu plan personal para afinar las sugerencias.' : 'Cuéntanos en tu plan personal qué te gustaría aprender, como Excel, liderazgo o manejo de equipos.'}>{renderGrid(sections.personal, 'Cursos de tu espacio personal')}</LearningSection>
-        {sections.remaining.length > 0 && <LearningSection icon={<BookOpen size={19} />} title="Todos los cursos disponibles" description="Formación disponible para explorar a tu ritmo." courses={sections.remaining}>{renderGrid(sections.remaining, 'Todos los cursos disponibles')}</LearningSection>}
-        {sections.completed.length > 0 && <LearningSection className="learning-section--completed" icon={<CheckCircle2 size={19} />} title="Completados" description="Puedes volver a repasarlos cuando quieras." courses={sections.completed}>{renderGrid(sections.completed, 'Cursos completados')}</LearningSection>}
+        <LearningSection title="Tu espacio personal" description="Cursos relacionados con las metas que compartiste para tu propio crecimiento." courses={sections.personal} emptyTitle={data.context ? 'Aún no hay cursos para esa meta' : 'Tu espacio personal está listo para empezar'} emptyDescription={data.context ? 'Prueba elegir otras áreas en tu plan personal para afinar las sugerencias.' : 'Cuéntanos en tu plan personal qué te gustaría aprender, como Excel, liderazgo o manejo de equipos.'}>{renderGrid(sections.personal, 'Cursos de tu espacio personal')}</LearningSection>
+        {sections.remaining.length > 0 && <LearningSection title="Todos los cursos disponibles" description="Formación disponible para explorar a tu ritmo." courses={sections.remaining}>{renderGrid(sections.remaining, 'Todos los cursos disponibles')}</LearningSection>}
+        {sections.completed.length > 0 && <LearningSection className="learning-section--completed" title="Completados" description="Puedes volver a repasarlos cuando quieras." courses={sections.completed}>{renderGrid(sections.completed, 'Cursos completados')}</LearningSection>}
         {!courses.length && <EmptyState variant="soft" icon={<BookOpen size={28} />} title="Tu catálogo está listo para empezar" description="Cuando haya cursos publicados para tu organización, los encontrarás aquí." />}
       </>}
     </>}

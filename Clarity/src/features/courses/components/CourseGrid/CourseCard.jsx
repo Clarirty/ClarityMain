@@ -69,9 +69,10 @@ export const CourseCard = ({ course, family, canCreateVersion, currentReviewerId
         )}
 
         <div className="catalog-course-card__badges">
-          <Badge variant={reviewMode ? REVIEW_STATUS_VARIANT[course.review_status] : isPublished ? "success" : isArchived ? "neutral" : "warning"}>
+          {/* Quien aprende no gestiona la publicación: no le mostramos «Público» o «Global». */}
+          {!(course.can_manage === false && isPublished) && <Badge variant={reviewMode ? REVIEW_STATUS_VARIANT[course.review_status] : isPublished ? "success" : isArchived ? "neutral" : "warning"}>
             {statusLabel}
-          </Badge>
+          </Badge>}
           {!reviewMode && course.provider_id && (
             <Badge variant={pendingReview ? "info" : "neutral"}>{pendingReview ? "Por revisar" : "Proveedor"}</Badge>
           )}
