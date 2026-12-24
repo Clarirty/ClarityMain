@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
-import { EmptyState } from "@/components/ui";
+import { Button, EmptyState } from "@/components/ui";
 import { FilterBar } from "@/components/form";
 import { TicketFormModal, LoadingState, useConfirm, useToast } from "@/components/feedback";
-import { FileQuestion } from "lucide-react";
+import { ArrowLeft, FileQuestion } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 import TicketCard from "./components/TicketCard/TicketCard";
 import TicketDetails from "./components/TicketDetails/TicketDetails";
@@ -21,6 +21,8 @@ const TicketsManagement = () => {
   const [selectedTicketId, setSelectedTicketId] = useState(null);
   const [selectedTicketDetails, setSelectedTicketDetails] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  // En teléfono se ve la bandeja o el detalle, no los dos.
+  const [detailOpen, setDetailOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
@@ -163,7 +165,7 @@ const TicketsManagement = () => {
       />
 
       <div className="tickets-main-card">
-        <div className="tickets-email-layout">
+        <div className={`tickets-email-layout${detailOpen ? " tickets-email-layout--detail" : ""}`}>
           {/* Inbox Pane */}
           <aside className="tickets-inbox-pane">
             <div className="inbox-pane-header">
@@ -182,7 +184,7 @@ const TicketsManagement = () => {
                   key={ticket.id}
                   ticket={ticket}
                   isActive={selectedTicketId === ticket.id}
-                  onClick={() => setSelectedTicketId(ticket.id)}
+                  onClick={() => { setSelectedTicketId(ticket.id); setDetailOpen(true); }}
                   onDelete={handleDeleteTicket}
                 />
               ))}
@@ -199,6 +201,7 @@ const TicketsManagement = () => {
 
           {/* Details Pane */}
           <main className="tickets-detail-pane">
+            <Button variant="ghost" size="sm" className="tickets-back" iconLeft={<ArrowLeft size={14} />} onClick={() => setDetailOpen(false)}>Volver</Button>
             {isDetailsLoading && !selectedTicketDetails ? (
               <LoadingState label="Cargando detalles…" />
             ) : (

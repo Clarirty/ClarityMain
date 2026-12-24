@@ -211,3 +211,4 @@
 }
 [data-ui="app"] .ticket-ficha .select-control { height: var(--control-sm); font-size: var(--text-sm); }
 [data-ui="app"] .ticket-ficha .select-label { font-size: var(--text-xs); color: var(--text-secondary); }
+[data-ui="app"] .resolution-actions-bar { flex-wrap: wrap; }
