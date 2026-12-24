@@ -26,7 +26,7 @@ import { useInFlight } from "@/hooks/useInFlight";
  *
  * "Agregar a otra empresa" abre un diálogo sobre el panel, igual que en CompanyDetailPanel.
  */
-const UserDetailPanel = ({ userId, initialUser, companies, onClose, onChanged }) => {
+const UserDetailPanel = ({ userId, initialUser, companies, onClose, onChanged, onDeleted }) => {
   const toast = useToast();
   const [user, setUser] = useState(undefined); // undefined = cargando, null = no encontrado
   const [view, setView] = useState("detail"); // 'detail' | 'invite'
@@ -67,6 +67,7 @@ const UserDetailPanel = ({ userId, initialUser, companies, onClose, onChanged })
   const handleDeleteAccount = () => lock(async () => {
     try {
       await deleteUserAccount(userId);
+      onDeleted?.(userId);
       toast.success(`Se eliminó la cuenta de ${name}.`);
       onChanged?.();
       onClose();
