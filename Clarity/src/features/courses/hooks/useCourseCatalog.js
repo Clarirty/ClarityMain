@@ -104,6 +104,16 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }
     };
   }, [scoped, representatives, courses, reviewMode]);
 
+  // Los cursos solo traen competencias: su categoría sale de la taxonomía.
+  const skillCategories = useMemo(() => {
+    const map = new Map();
+    for (const item of management.taxonomy) {
+      const key = item.skill?.toLowerCase();
+      if (key && item.category) map.set(key, [...(map.get(key) || []), item.category]);
+    }
+    return map;
+  }, [management.taxonomy]);
+
   /* ── Lógica de Filtrado y Ordenamiento Avanzada ── */
   const filteredCourses = useMemo(() => {
     let result = representatives.filter((c) => {
@@ -114,7 +124,8 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }
         c.company_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (c.competencies || []).some((comp) => comp.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const matchCategory = categoryFilter === "" || categoryFilter === "Todas" || c.category_id === categoryFilter || c.category === categoryFilter;
+      const matchCategory = categoryFilter === "" || categoryFilter === "Todas" || c.category_id === categoryFilter || c.category === categoryFilter
+        || (c.competencies || []).some((comp) => skillCategories.get(comp.toLowerCase())?.includes(categoryFilter));
       const matchStatus = statusFilter === "" || (reviewMode && statusFilter !== "archived" ? c.review_status : c.status) === statusFilter;
       const matchReview = reviewMode || reviewFilter === "" || c.review_status === reviewFilter;
       const matchOwner = reviewMode || ownerFilter === "" || (ownerFilter === "own" ? !c.provider_id && !c.owner_company_id : ownerFilter === "companies" ? Boolean(c.owner_company_id) : c.provider_id === ownerFilter);
@@ -132,7 +143,7 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }
     });
 
     return result;
-  }, [representatives, searchQuery, categoryFilter, statusFilter, reviewFilter, ownerFilter, visibilityFilter, sortBy, reviewMode]);
+  }, [representatives, searchQuery, categoryFilter, statusFilter, reviewFilter, ownerFilter, visibilityFilter, sortBy, reviewMode, skillCategories]);
 
   // Solo una versión nueva en preparación a la vez (el servidor también lo exige).
   const canCreateVersion = (course) => !courses.some((c) => c.parent_course_id === course.id && c.review_status !== "approved");
