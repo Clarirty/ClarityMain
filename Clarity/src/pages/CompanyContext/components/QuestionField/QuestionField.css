@@ -39,13 +39,12 @@
 .context-question__example {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--cyan-500);
-  background: #f1f7ff;
-  border-radius: 0 var(--radius-md, 8px) var(--radius-md, 8px) 0;
-  font-size: 0.85rem;
+  border: 1px solid var(--border-default);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   line-height: 1.5;
-  color: #334155;
-  font-style: italic;
+  color: var(--text-secondary);
 }
 
 .context-question__example span {

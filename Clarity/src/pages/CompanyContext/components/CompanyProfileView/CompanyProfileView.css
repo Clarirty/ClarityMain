@@ -3,7 +3,7 @@
 .company-profile {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
 
 .company-profile__status {
@@ -12,8 +12,8 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--clr-text-muted);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
 }
 
 .company-profile__stats {
@@ -38,22 +38,22 @@
 
 /* ─── Tarjetas ───────────────────────────────────────────────── */
 .profile-card__icon {
-  color: var(--clr-primary);
+  color: var(--text-muted);
 }
 
 .profile-card__title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--clr-text-main);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
 }
 
 /* ─── Texto y listas ─────────────────────────────────────────── */
 .profile-text {
   margin: 0 0 var(--space-4);
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: var(--clr-text-main);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-primary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -68,9 +68,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
-  color: var(--clr-text-main);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
@@ -89,8 +89,8 @@
   grid-template-columns: 32px 1fr;
   column-gap: var(--space-4);
   padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--clr-border);
-  font-size: 0.9375rem;
+  border-bottom: 1px solid var(--border-default);
+  font-size: var(--text-sm);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -113,16 +113,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  background: rgba(79, 140, 255, 0.1);
-  color: var(--clr-primary);
-  font-size: 0.85rem;
-  font-weight: 700;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 .profile-objectives__meta {
-  font-size: 0.8rem;
-  color: var(--clr-text-muted);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 /* ─── Datos etiqueta / valor (como la ficha de empresa del panel de Usuarios) ─── */
@@ -142,24 +142,23 @@
 
 .profile-facts__row dt {
   flex-shrink: 0;
-  font-size: 0.8rem;
-  color: var(--clr-text-muted);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .profile-facts__row dd {
   margin: 0;
   text-align: right;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--clr-text-main);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
 /* Dato que falta dentro de un bloque que sí tiene información. */
 .profile-facts__row dd.profile-facts__missing {
-  font-weight: 400;
-  font-style: italic;
-  color: var(--clr-text-muted);
+  font-weight: var(--weight-regular);
+  color: var(--warning-fg);
 }
 
 @media (max-width: 1200px) {

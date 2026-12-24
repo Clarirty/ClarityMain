@@ -20,9 +20,9 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-5);
   padding-top: var(--space-4);
-  border-top: 1px solid var(--clr-border);
-  font-size: 0.75rem;
-  color: var(--clr-text-muted);
+  border-top: 1px solid var(--border-default);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
 }
 
 /* El encabezado queda pegado a su contenido (el margen por defecto es para páginas con una sola tabla). */
@@ -37,7 +37,7 @@
   border: 0;
   background: none;
   font: inherit;
-  color: var(--clr-primary);
+  color: var(--accent);
   cursor: pointer;
 }
 

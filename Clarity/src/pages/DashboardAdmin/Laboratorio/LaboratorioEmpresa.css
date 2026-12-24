@@ -1,10 +1,11 @@
-.company-lab { display: grid; gap: var(--space-4); }
+.company-lab { display: grid; gap: var(--space-5); }
 .company-lab > .section-header { margin-bottom: 0; }
-.company-lab__content { display: grid; gap: var(--space-5); }
-.company-lab__toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
-.company-lab__toolbar h2 { margin: 0; color: var(--ink-950); font-size: 1rem; }
-.company-lab__toolbar p { margin: var(--space-1) 0 0; color: var(--ink-500); font-size: .86rem; }
-.company-lab__toolbar label { display: flex; align-items: center; gap: var(--space-2); min-width: min(100%, 280px); padding: var(--space-2) var(--space-3); color: var(--ink-500); background: var(--white); border: 1px solid var(--ink-300); border-radius: var(--radius-md); }
-.company-lab__toolbar input { width: 100%; border: 0; outline: 0; color: var(--ink-950); font: inherit; font-size: .86rem; }
-.company-lab__error { margin: 0 0 var(--space-4); padding: var(--space-3); color: var(--danger); background: var(--danger-bg); border-radius: var(--radius-md); }
+.company-lab__content { display: grid; gap: var(--space-4); }
+.company-lab__toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-default); }
+.company-lab__toolbar h2 { margin: 0; color: var(--text-primary); font-size: var(--text-md); font-weight: var(--weight-semibold); }
+.company-lab__toolbar p { margin: var(--space-1) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.company-lab__toolbar label { display: flex; align-items: center; gap: var(--space-2); min-width: min(100%, 280px); height: var(--control-sm); padding: 0 var(--space-3); color: var(--text-muted); background: var(--surface-card); border: 1px solid var(--border-control); border-radius: var(--radius-sm); }
+.company-lab__toolbar label:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.company-lab__toolbar input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: var(--text-sm); }
+.company-lab__error { margin: 0 0 var(--space-4); padding: var(--space-3); color: var(--danger-fg); background: var(--danger-bg); border-radius: var(--radius-sm); font-size: var(--text-sm); }
 @media (max-width: 900px) { .company-lab__toolbar { align-items: stretch; flex-direction: column; } }
