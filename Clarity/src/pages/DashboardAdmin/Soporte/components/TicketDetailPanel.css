@@ -10,11 +10,6 @@
   padding: var(--space-4) var(--space-6) var(--space-5);
 }
 
-/* Arriba: el estado, a quién le llega y cerrar la solicitud. */
-.ticket-detail-panel__bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
-.ticket-detail-panel__hint { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; color: var(--text-muted); font-size: var(--text-xs); }
-.ticket-detail-panel__hint svg { flex: none; }
-
 /* La conversación: azul claro, con su propio scroll, y crece con el panel. */
 .ticket-detail-panel__thread {
   display: flex;
@@ -36,58 +31,35 @@
   scrollbar-color: var(--border-default) transparent;
 }
 
-/* El equipo la marcó como completada. */
-.ticket-detail-panel__resolved {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  color: var(--success-fg);
-  background: var(--success-bg);
-  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
-  border-radius: var(--radius-md);
-}
-.ticket-detail-panel__resolved > svg { flex: none; }
-.ticket-detail-panel__resolved > div { flex: 1; min-width: 200px; }
-.ticket-detail-panel__resolved strong { display: block; font-size: var(--text-sm); }
-.ticket-detail-panel__resolved p { margin: 2px 0 0; font-size: var(--text-xs); line-height: 1.45; }
-
-/* Abajo, siempre a la vista: la caja de mensaje con el botón dentro, como en un chat. */
-.ticket-detail-panel__composer { display: flex; flex-direction: column; gap: 6px; }
-.ticket-detail-panel__box {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--surface-card);
-  box-shadow: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-.ticket-detail-panel__box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+/* Abajo, siempre a la vista: «Responder» y sus acciones. */
+.ticket-detail-panel__composer { display: flex; flex-direction: column; gap: var(--space-3); }
+.ticket-detail-panel__box { display: flex; flex-direction: column; gap: var(--space-1); }
+.ticket-detail-panel__box > span { color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
 .ticket-detail-panel__box textarea {
-  flex: 1;
-  min-width: 0;
-  min-height: 24px;
-  max-height: 160px;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
+  width: 100%;
+  min-height: 80px;
+  max-height: 200px;
+  box-sizing: border-box;
+  padding: var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
   color: var(--text-primary);
   font: inherit;
   font-size: var(--text-sm);
   line-height: 1.5;
-  resize: none;
-  field-sizing: content;
-  overflow-y: auto;
+  resize: vertical;
 }
-.ticket-detail-panel__box textarea:focus { outline: none; }
+.ticket-detail-panel__box textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .ticket-detail-panel__box textarea::placeholder { color: var(--text-muted); }
-.ticket-detail-panel__box .btn { flex: none; }
+.ticket-detail-panel__actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }
+.ticket-detail-panel__tip { margin-right: auto; color: var(--text-muted); font-size: var(--text-2xs); }
 
-.ticket-detail-panel__tip { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; padding: 0 var(--space-2); color: var(--text-muted); font-size: var(--text-2xs); }
+/* Burbujas como en la captura: las propias a la derecha en azul claro, las de Clarity con borde; sin avatar ni ficha. */
+.ticket-detail-panel .ticket-thread__avatar,
+.ticket-detail-panel .ticket-thread__title,
+.ticket-detail-panel .ticket-thread__context { display: none; }
+.ticket-detail-panel .ticket-thread__message.is-mine .ticket-thread__bubble { border-color: var(--surface-selected); background: var(--surface-selected); color: var(--text-primary); }
 
 .ticket-detail-panel__closed {
   display: flex;
@@ -104,7 +76,5 @@
 @media (max-width: 560px) {
   .ticket-detail-panel { padding: var(--space-3) var(--space-4) var(--space-4); }
   .ticket-detail-panel__thread .ticket-thread { padding: var(--space-4); }
-  .ticket-detail-panel__hint { flex-basis: 100%; order: 3; }
 }
 
-@media (prefers-reduced-motion: reduce) { .ticket-detail-panel__box { transition: none; } }

@@ -27,11 +27,11 @@
 .admin-ticket-row__desc { overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); white-space: nowrap; text-overflow: ellipsis; }
 .admin-ticket-row__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); color: var(--text-muted); font-size: var(--text-xs); }
 .admin-ticket-row__count { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
-.admin-ticket-row--attention strong::after { content: " · requiere tu confirmación"; color: var(--warning-fg); font-weight: var(--weight-regular); font-size: var(--text-xs); }
+.admin-ticket-row__meta .badge { gap: var(--space-1); }
 
 @media (max-width: 640px) {
   .soporte-stats__item { padding: var(--space-3); }
-  .soporte-management__header .button { width: 100%; }
+  .soporte-management__header .btn { width: 100%; }
 }
 
 /* Lista y detalle lado a lado, como en la captura: lista compacta de 360 px y la conversación a la derecha. */

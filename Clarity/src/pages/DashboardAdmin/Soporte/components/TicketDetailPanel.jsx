@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Send, Info, Lock, Mail } from "lucide-react";
+import { Info, Lock } from "lucide-react";
 import { SlideOver, Badge, Button } from "@/components/ui";
 import { Alert, ConfirmActionModal, LoadingState, useToast } from "@/components/feedback";
 import { useAuth } from "@/auth/useAuth";
@@ -13,8 +13,8 @@ const MAX_REPLY = 2000;
 
 /**
  * TicketDetailPanel — seguimiento de una solicitud de soporte para el administrador, como un chat que ocupa todo el
- * panel: arriba el estado (y cerrar la solicitud), en medio la conversación con el equipo de Clarity, que abre con la
- * solicitud y su contexto, y abajo, siempre a la vista, la caja para responder. Cuando el equipo la marca como
+ * panel: la conversación con el equipo de Clarity, que abre con la solicitud, y abajo, siempre a la vista, la caja para
+ * responder y cerrar la solicitud. Cuando el equipo la marca como
  * completada, puede cerrarla o escribir para reabrirla.
  */
 export default function TicketDetailPanel({ ticketId, onClose, onChanged, inline = false }) {
@@ -85,33 +85,9 @@ export default function TicketDetailPanel({ ticketId, onClose, onChanged, inline
       {!ticket && !error && <LoadingState label="Cargando la solicitud…" />}
       {ticket && (
         <div className="ticket-detail-panel">
-          <div className="ticket-detail-panel__bar">
-            <Badge variant={ticket.statusVariant}>{ticket.status}</Badge>
-            <span className="ticket-detail-panel__hint">
-              <Mail size={14} aria-hidden="true" />
-              {isClosed ? "Conversación cerrada" : "El equipo de Clarity recibe tus mensajes por correo"}
-            </span>
-            {!isClosed && !isResolved && (
-              <Button size="sm" variant="ghost" iconLeft={<Lock size={14} />} onClick={() => setConfirmClose(true)} disabled={isSending}>
-                Cerrar solicitud
-              </Button>
-            )}
-          </div>
-
           <section className="ticket-detail-panel__thread" aria-label="Conversación">
             <TicketThread ticket={ticket} activity={ticket.activity} meId={user?.id} />
           </section>
-
-          {isResolved && (
-            <div className="ticket-detail-panel__resolved" role="status">
-              <CheckCircle2 size={20} aria-hidden="true" />
-              <div>
-                <strong>El equipo marcó esta solicitud como completada</strong>
-                <p>Si quedó resuelta, ciérrala. Si no, escribe abajo y la reabrimos.</p>
-              </div>
-              <Button size="sm" onClick={() => setConfirmClose(true)}>Cerrar solicitud</Button>
-            </div>
-          )}
 
           {isClosed ? (
             <p className="ticket-detail-panel__closed">
@@ -120,24 +96,27 @@ export default function TicketDetailPanel({ ticketId, onClose, onChanged, inline
             </p>
           ) : (
             <form className="ticket-detail-panel__composer" onSubmit={onSubmit}>
-              <div className="ticket-detail-panel__box">
+              <label className="ticket-detail-panel__box">
+                <span>Responder</span>
                 <textarea
-                  rows={1}
+                  rows={3}
                   maxLength={MAX_REPLY}
                   value={reply}
                   onChange={(event) => setReply(event.target.value)}
                   onKeyDown={onKeyDown}
                   aria-label={isResolved ? "¿Sigue el problema? Cuéntanos" : "Escribe un mensaje al equipo de Clarity"}
-                  placeholder={isResolved ? "¿Sigue el problema? Cuéntanos y la reabrimos…" : "Escribe un mensaje…"}
+                  placeholder={isResolved ? "¿Sigue el problema? Cuéntanos y la reabrimos…" : "Escribe tu respuesta"}
                 />
-                <Button type="submit" size="sm" loading={isSending} disabled={!reply.trim()} iconLeft={<Send size={15} />}>
+              </label>
+              <div className="ticket-detail-panel__actions">
+                <span className="ticket-detail-panel__tip">{reply.length > MAX_REPLY * 0.8 ? `${reply.length}/${MAX_REPLY}` : "Ctrl + Enter para enviar"}</span>
+                <Button size="sm" type="button" variant={isResolved ? "outline" : "ghost"} onClick={() => setConfirmClose(true)} disabled={isSending}>
+                  {isResolved ? "Confirmar y cerrar" : "Cerrar solicitud"}
+                </Button>
+                <Button type="submit" size="sm" loading={isSending} disabled={!reply.trim()}>
                   {isResolved ? "Enviar y reabrir" : "Enviar"}
                 </Button>
               </div>
-              <p className="ticket-detail-panel__tip">
-                <span>Ctrl + Enter para enviar</span>
-                {reply.length > MAX_REPLY * 0.8 && <span>{reply.length}/{MAX_REPLY}</span>}
-              </p>
             </form>
           )}
         </div>
@@ -175,6 +154,7 @@ export default function TicketDetailPanel({ ticketId, onClose, onChanged, inline
       size="lg"
       bodyClassName={ticket ? "ticket-detail-panel__body" : ""}
       title={ticket?.title || "Solicitud de soporte"}
+      badge={ticket ? <Badge variant={ticket.statusVariant}>{ticket.status}</Badge> : null}
       description={ticket ? `${ticket.reference} · ${ticket.categoryLabel} · enviada ${ticket.createdLabel}` : undefined}
     >
       {content}
