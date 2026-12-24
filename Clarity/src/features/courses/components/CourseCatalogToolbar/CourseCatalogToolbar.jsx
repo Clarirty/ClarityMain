@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { SectionHeader } from "@/components/layout";
 import { Alert } from "@/components/feedback";
 import { Input, Select } from "@/components/form";
-import { StatCard, Button } from "@/components/ui";
-import { Plus, Info, Clock, Search } from "lucide-react";
+import { StatCard, Button, Tabs } from "@/components/ui";
+import { Plus, Info, Clock, Search, OctagonAlert, TriangleAlert } from "lucide-react";
 import { REVIEW_STATUS } from "../../constants/courseConfig";
 import "./CourseCatalogToolbar.css";
 
@@ -27,7 +27,7 @@ const MANAGE_PILLS = [
 ];
 const REVIEW_PILLS = [{ value: "", label: "Todos" }, ...REVIEW_STATUS.map(({ value, label }) => ({ value: `status:${value}`, label }))];
 
-const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActions = null, context = null, taxonomy = [] }) => {
+const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActions = null, context = null, taxonomy = [], company = null }) => {
   const {
     searchQuery, setSearchQuery,
     categoryFilter, setCategoryFilter,
@@ -47,7 +47,11 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
   const canOpenCreate = reviewMode || (Boolean(context) && taxonomy.length > 0);
   const quotaFull = !reviewMode && Boolean(context) && !context.can_create;
   const [quotaNotice, setQuotaNotice] = useState(0);
+  // El admin de empresa ve el aviso del cupo siempre (abajo) y el botón queda inactivo cuando está lleno.
   const create = () => (quotaFull ? setQuotaNotice(value => value + 1) : onCreate());
+  const quota = context?.quota;
+  const left = quota ? quota.limit - quota.used : 0;
+  const quotaLow = Boolean(quota) && quota.limit > 0 && !quotaFull && left <= Math.max(3, Math.ceil(quota.limit * 0.3));
 
   const pills = reviewMode ? REVIEW_PILLS : MANAGE_PILLS.filter((pill) => !pill.developerOnly || isDeveloper);
   const activePill = statusFilter ? `status:${statusFilter}` : reviewFilter ? `review:${reviewFilter}` : visibilityFilter ? `visibility:${visibilityFilter}` : "";
@@ -61,9 +65,11 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
   return (
     <>
       <SectionHeader
-        title={reviewMode ? "Mis cursos" : "Contenido Educativo"}
+        title={company ? "Formación" : reviewMode ? "Mis cursos" : "Contenido Educativo"}
         subtitle={
-          reviewMode
+          company
+            ? `Cursos de ${company.name || "tu empresa"}`
+            : reviewMode
             ? "Crea tus cursos y envíalos a revisión. Clarity los aprueba antes de que lleguen a las empresas."
             : isCompanyAdmin
               ? "Cursos de tu empresa y los que Clarity pone a tu disposición."
@@ -71,20 +77,27 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
         }
         actions={<div className="course-catalog__actions">
           {extraActions}
-          <Button variant="primary" onClick={create} disabled={!canOpenCreate} iconLeft={<Plus size={18} />}>
+          <Button variant="primary" onClick={create} disabled={!canOpenCreate || Boolean(company && quotaFull)} iconLeft={<Plus size={18} />}>
             Crear curso
           </Button>
         </div>}
       />
 
-      {quotaNotice > 0 && quotaFull && (
+      {company && quotaFull && quota && (
+        <Alert variant="danger" className="course-catalog__review-alert" icon={<OctagonAlert size={18} />} title={quota.limit === 0 ? "Tu empresa aún no tiene cupo de cursos" : `Cupo agotado: usas ${quota.used} de ${quota.limit} cursos propios`}>
+          <span>No puedes crear otro hasta liberar un cupo o pedir ampliación. Tus borradores también cuentan.</span>
+          <Button variant="secondary" size="sm" onClick={company.onQuota}>Ver cupo</Button>
+        </Alert>
+      )}
+      {!company && quotaNotice > 0 && quotaFull && (
         <Alert key={quotaNotice} variant="warning" dismissible icon={<Info size={18} />} title={context.quota?.limit === 0 ? "Tu empresa aún no tiene cupo de cursos" : "Alcanzaste el límite de cursos"}>
           Pide más cupo con un ticket a Clarity. Puedes seguir editando tus cursos.
         </Alert>
       )}
-      {!reviewMode && isCompanyAdmin && context.quota?.limit > 0 && !quotaFull && context.quota.limit - context.quota.used <= Math.max(3, Math.ceil(context.quota.limit * 0.3)) && (
-        <Alert variant="warning" title={`Cursos propios usados: ${context.quota.used} / ${context.quota.limit}`}>
-          Quedan {context.quota.limit - context.quota.used}. Los borradores también cuentan.
+      {!reviewMode && isCompanyAdmin && quotaLow && (
+        <Alert variant="warning" className={company ? "course-catalog__review-alert" : ""} icon={<TriangleAlert size={18} />} title={`Cursos propios usados: ${quota.used} / ${quota.limit}`}>
+          <span>Quedan {left}. Los borradores también cuentan.</span>
+          {company && <Button variant="secondary" size="sm" onClick={company.onQuota}>Ver cupo</Button>}
         </Alert>
       )}
 
@@ -115,6 +128,11 @@ const CourseCatalogToolbar = ({ reviewMode, stats, filters, onCreate, extraActio
           {isDeveloper && <StatCard label="En revisión" value={stats.pendingReview} />}
           <StatCard label="Bloques creados" value={stats.totalBlocks} />
         </div>
+      )}
+
+      {company && (
+        <Tabs variant="line" ariaLabel="Cursos propios o disponibles" activeTab={company.scope} onChange={company.onScope}
+          tabs={[{ id: "own", label: "Cursos propios" }, { id: "catalog", label: "Catálogo disponible" }]} />
       )}
 
       <div className="course-catalog__filters" role="search">

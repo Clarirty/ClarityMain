@@ -163,11 +163,13 @@ describe("CursosManagement: catálogo", () => {
     await open([CLARITY, REQUIRED, { ...COMPANY_COURSE, status: "published", visibility: "public", access_mode: "suggested" }], { companyAccess: true });
     // Ya no hay botón "Asignar": el acceso se decide en cada curso.
     expect(byText("Asignar")).toHaveLength(0);
-    // Solo los cursos ajenos ofrecen "Acceso"; ninguno ajeno se puede gestionar ni eliminar.
-    expect(byText("Acceso")).toHaveLength(2);
-    expect(byText("Gestionar")).toHaveLength(0);
+    // Los propios van en su pestaña y se gestionan; los ajenos, en «Catálogo disponible», solo ofrecen "Acceso".
+    expect(byText("Acceso")).toHaveLength(0);
     expect(await menuOf("Curso de empresa")).toContain("Gestionar");
     await click(document.body);
+    await click(byText("Catálogo disponible")[0]);
+    expect(byText("Acceso")).toHaveLength(2);
+    expect(byText("Gestionar")).toHaveLength(0);
     // La tarjeta solo dice la visibilidad y si es obligatorio, sin el plazo.
     expect(container.textContent).toContain("Obligatorio");
     expect(container.textContent).not.toContain("30 días");

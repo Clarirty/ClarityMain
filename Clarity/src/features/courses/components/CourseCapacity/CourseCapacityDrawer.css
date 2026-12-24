@@ -1,3 +1,10 @@
 .course-capacity { display: flex; flex-direction: column; gap: var(--space-4); }
 .course-capacity__form { display: flex; flex-direction: column; gap: var(--space-3); }
 .course-capacity__hint { margin: 0; font-size: var(--text-xs); color: var(--text-muted); }
+
+.course-capacity__card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.course-capacity__card span { color: var(--text-muted); font-size: var(--text-xs); }
+.course-capacity__card strong { color: var(--text-primary); font: var(--type-kpi); font-variant-numeric: tabular-nums; }
+.course-capacity__bar { height: 6px; border-radius: var(--radius-sm); background: var(--surface-sunken); overflow: hidden; }
+.course-capacity__bar i { display: block; height: 100%; background: var(--accent); }
+.course-capacity__text { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }

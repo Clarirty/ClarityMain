@@ -9,3 +9,15 @@
 .course-access__note { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1.5; }
 .course-access__error { margin: 0; color: var(--danger-fg); font-size: var(--text-xs); }
 .course-access__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+/* Cómo se asigna: tarjetas separadas; la elegida con borde de acento y su marca. */
+.course-access .course-publication__fieldset legend { display: block; width: 100%; padding-bottom: var(--space-2); margin-bottom: var(--space-3); border-bottom: 1px solid var(--border-default); font-size: var(--text-md); }
+.course-access .course-publication__choices { gap: var(--space-3); border: 0; border-radius: 0; overflow: visible; background: transparent; }
+.course-access .course-publication__choice { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--border-control); border-radius: var(--radius-sm); }
+.course-access .course-publication__choice.is-selected { border: 2px solid var(--accent); padding: calc(var(--space-3) - 1px); }
+.course-access .course-publication__choice input { position: absolute; opacity: 0; pointer-events: none; }
+.course-access .course-publication__choice svg { grid-column: 1; margin: 0; }
+.course-access .course-publication__choice span { display: contents; }
+.course-access .course-publication__choice strong { grid-column: 2; grid-row: 1; }
+.course-access .course-publication__choice.is-selected strong::after { content: "✓"; display: inline-grid; place-items: center; width: 14px; height: 14px; margin-left: var(--space-2); border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-size: var(--text-2xs); line-height: 1; }
+.course-access .course-publication__choice small { grid-column: 1 / -1; margin: 0; }
+.course-access__actions { position: sticky; bottom: 0; padding: var(--space-3) 0; border-top: 1px solid var(--border-default); background: var(--surface-card); }

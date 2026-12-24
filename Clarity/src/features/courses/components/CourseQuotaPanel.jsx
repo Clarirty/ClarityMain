@@ -9,7 +9,7 @@ import { requestCourseQuota } from '../services/courseService';
 
 const DEFAULT_MESSAGE = 'Necesitamos ampliar el cupo de cursos propios de nuestra empresa.';
 
-function QuotaRequestDialog({ onSent, onClose }) {
+export function QuotaRequestDialog({ onSent, onClose }) {
   const toast = useToast();
   const { run, busy: isSaving } = useInFlight();
   const [requestKey] = useState(() => crypto.randomUUID());

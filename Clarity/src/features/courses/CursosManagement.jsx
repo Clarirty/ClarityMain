@@ -13,6 +13,7 @@ import CourseActionDialogs from "./components/CourseActionDialogs/CourseActionDi
 import CourseAccessPanel from "./components/CourseAccessPanel/CourseAccessPanel";
 import CourseImportActions from "./components/CourseImport/CourseImportPanel";
 import CourseCapacityDrawer from "./components/CourseCapacity/CourseCapacityDrawer";
+import CompanyQuotaDrawer from "./components/CourseCapacity/CompanyQuotaDrawer";
 import { useCourseCatalog } from "./hooks/useCourseCatalog";
 import { useCourseActions } from "./hooks/useCourseActions";
 import { useAuth } from "@/auth/useAuth";
@@ -48,10 +49,13 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [accessCourse, setAccessCourse] = useState(null);
   const [capacityOpen, setCapacityOpen] = useState(false);
+  // Solo el admin de empresa: cursos propios o catálogo disponible, y el cajón de su cupo.
+  const [scope, setScope] = useState("own");
+  const [quotaOpen, setQuotaOpen] = useState(false);
   const toast = useToast();
   const { run, busy: isOpening } = useInFlight();
 
-  const catalog = useCourseCatalog({ api, loadTaxonomy, reviewMode });
+  const catalog = useCourseCatalog({ api, loadTaxonomy, reviewMode, scope: companyAccess ? scope : null });
 
   /* ── Funciones de Navegación de Vistas ── */
   const goCatalog = () => {
@@ -144,7 +148,10 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         ) : null}
         context={catalog.context}
         taxonomy={catalog.taxonomy}
+        company={companyAccess ? { name: user?.company, scope, onScope: setScope, onQuota: () => setQuotaOpen(true) } : null}
       />
+
+      {companyAccess && quotaOpen && catalog.context?.quota && <CompanyQuotaDrawer quota={catalog.context.quota} onClose={() => setQuotaOpen(false)} />}
 
       {isClarity && capacityOpen && <CourseCapacityDrawer companies={catalog.context.companies || []} onChanged={catalog.loadCourses} onClose={() => setCapacityOpen(false)} />}
 

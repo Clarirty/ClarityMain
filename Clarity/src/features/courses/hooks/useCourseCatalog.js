@@ -20,7 +20,7 @@ const ignoreMissingNeeds = (error) => {
  * Fuera del panel de proveedor (`reviewMode`) carga además el contexto de gestión por empresa
  * (cupo, empresas, puede crear), las necesidades de contenido y las competencias del catálogo.
  */
-export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
+export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }) {
   const toast = useToast();
   const { getCourses } = api;
 
@@ -77,7 +77,9 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
 
   /* ── Cursos y sus versiones: para el usuario es un solo curso, con una tarjeta ── */
   const families = useMemo(() => groupCourseFamilies(courses), [courses]);
-  const representatives = useMemo(() => families.map((family) => family.representative), [families]);
+  // El admin de empresa separa sus cursos de los que solo puede poner a disposición (`can_manage` en falso).
+  const scoped = useMemo(() => (scope ? families.filter((family) => (family.representative.can_manage === false) === (scope === "catalog")) : families), [families, scope]);
+  const representatives = useMemo(() => scoped.map((family) => family.representative), [scoped]);
   const familyByCourseId = useMemo(() => new Map(families.flatMap((family) => family.versions.map((version) => [version.id, family]))), [families]);
 
   // Opciones del filtro por proveedor: "Clarity" (cursos propios) y cada proveedor que tiene cursos.
@@ -91,13 +93,13 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
   /* ── Estadísticas derivadas (por curso, no por versión) ── */
   const stats = useMemo(() => {
     return {
-      total:       families.length,
-      published:   families.filter((family) => family.current).length,
-      drafts:      families.filter((family) => !family.current && family.representative.status === "draft").length,
+      total:       scoped.length,
+      published:   scoped.filter((family) => family.current).length,
+      drafts:      scoped.filter((family) => !family.current && family.representative.status === "draft").length,
       totalBlocks: representatives.reduce((acc, curr) => acc + lessonCount(curr), 0),
       pendingReview: courses.filter((c) => c.provider_id && c.review_status === "in_review").length,
     };
-  }, [families, representatives, courses]);
+  }, [scoped, representatives, courses]);
 
   /* ── Lógica de Filtrado y Ordenamiento Avanzada ── */
   const filteredCourses = useMemo(() => {
