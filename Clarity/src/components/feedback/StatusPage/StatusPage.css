@@ -1,140 +1,39 @@
+/* ═══ StatusPage del rediseño ═══ Plana: sin anillos, número gigante ni sombras. */
 .status-page {
-  --status-accent: var(--clr-brand-primary);
-
   min-height: 100vh;
-  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
-  background: var(--clr-bg-light);
-  padding: var(--space-10) var(--space-5);
-  text-align: center;
-  position: relative;
-  overflow: hidden;
+  background: var(--surface-page);
+  color: var(--text-primary);
 }
+.status-page-top { padding: var(--space-6) var(--space-8); }
+.status-page-brand { display: inline-flex; border-radius: var(--radius-sm); }
+.status-page-brand:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.status-page-brand-logo { display: block; height: 40px; width: auto; }
 
-.status-page-brand {
-  position: absolute;
-  top: 28px;
-  left: 28px;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--clr-text-main-light);
-}
-
-.status-page-brand-logo {
-  display: block;
-  height: 52px;
-  width: auto;
-}
-
-/* El escenario del número: un anillo punteado girando despacio detrás, el
-   número gigante en el medio, y la insignia de ícono superpuesta en la
-   esquina — la composición completa hace de protagonista visual en vez de
-   un ícono chico arriba de un texto. */
-.status-page-stage {
-  position: relative;
-  width: 260px;
-  height: 260px;
+.status-page-body {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* El anillo exterior sobresale 28px de esta caja (ver .status-page-ring--outer,
-     inset:-28px) — sin este margen extra, ese sobresaliente termina pisando
-     el título de abajo en vez de dejar aire real entre los dos. */
-  margin-bottom: var(--space-10);
+  padding: var(--space-6) var(--space-4) var(--space-16);
 }
+.status-page-block { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 
-.status-page-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px dashed color-mix(in srgb, var(--status-accent) 30%, transparent);
-  animation: status-page-spin 40s linear infinite;
-}
-
-.status-page-ring--outer {
-  inset: -28px;
-  border-color: color-mix(in srgb, var(--status-accent) 14%, transparent);
-  animation-duration: 60s;
-  animation-direction: reverse;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-page-ring {
-    animation: none;
-  }
-}
-
-@keyframes status-page-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.status-page-number {
+.status-page-code {
   margin: 0;
-  font-size: clamp(5rem, 14vw, 8rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--status-accent);
-  font-variant-numeric: tabular-nums;
+  padding: 1px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono, "Fira Code", monospace);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
+.status-page-title { margin: 0; font: var(--weight-semibold) var(--text-2xl)/var(--leading-snug) var(--font-main); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+.status-page-description { margin: 0; font-size: var(--text-sm); line-height: var(--leading-normal); color: var(--text-secondary); }
+.status-page-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-1); }
 
-.status-page-badge {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 60px;
-  height: 60px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-pill);
-  background: var(--clr-surface-light);
-  color: var(--status-accent);
-  border: 1px solid var(--clr-border-light);
-  box-shadow: var(--shadow-light-lg);
-}
-
-.status-page-title {
-  margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--clr-text-main-light);
-  letter-spacing: -0.01em;
-}
-
-.status-page-description {
-  margin: 0 0 var(--space-3);
-  max-width: 380px;
-  font-size: 0.95rem;
-  color: var(--clr-text-muted-light);
-  line-height: 1.6;
-}
-
-.status-page-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-@media (max-width: 480px) {
-  .status-page-stage {
-    width: 200px;
-    height: 200px;
-  }
-
-  .status-page-brand {
-    position: static;
-    margin-bottom: var(--space-6);
-  }
+@media (max-width: 767px) {
+  .status-page-top { padding: var(--space-4); }
+  .status-page-body { align-items: flex-start; padding-top: var(--space-12); }
 }

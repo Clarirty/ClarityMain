@@ -2,7 +2,7 @@
 .dashboard-card {
   background: var(--surface-card);
   border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
   overflow: hidden;
   min-width: 0;
 }
@@ -54,3 +54,10 @@
 .dashboard-icon-tile--primary { color: var(--blue-700); }
 .dashboard-icon-tile--violet  { color: var(--cyan-700); }
 .dashboard-icon-tile--success { color: var(--success-fg); }
+
+/* Rediseño: cabecera blanca con título y línea; sin ícono teñido. */
+[data-ui="app"] .dashboard-card { border-radius: var(--radius-lg); }
+[data-ui="app"] .dashboard-card__header { padding: var(--space-3) var(--space-4); background: transparent; }
+[data-ui="app"] .dashboard-card__header .dashboard-icon-tile { display: none; }
+[data-ui="app"] .dashboard-card__subtitle { color: var(--text-secondary); }
+[data-ui="app"] .dashboard-icon-tile { width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-secondary); }

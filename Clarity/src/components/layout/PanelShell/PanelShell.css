@@ -1,0 +1,50 @@
+/* ═══ Estructura de los paneles ═══ */
+.panel-shell {
+  min-height: 100vh;
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+
+.panel-shell__main {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin-left: var(--sidebar-width);
+  min-width: 0;
+}
+
+.panel-shell__content {
+  flex: 1;
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--space-8));
+  margin: 0 auto;
+  padding: var(--space-8);
+  min-width: 0;
+}
+.panel-shell__content:focus { outline: none; }
+.panel-shell__content h1:focus { outline: none; }
+
+.panel-shell__skip {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-toast);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.panel-shell__skip:focus { transform: none; outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .panel-shell__main { margin-left: var(--sidebar-rail, 64px); }
+  .panel-shell__content { padding: var(--space-6); max-width: calc(var(--content-max) + 2 * var(--space-6)); }
+}
+@media (max-width: 767px) {
+  .panel-shell__main { margin-left: 0; }
+  .panel-shell__content { padding: var(--space-4); }
+}

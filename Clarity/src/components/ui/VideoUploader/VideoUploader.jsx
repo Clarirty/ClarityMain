@@ -41,11 +41,13 @@ const VideoUploader = ({ value = {}, onChange, onRemove }) => {
   };
 
   const handleApply = () => {
-    const trimmedUrl = inputUrl.trim();
-    if (!trimmedUrl) {
+    const typedUrl = inputUrl.trim();
+    if (!typedUrl) {
       setError("La URL no puede estar vacía.");
       return;
     }
+    // El servidor exige http(s): un enlace pegado sin él se completa aquí.
+    const trimmedUrl = /^https?:\/\//i.test(typedUrl) ? typedUrl : `https://${typedUrl}`;
 
     const provider = detectProvider(trimmedUrl);
     if (!provider) {

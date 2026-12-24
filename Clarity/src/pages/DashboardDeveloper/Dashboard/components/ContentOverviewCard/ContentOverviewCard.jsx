@@ -1,81 +1,49 @@
 import React from "react";
-import { ProgressBar, Badge } from "@/components/ui";
-import { BookOpen, GraduationCap, Building2 } from "lucide-react";
-import { plural } from "@/lib/plural";
-import DashboardCard, { IconTile } from "../DashboardCard/DashboardCard";
+import { Badge } from "@/components/ui";
+import { SectionBlock } from "@/components/layout";
+import DashboardCard from "../DashboardCard/DashboardCard";
 import "./ContentOverviewCard.css";
 
+const Facts = ({ title, rows }) => (
+  <DashboardCard title={title}>
+    <dl className="content-overview__facts">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <dt>{row.label}</dt>
+          <dd>{row.badge ? <Badge variant={row.badge}>{row.value}</Badge> : row.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </DashboardCard>
+);
+
 /**
- * ContentOverviewCard — Resumen visual del estado de contenidos y entidades de la plataforma.
- * Muestra el avance de cursos, diagnósticos del laboratorio y organizaciones registradas.
- *
- * @param {Object} metrics - Métricas de cursos, exámenes y empresas
+ * ContentOverviewCard — «Pulso de contenido y plataforma», como en la captura: tres tarjetas de pares dato–valor
+ * (catálogo, laboratorio y organizaciones) con lo que ya trae /dashboard/metrics. Es informativo: lo urgente va arriba.
  */
 const ContentOverviewCard = ({ metrics = {} }) => {
   const courses = metrics.courses || {};
-
-  const totalCourses = courses.total ?? 0;
-  const publishedCourses = courses.published ?? 0;
-  const draftCourses = courses.draft ?? 0;
-  const examsCount = courses.examsCount ?? 0;
-  const totalCompanies = metrics.companies?.total ?? 0;
-
-  const publishRate = totalCourses > 0 ? Math.round((publishedCourses / totalCourses) * 100) : 0;
-
+  const total = courses.total ?? 0;
+  const published = courses.published ?? 0;
+  const drafts = courses.draft ?? 0;
   return (
-    <DashboardCard
-      title="Pulso de contenido y plataforma"
-      subtitle="Salud del catálogo, el laboratorio y las organizaciones"
-      action={<Badge variant="neutral">LMS</Badge>}
-    >
-      <div className="content-overview__body">
-        {/* 1. Publicación de cursos */}
-        <div className="content-overview__row">
-          <IconTile tone="primary"><BookOpen size={18} /></IconTile>
-          <div className="content-overview__main">
-            <div className="content-overview__line">
-              <span className="content-overview__title">Cursos en catálogo</span>
-              <span className="content-overview__value">
-                <strong>{publishedCourses}</strong> / {totalCourses} publicados
-              </span>
-            </div>
-            <ProgressBar value={publishRate} size="sm" variant="success" className="content-overview__progress" />
-            <div className="content-overview__line content-overview__line--footer">
-              <span>{publishRate}% listos para alumnos</span>
-              {draftCourses > 0 && <Badge variant="warning" dot={false}>{plural(draftCourses, "borrador", "borradores")}</Badge>}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Exámenes diagnósticos del laboratorio */}
-        <div className="content-overview__row">
-          <IconTile tone="violet"><GraduationCap size={18} /></IconTile>
-          <div className="content-overview__main">
-            <div className="content-overview__line">
-              <span className="content-overview__title">Diagnósticos en laboratorio</span>
-              <Badge variant="purple">{plural(examsCount, "examen", "exámenes")}</Badge>
-            </div>
-            <span className="content-overview__description">
-              Evaluaciones de competencias por cargo asistidas por IA
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Empresas registradas */}
-        <div className="content-overview__row">
-          <IconTile tone="success"><Building2 size={18} /></IconTile>
-          <div className="content-overview__main">
-            <div className="content-overview__line">
-              <span className="content-overview__title">Empresas activas</span>
-              <Badge variant="success">{plural(totalCompanies, "vinculada", "vinculadas")}</Badge>
-            </div>
-            <span className="content-overview__description">
-              Organizaciones con alumnos y administradores activos
-            </span>
-          </div>
-        </div>
+    <SectionBlock title="Pulso de contenido y plataforma" action={<span className="content-overview__note">Informativo</span>} className="content-overview">
+      <div className="content-overview__grid">
+        <Facts title="Catálogo" rows={[
+          { label: "Cursos publicados", value: published },
+          { label: "En borrador", value: drafts, badge: drafts > 0 ? "warning" : null },
+          { label: "Total de cursos", value: total },
+          { label: "Listos para alumnos", value: `${total > 0 ? Math.round((published / total) * 100) : 0} %` },
+        ]} />
+        <Facts title="Laboratorio" rows={[
+          { label: "Exámenes diagnósticos", value: courses.examsCount ?? 0 },
+        ]} />
+        <Facts title="Organizaciones" rows={[
+          { label: "Empresas activas", value: metrics.companies?.active ?? 0 },
+          { label: "Usuarios activos", value: metrics.users?.active ?? 0 },
+        ]} />
       </div>
-    </DashboardCard>
+    </SectionBlock>
   );
 };
 

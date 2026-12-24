@@ -20,3 +20,8 @@
   margin-top: 2px;
   color: var(--accent);
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+[data-ui="app"] .check-list { gap: var(--space-1); }
+[data-ui="app"] .check-list__item { gap: var(--space-2); padding: var(--space-1) 0; font-size: var(--text-sm); }
+[data-ui="app"] .check-list__icon { color: var(--success-fg); width: 16px; height: 16px; }

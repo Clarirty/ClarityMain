@@ -167,3 +167,59 @@
   display: inline-flex;
   align-items: center;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══════════════════════════
+   La landing usa este mismo componente y no cambia: todo lo de abajo está
+   acotado a la app. Botón plano: sin sombra, sin elevación al pasar el mouse,
+   esquinas de --radius-md (4 px) y foco con anillo sólido. «outline» se ve como
+   el secundario del diseño; «success» conserva su color de texto. */
+[data-ui="app"] .btn {
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+[data-ui="app"] .btn:hover:not(:disabled),
+[data-ui="app"] .btn:active:not(:disabled) { transform: none; box-shadow: none; }
+[data-ui="app"] .btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); box-shadow: none; }
+
+[data-ui="app"] .btn--sm { height: var(--control-sm); padding: 0 var(--space-3); font-size: var(--text-sm); border-radius: var(--radius-md); }
+[data-ui="app"] .btn--md { height: var(--control-md); padding: 0 var(--space-4); font-size: var(--text-sm); }
+[data-ui="app"] .btn--lg { height: var(--control-lg); padding: 0 var(--space-5); font-size: var(--text-md); border-radius: var(--radius-md); }
+
+[data-ui="app"] .btn--primary { background: var(--accent); color: var(--text-on-accent); }
+[data-ui="app"] .btn--primary:hover:not(:disabled) { background: var(--accent-hover); }
+[data-ui="app"] .btn--primary:active:not(:disabled) { background: var(--accent-press); }
+
+[data-ui="app"] .btn--secondary,
+[data-ui="app"] .btn--outline { background: var(--surface-card); border-color: var(--border-strong); color: var(--text-primary); }
+[data-ui="app"] .btn--secondary:hover:not(:disabled),
+[data-ui="app"] .btn--outline:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-control); color: var(--text-primary); }
+[data-ui="app"] .btn--secondary:active:not(:disabled),
+[data-ui="app"] .btn--outline:active:not(:disabled) { background: var(--surface-sunken); }
+
+[data-ui="app"] .btn--ghost { background: transparent; color: var(--text-secondary); }
+[data-ui="app"] .btn--ghost:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text-primary); }
+[data-ui="app"] .btn--ghost:active:not(:disabled) { background: var(--border-default); }
+
+[data-ui="app"] .btn--danger { background: var(--danger-solid); border-color: transparent; color: var(--text-on-danger); }
+[data-ui="app"] .btn--danger:hover:not(:disabled),
+[data-ui="app"] .btn--danger:active:not(:disabled) { background: var(--danger-solid-hover); color: var(--text-on-danger); }
+
+[data-ui="app"] .btn--success { background: var(--surface-card); border-color: var(--border-strong); color: var(--success-fg); }
+[data-ui="app"] .btn--success:hover:not(:disabled) { background: var(--success-bg); border-color: var(--success-fg); color: var(--success-fg); }
+
+/* Deshabilitado: gris plano y legible, no transparencia. Cargando conserva el color de su variante. */
+[data-ui="app"] .btn:disabled:not(.btn--loading) {
+  opacity: 1;
+  background: var(--surface-sunken);
+  border-color: var(--border-default);
+  color: var(--text-muted);
+}
+[data-ui="app"] .btn--loading { opacity: 1; cursor: progress; }
+[data-ui="app"] .btn__spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; }

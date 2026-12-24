@@ -121,6 +121,7 @@ const CargoConflict = () => {
 
   return (
     <div className="cargo-conflict-page theme-light">
+      <img src="/assets/logo/logo-horizontal-light.svg" alt="Clarity Learning" className="cargo-conflict-brand" />
       <div className="cargo-conflict-icon">
         <AlertTriangle size={26} />
       </div>

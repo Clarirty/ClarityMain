@@ -69,7 +69,8 @@ describe("Por cargo: detalle del banco", () => {
   it("abre en Resumen: origen, competencias como etiquetas y el contexto de la empresa usado", async () => {
     await open();
     const text = panel().textContent;
-    expect(text).toContain("Banco: Vendedor");
+    expect(text).toContain("Vendedor");
+    expect(text).toContain("Banco de preguntas");
     expect(text).toContain("Laura");
     expect(text).toContain("Botón «Generar exámenes base»");
     expect(text).toContain("Con contexto de la empresa");
@@ -208,6 +209,7 @@ describe("Por cargo: exámenes reales entregados", () => {
   it("la fila de cada cargo dice cuántos exámenes se entregaron y cuántas personas esperan", async () => {
     const positions = [{ positionKey: "vendedor", name: "Vendedor", people: 3, state: "ready", bank: { id: "b1", status: "ready", usesContext: true, variants: { expected: 2, ready: 2 } }, delivered: 2, waiting: 1 }];
     await render(makeBanks({ overview: { company: { id: "c1", name: "Andina" }, context: { used: true, reason: null, source: "profile" }, autoPublish: { enabled: true }, quota: { pausedUntil: null }, queue: { pending: 0, failed: 0 }, positions } }));
-    expect(document.body.textContent).toContain("3 personas · 2 exámenes entregados · 1 esperando");
+    expect(document.body.textContent).toContain("2 exámenes entregados · 1 esperando");
+    expect(document.body.querySelector("tbody td.col-num").textContent).toBe("3");
   });
 });

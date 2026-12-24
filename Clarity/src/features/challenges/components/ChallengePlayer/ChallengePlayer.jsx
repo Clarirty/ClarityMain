@@ -3,6 +3,8 @@ import { Eye, Info, RotateCcw } from "lucide-react";
 import { Alert, LoadingState } from "@/components/feedback";
 import { Button, EmptyState } from "@/components/ui";
 import ChallengeShell from "../ChallengeShell/ChallengeShell";
+import ChallengeIntro from "../ChallengeIntro/ChallengeIntro";
+import ChallengeContextDrawer from "../ChallengeContextDrawer/ChallengeContextDrawer";
 import { CHALLENGE_ENGINES } from "../../engines";
 import { answerChallenge, getChallenge, previewChallenge, restartChallenge } from "../../services/challengeService";
 import { notifyPractice } from "@/features/streak/services/streakService";
@@ -25,6 +27,8 @@ const ChallengePlayer = ({ challengeId, mode = "learner", onExit }) => {
   const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [started, setStarted] = useState(false); // la portada se muestra solo en un intento sin empezar
+  const [contextOpen, setContextOpen] = useState(false);
   const runsSeen = useRef(null); // intentos terminados que ya se contaron para la racha
 
   useEffect(() => {
@@ -37,6 +41,8 @@ const ChallengePlayer = ({ challengeId, mode = "learner", onExit }) => {
         setLearner(data.learner || null);
         setAnswers([]);
         runsSeen.current = data.challenge?.progress?.runs ?? 0;
+        const view = data.challenge?.view;
+        setStarted(Boolean(view?.result || view?.transcript?.length || view?.answered?.length));
         setLoadError("");
       })
       .catch((cause) => { if (!cancelled) setLoadError(cause.message || "No pudimos cargar el desafío."); })
@@ -99,32 +105,58 @@ const ChallengePlayer = ({ challengeId, mode = "learner", onExit }) => {
     );
   }
 
-  const { Main, Aside } = engine;
+  const { Main } = engine;
+  const { view } = challenge;
+  const segments = engine.segments(view);
+  const finished = Boolean(view.result);
+  const decisions = challenge.engine === "decisions";
   return (
     <ChallengeShell
-      challenge={challenge}
-      segments={engine.segments(challenge.view)}
-      stepLabel={engine.stepLabel(challenge.view)}
+      label={`Desafío: ${challenge.title}`}
+      segments={finished ? { total: 1, done: 1 } : started ? segments : { total: 1, done: 0 }}
+      stepLabel={started ? engine.stepLabel(view) : "Sin empezar"}
+      phase={!started ? "Portada" : finished ? "Resultado" : engine.phase}
+      wide={decisions && started && !finished}
       onExit={onExit}
       exitLabel={preview ? "Salir de la vista previa" : "Salir del desafío"}
       tag={preview && (
-        <span className="challenge-shell__tag" title="Así lo verá cada persona. Se corrige igual, pero no se guarda nada.">
+        <p className="challenge-shell__tag" title="Así lo verá cada persona. Se corrige igual, pero no se guarda nada.">
           <Eye size={14} aria-hidden="true" />
-          Vista previa · no se guarda
-        </span>
+          <span>Vista previa · no se guarda</span>
+        </p>
       )}
-      aside={<Aside view={challenge.view} progress={challenge.progress} />}
     >
       {actionError && <Alert variant="danger">{actionError}</Alert>}
-      <Main
-        key={`${challenge.id}:${challenge.version}`}
-        view={challenge.view}
-        busy={busy}
-        onAnswer={handleAnswer}
-        onRestart={handleRestart}
-        onExit={onExit}
-        onFinished={handleFinished}
-      />
+      {!started ? (
+        <>
+          <ChallengeIntro challenge={challenge} onStart={() => setStarted(true)} onContext={() => setContextOpen(true)} />
+          <ChallengeContextDrawer
+            isOpen={contextOpen}
+            challenge={challenge}
+            onClose={() => setContextOpen(false)}
+            onStart={() => { setContextOpen(false); setStarted(true); }}
+          />
+        </>
+      ) : (
+        <>
+          {!finished && (decisions ? (
+            <>
+              <h1 className="challenge-full__title">{challenge.title}</h1>
+              <p className="challenge-full__lead">{challenge.intro}</p>
+            </>
+          ) : <h1 className="challenge-full__title--hidden">{challenge.title}</h1>)}
+          <Main
+            key={`${challenge.id}:${challenge.version}`}
+            view={view}
+            progress={challenge.progress}
+            busy={busy}
+            onAnswer={handleAnswer}
+            onRestart={handleRestart}
+            onExit={onExit}
+            onFinished={handleFinished}
+          />
+        </>
+      )}
     </ChallengeShell>
   );
 };

@@ -1,65 +1,66 @@
 import React from 'react';
-import { BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, Clock, LoaderCircle } from 'lucide-react';
+import { Badge } from '@/components/ui';
+import { SectionBlock } from '@/components/layout';
 import './ActiveCoursesTable.css';
 
-/**
- * ActiveCoursesTable — Tabla que lista los cursos actualmente en progreso por el empleado.
- *
- * @param {Array} courses - Lista de cursos activos
- */
-const ActiveCoursesTable = ({ courses }) => {
-  const getStatusLabel = (status) => {
-    const s = (status || '').toLowerCase();
-    if (s === 'ongoing') return 'En curso';
-    if (s === 'completed') return 'Completado';
-    return status;
-  };
+const shortDate = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' }).format(new Date(value)).replace(' de ', ' ').replace('.', '');
+const SOON_DAYS = 7;
 
+const statusOf = (course, now) => {
+  if ((course.status || '').toLowerCase() === 'completed') return { label: 'Completado', variant: 'success', Icon: CheckCircle2 };
+  if (course.dueAt && Date.parse(course.dueAt) < now) return { label: 'Vencido', variant: 'danger', Icon: Clock };
+  if (course.dueAt && Date.parse(course.dueAt) - now <= SOON_DAYS * 86400000) return { label: 'Por vencer', variant: 'warning', Icon: Clock };
+  return { label: 'En curso', variant: 'info', Icon: LoaderCircle };
+};
+
+/**
+ * Cursos del empleado: nombre, avance, vencimiento y estado. El avance viene del catálogo de aprendizaje
+ * (`progress`: id de inscripción → porcentaje); si todavía no llegó, se muestra un guion.
+ */
+const ActiveCoursesTable = ({ courses, progress = {} }) => {
+  const [now] = React.useState(() => Date.now());
   return (
-    <div className="panel-card active-courses-container">
-      <h3>Cursos Activos</h3>
-      <div className="table-responsive">
-        <table className="courses-table">
-          <thead>
-            <tr>
-              <th>Nombre del Curso</th>
-              <th>Origen</th>
-              <th>Vence</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            {courses.length === 0 ? (
+    <SectionBlock title="Cursos activos" action={<Link to="/employee/cursos">Ver todos</Link>}>
+      <div className="panel-card panel-card--flush">
+        {courses.length === 0 ? (
+          <div className="dashboard-data-empty">Aún no tienes cursos inscritos.</div>
+        ) : (
+          <table className="courses-table">
+            <thead>
               <tr>
-                <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: 'var(--ink-500)' }}>
-                  Aún no tienes cursos inscritos.
-                </td>
+                <th scope="col">Curso</th>
+                <th scope="col">Avance</th>
+                <th scope="col">Vence</th>
+                <th scope="col">Estado</th>
               </tr>
-            ) : (
-              courses.map((course) => (
-                <tr key={course.id}>
-                  <td>
-                    <div className="course-name-cell">
-                      <div className="course-icon-badge">
-                        <BookOpen size={16} />
-                      </div>
-                      <span className="course-title-text">{course.name}</span>
-                    </div>
-                  </td>
-                  <td className="lessons-text">{course.origin}</td>
-                  <td className="lessons-text">{course.dueAt ? new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(course.dueAt)) : 'Sin vencimiento'}</td>
-                  <td>
-                    <span className={`status-badge status-badge--${course.status.toLowerCase()}`}>
-                      {getStatusLabel(course.status)}
-                    </span>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {courses.map(course => {
+                const status = statusOf(course, now);
+                const percent = course.status === 'Completed' ? 100 : progress[course.id];
+                return (
+                  <tr key={course.id}>
+                    <td className="courses-table__name">{course.name}</td>
+                    <td data-label="Avance">
+                      {percent === undefined ? <span className="courses-table__muted">—</span> : (
+                        <span className="courses-table__progress">
+                          <span className="courses-table__track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={`Avance de ${course.name}`}><span style={{ width: `${percent}%` }} /></span>
+                          <span className="courses-table__percent">{percent} %</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="courses-table__num" data-label="Vence">{course.dueAt ? shortDate(course.dueAt) : 'Sin fecha'}</td>
+                    <td data-label="Estado"><Badge variant={status.variant} dot={false}><status.Icon size={12} aria-hidden="true" />{status.label}</Badge></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </div>
-    </div>
+    </SectionBlock>
   );
 };
 

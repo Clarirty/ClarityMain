@@ -18,3 +18,16 @@
 .multi-search__chip button { display: grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0; color: var(--text-secondary); background: transparent; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
 .multi-search__chip button:hover { color: var(--danger); background: var(--surface-card); }
 .multi-search__chip button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Fichas elegidas: etiquetas rectas y neutras (Tag), no píldoras azules. */
+[data-ui="app"] .multi-search { gap: var(--space-2); }
+[data-ui="app"] .multi-search__option-icon { background: var(--surface-selected); color: var(--accent-soft-fg); font-weight: var(--weight-semibold); }
+[data-ui="app"] .multi-search__chip { min-height: 28px; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-sm); font-weight: var(--weight-medium); }
+[data-ui="app"] .multi-search__chip.is-invalid { border-color: var(--danger-fg); }
+[data-ui="app"] .multi-search__chip-icon { color: var(--text-muted); }
+[data-ui="app"] .multi-search__chip small { background: var(--surface-sunken); border-radius: var(--radius-sm); }
+[data-ui="app"] .multi-search__chip button { border-radius: var(--radius-sm); color: var(--text-muted); }
+[data-ui="app"] .multi-search__chip button:hover { color: var(--danger-fg); background: var(--surface-sunken); }
+[data-ui="app"] .multi-search__chip button:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+@media (pointer: coarse) { [data-ui="app"] .multi-search__chip button { width: 40px; height: 40px; } }

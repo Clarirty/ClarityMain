@@ -13,9 +13,11 @@ const ServerError = () => (
     code="500"
     icon={<AlertTriangle size={26} />}
     title="Algo salió mal"
-    description="Hubo un error inesperado. Prueba recargando la página en un momento"
+    description="Tuvimos un error inesperado. Intenta recargar en un momento."
     actionLabel="Recargar"
     onAction={() => window.location.reload()}
+    // /login lleva a su panel a quien ya tiene sesión. Sin enrutador: también la usa el ErrorBoundary.
+    secondaryAction={{ label: "Ir a mi panel", onClick: () => window.location.assign("/login") }}
   />
 );
 

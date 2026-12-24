@@ -27,3 +27,17 @@
 .badge--info     .badge__dot { background: var(--info); }
 .badge--purple   .badge__dot { background: var(--chart-5); }
 .badge--neutral  .badge__dot { background: var(--text-muted); }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Etiqueta suave y recta de 20 px; el color acompaña al texto, que siempre nombra el estado. */
+[data-ui="app"] .badge {
+  gap: var(--space-1); height: 20px; padding: 0 var(--space-2); border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: var(--surface-sunken); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium);
+}
+[data-ui="app"] .badge__dot { display: none; }
+[data-ui="app"] .badge--primary, [data-ui="app"] .badge--purple { background: var(--surface-selected); color: var(--accent-soft-fg); }
+[data-ui="app"] .badge--success { background: var(--success-bg); color: var(--success-fg); }
+[data-ui="app"] .badge--warning { background: var(--warning-bg); color: var(--warning-fg); }
+[data-ui="app"] .badge--danger { background: var(--danger-bg); color: var(--danger-fg); }
+[data-ui="app"] .badge--info { background: var(--info-bg); color: var(--info-fg); }
+[data-ui="app"] .badge svg { width: 12px; height: 12px; flex: none; }

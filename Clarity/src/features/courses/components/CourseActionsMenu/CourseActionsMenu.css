@@ -1,0 +1,9 @@
+.course-actions-trigger { flex: none; }
+.course-actions__course { margin: 0 0 var(--space-2); font-size: var(--text-xs); color: var(--text-secondary); overflow-wrap: anywhere; }
+.course-actions { display: flex; flex-direction: column; }
+.course-actions__item { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-md); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-primary); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.course-actions__item:hover:not(:disabled) { background: var(--surface-hover); }
+.course-actions__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.course-actions__item:disabled { color: var(--text-muted); cursor: not-allowed; }
+.course-actions__item.is-danger:not(:disabled) { color: var(--danger-fg); }
+.course-actions__item > span { display: inline-flex; width: var(--space-4); }

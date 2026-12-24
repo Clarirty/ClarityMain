@@ -262,3 +262,153 @@
   --container-width: var(--content-max);
   --nav-height: 84px;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   7. APP AUTENTICADA (rediseño · Fase 6)
+   Todo lo anterior queda igual: landing y páginas legales no cambian.
+   El layout pone <body data-ui="app" data-theme="light|dark">; una pantalla suelta (p. ej. la de error
+   fuera del Router) puede ponerlo en su propio contenedor.
+   Los portales (modales, SlideOver, toasts) cuelgan de <body> y lo heredan.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-ui="app"] {
+  /* ── CAMBIAN ── */
+  --surface-sunken: #F1F5F9;  /* antes var(--clr-surface-2-light) */
+  --border-subtle: #EDF1F6;  /* antes var(--clr-surface-2-light) */
+  --success-fg: #166534;  /* antes var(--green-600) */
+  --warning-fg: #92400E;  /* antes var(--amber-600) */
+  --radius-xs: 2px;  /* antes 4px */
+  --radius-sm: 4px;  /* antes 6px */
+  --radius-md: 4px;  /* antes 10px */
+  --radius-lg: 6px;  /* antes 14px */
+  --radius-xl: 6px;  /* antes 20px */
+  --shadow-xs: none;  /* antes 0 1px 2px rgba(26, 36, 46, 0.06) */
+  --shadow-sm: none;  /* antes 0 1px 3px rgba(26, 36, 46, 0.08), 0 1px 2px rgba(26, 36, 46, 0.04) */
+  --shadow-md: var(--shadow-overlay);  /* antes 0 6px 16px -4px rgba(26, 36, 46, 0.12), 0 2px 4px rgba(26, 36, 46, 0.05) */
+  --shadow-lg: var(--shadow-overlay);  /* antes 0 18px 40px -12px rgba(26, 36, 46, 0.22), 0 4px 10px rgba(26, 36, 46, 0.06) */
+  --glow-cyan-soft: none;  /* antes 0 0 18px rgba(126, 246, 255, 0.45) */
+  --glow-cyan: 0 0 0 2px var(--border-focus);  /* antes 0 0 0 3px rgba(37, 99, 235, 0.28): el foco es un anillo sólido */
+  --duration-fast: 100ms;  /* antes 120ms */
+  --duration-base: 150ms;  /* antes 200ms */
+  --duration-slow: 240ms;  /* antes 320ms */
+
+  /* ── CAMBIAN (mismo tamaño, ahora en rem para respetar el texto al 200 %) ── */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 4rem;
+
+  /* ── NUEVOS ── */
+  --shadow-overlay: 0 4px 16px rgba(7, 17, 32, 0.12);
+  --focus-ring: 2px solid var(--border-focus);
+  --focus-offset: 2px;
+  --surface-hover: #F8FAFC;
+  --surface-selected: #EBF1FE;
+  --surface-overlay: var(--clr-surface-light);
+  --border-control: #7C8AA0;
+  --accent-soft-fg: var(--clr-brand-primary);
+  --danger-solid: #B91C1C;
+  --danger-solid-hover: #991B1B;
+  --text-on-danger: #FFFFFF;
+  --streak-text: #B04A05;
+  --gold-text: #8A5A10;
+  --sidebar-bg: var(--ink-900);  /* fijo: .theme-light redefine --clr-bg-surface en <body> mientras conviven ambos mecanismos */
+  --sidebar-text: #B6C2D6;
+  --sidebar-label: #8696B0;
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-active: rgba(255, 255, 255, 0.10);
+  --sidebar-line: rgba(255, 255, 255, 0.10);
+  --type-page-title: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-main);
+  --type-section: var(--weight-semibold) var(--text-md)/var(--leading-snug) var(--font-main);
+  --type-kpi: var(--weight-semibold) var(--text-2xl)/var(--leading-tight) var(--font-main);
+
+  --z-sticky: 10;
+  --z-popover: 30;
+  --z-drawer: 40;
+  --z-overlay: 50;
+  --z-toast: 60;
+
+  /* Se redeclaran porque derivan de tokens anteriores: en :root ya quedaron resueltos con el valor viejo. */
+  --type-display: var(--weight-semibold) var(--text-4xl)/var(--leading-tight) var(--font-display);
+  --type-h1: var(--weight-semibold) var(--text-3xl)/var(--leading-tight) var(--font-display);
+  --type-h2: var(--weight-medium) var(--text-2xl)/var(--leading-snug) var(--font-display);
+  --type-h3: var(--weight-medium) var(--text-xl)/var(--leading-snug) var(--font-display);
+  --type-body: var(--weight-regular) var(--text-md)/var(--leading-normal) var(--font-body);
+  --type-body-sm: var(--weight-regular) var(--text-sm)/var(--leading-normal) var(--font-body);
+  --type-label: var(--weight-semibold) var(--text-sm)/1.2 var(--font-body);
+  --type-caption: var(--weight-medium) var(--text-xs)/1.35 var(--font-body);
+  --type-data: var(--weight-medium) var(--text-sm)/1.3 var(--font-mono);
+  --shadow-light-sm: var(--shadow-xs);
+  --shadow-light-md: var(--shadow-sm);
+  --shadow-light-lg: var(--shadow-md);
+  --transition-fast: var(--duration-fast) var(--ease-out);
+  --transition-normal: var(--duration-base) var(--ease-out);
+  --control-height-sm: var(--control-sm);
+  --control-height-md: var(--control-md);
+  --control-height-lg: var(--control-lg);
+}
+
+[data-ui="app"][data-theme="dark"] {
+  --accent: var(--clr-brand-accent);
+  --accent-hover: var(--cyan-400);
+  --accent-press: var(--cyan-600);
+  --accent-strong: var(--clr-brand-soft);
+  --text-on-accent: var(--clr-bg-deep);
+  --border-focus: var(--clr-brand-accent);
+  --surface-page: var(--clr-bg-deep);
+  --surface-card: var(--clr-bg-surface);
+  --surface-sunken: #101F37;
+  --surface-inverse: var(--clr-surface-3);
+  --surface-accent-soft: rgba(0, 184, 255, 0.1);
+  --text-primary: var(--clr-text);
+  --text-secondary: var(--clr-text-soft);
+  --text-muted: var(--clr-text-muted);
+  --text-link: var(--clr-brand-soft);
+  --border-accent: rgba(0, 184, 255, 0.35);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: var(--clr-border);
+  --border-strong: var(--clr-border-strong);
+  --success-bg: rgba(34, 197, 94, 0.15);
+  --success-fg: #4ADE80;
+  --warning-bg: rgba(245, 158, 11, 0.15);
+  --warning-fg: #FBBF24;
+  --danger-bg: rgba(239, 68, 68, 0.15);
+  --danger-fg: #F87171;
+  --info-bg: rgba(0, 184, 255, 0.12);
+  --info-fg: var(--clr-brand-soft);
+  --streak-bg: rgba(255, 122, 0, 0.15);
+  --streak-fg: var(--flame-300);
+  --streak-off: var(--ink-600);
+  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --surface-hover: #12213A;
+  --surface-selected: rgba(0, 184, 255, 0.14);
+  --surface-overlay: #12213A;
+  --border-control: #64748B;
+  --accent-soft-fg: var(--clr-brand-soft);
+  --danger-solid: #F87171;
+  --danger-solid-hover: #FCA5A5;
+  --text-on-danger: #071120;
+  --streak-text: #FFC83D;
+  --gold-text: #FACC15;
+  --sidebar-bg: #050D1A;
+  --level-4: var(--blue-600);
+  --chart-8: var(--ink-400);
+}
+
+/* Puntos de quiebre (referencia; CSS no admite var() en @media):
+   sm 360 · md 768 · lg 1024 · xl 1280 · 2xl 1440 */
+
+@media (prefers-contrast: more) {
+  [data-ui="app"] { --border-default: var(--ink-400); --border-subtle: var(--ink-300); --text-muted: var(--ink-600); }
+  [data-ui="app"][data-theme="dark"] { --border-default: rgba(255, 255, 255, 0.4); --border-subtle: rgba(255, 255, 255, 0.28); --text-muted: var(--clr-text-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="app"] { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; --transition-fast: 0ms; --transition-normal: 0ms; }
+}

@@ -1,101 +1,73 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Badge, Button, EmptyState } from "@/components/ui";
-import { Ticket, ArrowRight, Building2, User, CheckCircle2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, Equal } from "lucide-react";
 import { PRIORITY_MAP, STATUS_MAP, formatMoment } from "@/features/tickets/utils/ticketMapper";
 import DashboardCard from "../DashboardCard/DashboardCard";
 import "./RecentTicketsCard.css";
 
+/** Prioridad como badge con flecha, igual que en la captura. */
+const PRIORITY_STYLE = {
+  urgent: { variant: "danger", icon: ArrowUp },
+  high: { variant: "danger", icon: ArrowUp },
+  medium: { variant: "warning", icon: Equal },
+  low: { variant: "neutral", icon: ArrowDown },
+};
+
 /**
- * RecentTicketsCard — Muestra los tickets que requieren atención técnica inmediata.
- * Permite al desarrollador saltar directo a la resolución del ticket.
- *
- * @param {Array} tickets - Lista de tickets recientes (del payload del backend)
+ * RecentTicketsCard — la bandeja de tickets prioritarios como tabla: prioridad, asunto (con empresa y antigüedad),
+ * estado y «Atender». Toda la fila lleva a Tickets.
  */
 const RecentTicketsCard = ({ tickets = [] }) => {
   const navigate = useNavigate();
-
-  const handleOpenTickets = () => {
-    navigate("/developer/tickets");
-  };
-
-  // La fila es un `div` clicable: se opera también con Enter o Espacio.
-  const handleRowKeyDown = (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      handleOpenTickets();
-    }
+  const open = () => navigate("/developer/tickets");
+  const onRowKeyDown = (event) => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); }
   };
 
   return (
     <DashboardCard
-      icon={<Ticket size={18} />}
       title="Bandeja de tickets prioritarios"
-      subtitle="Solicitudes e incidencias técnicas que requieren atención"
-      action={
-        <Button variant="outline" size="sm" onClick={handleOpenTickets} iconRight={<ArrowRight size={14} />}>
-          Gestionar tickets
-        </Button>
-      }
+      action={<Button variant="ghost" size="sm" onClick={open}>Ver todos</Button>}
     >
-      <div className="recent-tickets__body">
-        {tickets.length === 0 ? (
-          <div className="recent-tickets__empty">
-            <EmptyState
-              icon={<CheckCircle2 size={32} color="var(--success-fg)" />}
-              title="Bandeja limpia"
-              description="No hay incidencias técnicas ni tickets pendientes de atención en este momento."
-            />
+      {tickets.length === 0 ? (
+        <div className="recent-tickets__empty">
+          <EmptyState
+            icon={<CheckCircle2 size={32} color="var(--success-fg)" />}
+            title="Bandeja limpia"
+            description="No hay incidencias técnicas ni tickets pendientes de atención en este momento."
+          />
+        </div>
+      ) : (
+        <div className="recent-tickets__table">
+          <div className="recent-tickets__head" aria-hidden="true">
+            <span>Prioridad</span>
+            <span>Asunto</span>
+            <span>Estado</span>
+            <span className="recent-tickets__action-head">Acción</span>
           </div>
-        ) : (
-          <div className="recent-tickets__list">
-            {tickets.map((ticket) => {
-              const priorityInfo = PRIORITY_MAP[ticket.priority] || { label: ticket.priority || "Media", color: "var(--amber-500)" };
-              const statusInfo = STATUS_MAP[ticket.status] || { label: ticket.status, variant: "neutral" };
-              const companyName = ticket.companies?.name || "Sin empresa";
-              const reporterName = ticket.users?.full_name || ticket.users?.email || "Usuario";
-
-              return (
-                <div
-                  key={ticket.id}
-                  className="recent-ticket-row"
-                  role="button"
-                  tabIndex={0}
-                  onClick={handleOpenTickets}
-                  onKeyDown={handleRowKeyDown}
-                >
-                  <div className="recent-ticket-priority">
-                    <span className="priority-indicator-dot" style={{ backgroundColor: priorityInfo.color }} />
-                    <span className="priority-label" style={{ color: priorityInfo.color }}>
-                      {priorityInfo.label}
-                    </span>
-                  </div>
-
-                  <div className="recent-ticket-main">
-                    <span className="recent-ticket-title">{ticket.title}</span>
-                    <div className="recent-ticket-meta">
-                      <span className="meta-item">
-                        <Building2 size={13} /> {companyName}
-                      </span>
-                      <span className="meta-item">
-                        <User size={13} /> {reporterName}
-                      </span>
-                      <span className="meta-time">{formatMoment(ticket.created_at)}</span>
-                    </div>
-                  </div>
-
-                  <div className="recent-ticket-actions">
-                    <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                    <span className="action-hint">
-                      Resolver <ArrowRight size={14} aria-hidden="true" />
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+          {tickets.map((ticket) => {
+            const priority = PRIORITY_MAP[ticket.priority] || { label: ticket.priority || "Media" };
+            const style = PRIORITY_STYLE[ticket.priority] || PRIORITY_STYLE.medium;
+            const PriorityIcon = style.icon;
+            const status = STATUS_MAP[ticket.status] || { label: ticket.status, variant: "neutral" };
+            const company = ticket.companies?.name || "Sin empresa";
+            return (
+              <div key={ticket.id} className="recent-ticket-row" role="button" aria-label={`Atender: ${ticket.title}`} tabIndex={0} onClick={open} onKeyDown={onRowKeyDown}>
+                <span><Badge variant={style.variant}><PriorityIcon size={12} aria-hidden="true" /> {priority.label}</Badge></span>
+                <span className="recent-ticket-main">
+                  <span className="recent-ticket-title">{ticket.title}</span>
+                  <span className="recent-ticket-meta">{company} · {formatMoment(ticket.created_at)}</span>
+                </span>
+                <span><Badge variant={status.variant}>{status.label}</Badge></span>
+                <span className="recent-ticket-actions">
+                  <Button size="sm" variant="outline" tabIndex={-1} onClick={(event) => { event.stopPropagation(); open(); }}>Atender</Button>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </DashboardCard>
   );
 };

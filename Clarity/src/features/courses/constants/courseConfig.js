@@ -60,6 +60,7 @@ export const WIZARD_DRAFT_KEY = "clarity_course_wizard_draft";
 
 /** Definición de los pasos del wizard. */
 export const WIZARD_STEPS = [
-  { label: "Información Básica" },
+  { label: "Información básica" },
   { label: "Contenido" },
+  { label: "Publicación y audiencia" },
 ];

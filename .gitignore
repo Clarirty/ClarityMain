@@ -1,0 +1,6 @@
+# Archivos locales de Claude Code
+.claude/
+
+# Paquete de trabajo para Claude Design (capturas pueden traer datos reales)
+Clarity/design-handoff/
+.desing-handoff

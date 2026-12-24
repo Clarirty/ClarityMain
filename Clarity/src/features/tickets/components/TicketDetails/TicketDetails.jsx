@@ -53,28 +53,13 @@ const TicketDetails = ({ ticket, onUpdate }) => {
 
   return (
     <div className="ticket-detail-redesign">
+      <section className="ticket-conv" aria-label="Conversación del ticket">
       <header className="ticket-redesign-header">
-        <div className="header-tags-col">
-          <span className="ticket-reference">{ticket.reference}</span>
-          <span className="category-label">{ticket.categoryLabel || "Sin categoría"}</span>
-          <span className="priority-tag" style={{ color: ticket.priorityColor || "var(--text-muted)" }}>
-            {ticket.priority || "Sin prioridad"}
-          </span>
-        </div>
-
-        <div className="header-status-select-container">
-          <Select
-            options={STATUS_OPTIONS}
-            value={ticket.statusKey}
-            onChange={handleStatusChange}
-            className="status-custom-select"
-          />
-        </div>
+        <h2 className="ticket-title-main">{ticket.title}</h2>
+        <p className="ticket-redesign-sub">{ticket.reference} · {ticket.company}</p>
       </header>
 
-      <h2 className="ticket-title-main">{ticket.title}</h2>
-
-      <section className="ticket-chat" aria-label="Conversación del ticket">
+      <div className="ticket-chat">
         <TicketThread ticket={ticket} activity={ticket.activity} meId={user?.id} />
 
         {isClosed ? (
@@ -97,7 +82,7 @@ const TicketDetails = ({ ticket, onUpdate }) => {
             />
             <div className="resolution-actions-bar">
               <Button
-                variant="outline"
+                variant="primary"
                 size="sm"
                 onClick={() => handleSend({ complete: false })}
                 disabled={isSubmitting || !reply.trim()}
@@ -106,7 +91,7 @@ const TicketDetails = ({ ticket, onUpdate }) => {
                 Enviar respuesta
               </Button>
               <Button
-                variant="primary"
+                variant="outline"
                 size="sm"
                 onClick={() => handleSend({ complete: true })}
                 disabled={isSubmitting || !reply.trim()}
@@ -117,7 +102,26 @@ const TicketDetails = ({ ticket, onUpdate }) => {
             </div>
           </div>
         )}
+      </div>
       </section>
+
+      <aside className="ticket-ficha" aria-label="Datos del ticket">
+        <Select
+          label="Estado"
+          options={STATUS_OPTIONS}
+          value={ticket.statusKey}
+          onChange={handleStatusChange}
+          className="status-custom-select"
+        />
+        <dl className="ticket-ficha__list">
+          <div><dt>Prioridad</dt><dd>{ticket.priority || "Sin prioridad"}</dd></div>
+          <div><dt>Categoría</dt><dd>{ticket.categoryLabel || "Sin categoría"}</dd></div>
+          <div><dt>Solicitante</dt><dd>{ticket.userName}</dd></div>
+          <div><dt>Empresa</dt><dd>{ticket.company}</dd></div>
+          <div><dt>Creado</dt><dd>{ticket.createdLabel}</dd></div>
+          <div><dt>ID</dt><dd className="ticket-ficha__mono">{ticket.reference}</dd></div>
+        </dl>
+      </aside>
     </div>
   );
 };

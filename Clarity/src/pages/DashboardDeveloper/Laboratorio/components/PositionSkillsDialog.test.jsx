@@ -24,7 +24,7 @@ const resolved = (extra = {}) => ({ isCached: false, approved_by: null, skills: 
 const settle = async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); }); };
 const click = async element => act(async () => element.click());
 const button = (label, scope = document.body) => [...scope.querySelectorAll("button")].find(item => item.textContent.trim() === label);
-const listed = () => [...document.body.querySelectorAll(".position-skills__list li strong")].map(item => item.textContent);
+const listed = () => [...document.body.querySelectorAll(".position-skills__chips li")].map(item => item.textContent);
 
 async function open(props = {}) {
   const onSave = vi.fn();
@@ -59,17 +59,18 @@ describe("Competencias de un cargo", () => {
   it("pide las competencias del cargo, las lista y avisa que valen para todas las empresas", async () => {
     await open({ hasBank: true });
     expect(api.resolvePositionSkills).toHaveBeenCalledWith("Contador");
-    expect(document.body.textContent).toContain("Competencias de «Contador»");
+    expect(document.body.textContent).toContain("Competencias del cargo");
+    expect(document.body.textContent).toContain("Contador.");
     expect(listed()).toEqual(["Excel Básico", "Jira"]);
     expect(document.body.textContent).toContain("Sugeridas por IA, sin aprobar");
     expect(document.body.textContent).toContain("todas las empresas");
-    expect(document.body.textContent).toContain("usa «Regenerar»");
-    expect(document.body.textContent).toContain("2 de 9 competencias");
+    expect(document.body.textContent).toContain("Regenera el banco");
+    expect(document.body.textContent).toContain("2 competencias de 9");
   });
 
   it("si el cargo aún no tiene banco no habla de regenerar", async () => {
     await open({ hasBank: false });
-    expect(document.body.textContent).not.toContain("Regenerar");
+    expect(document.body.textContent).not.toContain("Regenera");
   });
 
   it("quitar una competencia la saca de la lista y guardar manda solo las que quedan", async () => {
@@ -82,12 +83,9 @@ describe("Competencias de un cargo", () => {
 
   it("agregar desde la taxonomía suma la competencia; las que ya están no se ofrecen", async () => {
     const { onSave } = await open();
-    await click(document.body.querySelector(".select-control"));
-    const labels = [...document.body.querySelectorAll('[role="option"]')].map(option => option.textContent);
-    expect(labels).toEqual(["[Finanzas] Contabilidad general", "[Finanzas] Análisis financiero"]);
-    // Las opciones del Select se eligen con clic (el mousedown solo evita que el control pierda el foco).
-    await act(async () => { [...document.body.querySelectorAll('[role="option"]')][0].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
-    await click(button("Agregar"));
+    const labels = [...document.body.querySelectorAll(".position-skills__suggestions button")].map(option => option.textContent.trim());
+    expect(labels).toEqual(["Contabilidad general", "Análisis financiero"]);
+    await click(button("Contabilidad general"));
     expect(listed()).toEqual(["Excel Básico", "Jira", "Contabilidad general"]);
     await click(button("Guardar competencias"));
     expect(onSave).toHaveBeenCalledWith(["s1", "s2", "s3"]);
@@ -105,8 +103,8 @@ describe("Competencias de un cargo", () => {
     const nine = Array.from({ length: 9 }, (_, index) => skill(`k${index}`, `Competencia ${index}`));
     api.resolvePositionSkills.mockResolvedValue(resolved({ skills: nine }));
     await open();
-    expect(document.body.textContent).toContain("9 de 9 competencias");
-    expect(button("Agregar")).toBeUndefined();
+    expect(document.body.textContent).toContain("9 competencias de 9");
+    expect(document.body.querySelector(".position-skills__suggestions")).toBeNull();
     expect(document.body.textContent).toContain("es el máximo de un examen");
   });
 
@@ -143,8 +141,8 @@ describe("Por cargo: Competencias en el menú de la fila", () => {
     await click(container.querySelector("tbody tr .action-menu-trigger"));
     await click([...document.body.querySelectorAll('[role="menuitem"]')].find((item) => item.textContent.trim() === "Competencias"));
     await settle();
-    expect(document.body.textContent).toContain("Competencias de «Contador»");
-    expect(document.body.textContent).toContain("usa «Regenerar»");
+    expect(document.body.textContent).toContain("Competencias del cargo");
+    expect(document.body.textContent).toContain("Regenera el banco");
 
     await click(document.body.querySelector('button[aria-label="Quitar Jira"]'));
     await click(button("Guardar competencias"));

@@ -12,7 +12,7 @@ const SessionExpired = () => (
     code="401"
     icon={<Clock size={26} />}
     title="Tu sesión expiró"
-    description="Por seguridad, tienes que iniciar sesión de nuevo para continuar"
+    description="Por seguridad, tienes que iniciar sesión de nuevo para continuar."
     actionLabel="Iniciar sesión"
     actionTo="/login"
   />

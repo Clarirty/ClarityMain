@@ -32,16 +32,11 @@ const CourseIndex = ({ blocks, activeBlockId, onSelectBlock, competencies, compl
       <Card className="course-index">
         <header className="course-index__header">
           <h3>Contenido del curso</h3>
-          <div className="course-index__progress-bar">
-            <div 
-              className="course-index__progress-fill" 
-              style={{ width: `${blocks.length ? (blocks.filter((item, index) => completedBlockIds.has(String(item.id ?? index))).length / blocks.length) * 100 : 0}%` }}
-            />
-          </div>
         </header>
         <div className="course-index__list">
           {blocks.map((block, idx) => {
             const locked = idx > unlockedIndex;
+            const done = !locked && completedBlockIds.has(String(block.id ?? idx));
             return (
             <button
               key={block.id ?? idx}
@@ -51,16 +46,15 @@ const CourseIndex = ({ blocks, activeBlockId, onSelectBlock, competencies, compl
               disabled={locked || isSavingProgress}
               aria-label={locked ? `Módulo ${idx + 1} bloqueado. Completa el anterior para continuar.` : undefined}
             >
-              <div className="item-icon">
-                {getBlockIcon(block.type)}
+              <div className={`item-icon${done ? " item-icon--done" : ""}`}>
+                {locked ? <LockKeyhole size={16} aria-hidden="true" /> : done ? <CheckCircle2 size={16} aria-label="Completada" /> : getBlockIcon(block.type)}
               </div>
               <div className="item-info">
                 <span className="item-label">Módulo {idx + 1}</span>
                 <span className="item-name">
-                  {block.title || getBlockLabel(block.type)}
+                  {block.title || getBlockLabel(block.type)}{locked ? " · bloqueada" : ""}
                 </span>
               </div>
-              {locked ? <LockKeyhole className="item-locked" size={16} aria-hidden="true" /> : completedBlockIds.has(String(block.id ?? idx)) ? <CheckCircle2 className="item-completed" size={17} /> : activeBlockId === block.id && <div className="item-indicator" />}
             </button>
           ); })}
         </div>

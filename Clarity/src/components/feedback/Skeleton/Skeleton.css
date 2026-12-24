@@ -15,3 +15,15 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+/* Bloque plano que late en opacidad (sin degradado ni barrido). */
+[data-ui="app"] .skeleton { background: var(--surface-sunken); border-radius: var(--radius-sm); animation: skeleton-pulse-app 1.4s ease-in-out infinite; }
+@keyframes skeleton-pulse-app { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { [data-ui="app"] .skeleton { animation: none; } }
+
+.rows-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

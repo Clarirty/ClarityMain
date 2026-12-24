@@ -1,13 +1,12 @@
 import React, { useRef, useEffect } from "react";
-import { Badge, Button } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { Checkbox } from "@/components/form";
-import { Edit2, Trash2, X } from "lucide-react";
+import { Edit2, Trash2 } from "lucide-react";
 import "./TaxonomyTable.css";
 
 /**
- * TaxonomyTable — Tabla de habilidades con selección bajo demanda.
- * Por defecto no muestra checkboxes. Al hacer doble clic en una fila o en el encabezado,
- * se activa el modo de selección y aparece un dock flotante inferior con la acción de eliminar.
+ * TaxonomyTable — Tabla de habilidades con casillas de selección. Al marcar alguna aparece una barra flotante con las
+ * acciones sobre la selección; doble clic o Espacio sobre una fila también la marcan.
  *
  * @param {Array} items              - Lista de habilidades a mostrar
  * @param {Array} selectedIds        - IDs actualmente seleccionados
@@ -20,6 +19,7 @@ import "./TaxonomyTable.css";
  */
 const TaxonomyTable = ({
   items = [],
+  total = items.length,
   selectedIds = [],
   onToggleSelect,
   onSelectAll,
@@ -88,7 +88,7 @@ const TaxonomyTable = ({
   if (!items || items.length === 0) {
     return (
       <div className="taxonomy-empty">
-        <p>No se encontraron registros en la taxonomía con los filtros aplicados.</p>
+        <p>{total === 0 ? "La taxonomía está vacía: importa un archivo o crea la primera habilidad." : "No se encontraron registros en la taxonomía con los filtros aplicados."}</p>
       </div>
     );
   }
@@ -98,42 +98,11 @@ const TaxonomyTable = ({
       {/* Dock Flotante Elegante de Acciones — visible exclusivamente al seleccionar */}
       {isSelectionActive && (
         <aside className="taxonomy-floating-dock" aria-label="Acciones de selección masiva">
-          <div className="dock-count-badge">
-            <span className="dock-pulse-dot" />
-            <span>
-              <strong>{selectedIds.length}</strong> {selectedIds.length === 1 ? "seleccionada" : "seleccionadas"}
-            </span>
-          </div>
-
-          <div className="dock-separator" />
-
+          <span className="dock-count"><strong>{selectedIds.length}</strong> {selectedIds.length === 1 ? "seleccionada" : "seleccionadas"}</span>
           <div className="dock-actions">
-            {!isAllSelected && (
-              <button
-                type="button"
-                className="dock-action-btn dock-action-btn--ghost"
-                onClick={onSelectAll}
-              >
-                Seleccionar todas ({items.length})
-              </button>
-            )}
-
-            <button
-              type="button"
-              className="dock-action-btn dock-action-btn--ghost"
-              onClick={onDeselectAll}
-              title="Cancelar selección (Esc)"
-            >
-              <X size={15} /> Cancelar
-            </button>
-
-            <button
-              type="button"
-              className="dock-action-btn dock-action-btn--danger"
-              onClick={onBulkDelete}
-            >
-              <Trash2 size={15} /> Eliminar ({selectedIds.length})
-            </button>
+            {!isAllSelected && <Button variant="secondary" size="sm" onClick={onSelectAll}>Seleccionar todas ({items.length})</Button>}
+            <Button variant="danger" size="sm" iconLeft={<Trash2 size={14} />} onClick={onBulkDelete}>Eliminar ({selectedIds.length})</Button>
+            <Button variant="ghost" size="sm" onClick={onDeselectAll}>Quitar selección (Esc)</Button>
           </div>
         </aside>
       )}
@@ -143,19 +112,16 @@ const TaxonomyTable = ({
         <table className="taxonomy-table">
           <thead onDoubleClick={handleHeaderDoubleClick} title="Doble clic para seleccionar todas">
             <tr>
-              {/* Columna de Checkbox — se revela solo en modo selección */}
-              {isSelectionActive && (
-                <th className="col-checkbox">
-                  <div className="checkbox-wrapper">
-                    <Checkbox
-                      ref={headerCheckboxRef}
-                      checked={isAllSelected}
-                      onChange={handleHeaderCheckboxChange}
-                      aria-label="Seleccionar todas las habilidades"
-                    />
-                  </div>
-                </th>
-              )}
+              <th className="col-checkbox">
+                <div className="checkbox-wrapper">
+                  <Checkbox
+                    ref={headerCheckboxRef}
+                    checked={isAllSelected}
+                    onChange={handleHeaderCheckboxChange}
+                    aria-label="Seleccionar todas las habilidades"
+                  />
+                </div>
+              </th>
               <th className="taxonomy-table__col-category">Categoría</th>
               <th className="taxonomy-table__col-subcategory">Subcategoría</th>
               <th className="taxonomy-table__col-skill">Habilidad</th>
@@ -183,22 +149,19 @@ const TaxonomyTable = ({
                       : "Doble clic o Espacio para seleccionar"
                   }
                 >
-                  {/* Celda de Checkbox */}
-                  {isSelectionActive && (
-                    <td className="col-checkbox">
-                      <div className="checkbox-wrapper" onClick={(e) => e.stopPropagation()}>
-                        <Checkbox
-                          checked={isSelected}
-                          onChange={() => onToggleSelect && onToggleSelect(item.id)}
-                          aria-label={`Seleccionar ${item.skill}`}
-                        />
-                      </div>
-                    </td>
-                  )}
+                  <td className="col-checkbox">
+                    <div className="checkbox-wrapper" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={isSelected}
+                        onChange={() => onToggleSelect && onToggleSelect(item.id)}
+                        aria-label={`Seleccionar ${item.skill}`}
+                      />
+                    </div>
+                  </td>
 
                   {/* Categoría */}
                   <td>
-                    <Badge variant="primary">{item.category}</Badge>
+                    <span className="taxonomy-category">{item.category}</span>
                   </td>
 
                   {/* Subcategoría */}
@@ -252,6 +215,7 @@ const TaxonomyTable = ({
           </tbody>
         </table>
       </div>
+      <p className="taxonomy-table__count">{items.length} {items.length === 1 ? "habilidad" : "habilidades"}</p>
     </div>
   );
 };

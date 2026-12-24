@@ -5,8 +5,8 @@ import { useAuth } from "@/auth/useAuth";
 
 const COPY = {
   suspended: {
-    title: "Tu acceso fue suspendido",
-    description: "El administrador de tu empresa suspendió tu acceso a la plataforma. Contáctalo para resolverlo.",
+    title: "Tu cuenta está suspendida",
+    description: "El administrador de tu empresa suspendió tu acceso. Tu historial se conserva; habla con el responsable de capacitación.",
   },
   company_inactive: {
     title: "Tu empresa no tiene acceso activo",
@@ -28,7 +28,7 @@ const AccountSuspended = () => {
 
   return (
     <StatusPage
-      code="403"
+      codeLabel={user?.accountStatus === "company_inactive" ? "Empresa inactiva" : "Cuenta suspendida"}
       icon={<Lock size={26} />}
       title={copy.title}
       description={copy.description}

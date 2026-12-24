@@ -1,78 +1,50 @@
 import React from "react";
-import { Award, CheckCircle2, Target } from "lucide-react";
-import TrendDelta from "../../../components/TrendDelta/TrendDelta";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import "./PerformanceSummary.css";
 
-const STATUS = {
-  excellent: { label: "Rendimiento excelente", tone: "good" },
-  good: { label: "Buen rendimiento", tone: "info" },
-  developing: { label: "En desarrollo", tone: "warn" },
-  "needs-attention": { label: "Necesita atención", tone: "bad" },
-};
-
-const Fact = ({ icon, label, value, detail }) => (
-  <div className="perf-summary__fact">
-    <span className="perf-summary__fact-label"><span aria-hidden="true">{icon}</span>{label}</span>
-    <strong className="perf-summary__fact-value" title={value}>{value}</strong>
-    <span className="perf-summary__fact-detail">{detail}</span>
+const Stat = ({ label, value, detail, long = false }) => (
+  <div className="perf-summary__stat">
+    <span className="perf-summary__label">{label}</span>
+    <strong className={`perf-summary__value${long ? " perf-summary__value--text" : ""}`} title={long ? value : undefined}>{value}</strong>
+    {detail && <span className="perf-summary__detail">{detail}</span>}
   </div>
 );
 
+const monthName = value => new Intl.DateTimeFormat("es-CO", { month: "long" }).format(new Date(value));
+
+/** Cambio del promedio frente al examen anterior, en palabras: verde solo si subió. */
+const changeDetail = (change, previousDate) => {
+  if (change === null || change === undefined) return "Primer diagnóstico";
+  const since = previousDate ? `desde ${monthName(previousDate)}` : "vs. el anterior";
+  if (change === 0) return `Sin cambios ${since}`;
+  const Icon = change > 0 ? ArrowUp : ArrowDown;
+  return (
+    <span className={`perf-summary__change perf-summary__change--${change > 0 ? "up" : "down"}`}>
+      <Icon size={12} aria-hidden="true" />
+      {change > 0 ? "" : "−"}{Math.abs(change)} pts {since}
+    </span>
+  );
+};
+
 /**
- * PerformanceSummary — el resumen de arriba, con el último diagnóstico real: el resultado general grande, con
- * su barra y la meta marcada, y al lado tres datos (cuántas competencias están en la meta, la más fuerte y la
- * que más conviene reforzar).
+ * PerformanceSummary — la fila de cifras de arriba, como en la captura: el promedio actual y cuánto cambió,
+ * cuántas competencias están en la meta y la que conviene reforzar primero.
  *
- * @param {Object} kpis         - { current, status, best, worst, changeSincePrevious, exams }
+ * @param {Object} kpis         - { current, worst, changeSincePrevious, exams }
  * @param {Array}  competencies - [{ current }] evaluadas en el último examen
  * @param {number} threshold    - meta de referencia (70)
+ * @param {Array}  history      - [{ date }] exámenes, del más antiguo al más reciente
  */
-const PerformanceSummary = ({ kpis, competencies, threshold }) => {
-  const status = STATUS[kpis.status] || STATUS.developing;
+const PerformanceSummary = ({ kpis, competencies, threshold, history = [] }) => {
   const evaluated = competencies.filter(item => item.current !== null && item.current !== undefined);
   const inGoal = evaluated.filter(item => item.current >= threshold).length;
-  const current = Math.max(0, Math.min(100, kpis.current ?? 0));
+  const change = kpis.exams > 1 ? kpis.changeSincePrevious : null;
 
   return (
     <section className="perf-summary" aria-label="Resumen de tu rendimiento">
-      <div className="perf-summary__main">
-        <span className="perf-summary__label">Resultado actual</span>
-        <div className="perf-summary__score">
-          <strong>{kpis.current ?? "—"}%</strong>
-          <span className={`perf-summary__status perf-summary__status--${status.tone}`}>{status.label}</span>
-        </div>
-        <div className="perf-summary__bar" role="img" aria-label={`${kpis.current ?? 0}% de 100; la meta es ${threshold}%`}>
-          <span className="perf-summary__fill" style={{ width: `${current}%` }} />
-          <span className="perf-summary__goal" style={{ left: `${threshold}%` }} />
-        </div>
-        <div className="perf-summary__foot">
-          <span>Meta: {threshold}%</span>
-          {kpis.exams > 1
-            ? <TrendDelta change={kpis.changeSincePrevious} label="vs. examen anterior" />
-            : <span>Tu punto de partida</span>}
-        </div>
-      </div>
-
-      <div className="perf-summary__facts">
-        <Fact
-          icon={<CheckCircle2 size={15} />}
-          label="En meta"
-          value={`${inGoal} de ${evaluated.length}`}
-          detail={`Competencias con ${threshold}% o más`}
-        />
-        <Fact
-          icon={<Award size={15} />}
-          label="Tu fortaleza"
-          value={kpis.best ? kpis.best.name : "—"}
-          detail={kpis.best ? `${kpis.best.score}% en el último diagnóstico` : "Sin datos todavía"}
-        />
-        <Fact
-          icon={<Target size={15} />}
-          label="Tu foco"
-          value={kpis.worst ? kpis.worst.name : "—"}
-          detail={kpis.worst ? `${kpis.worst.score}% · la que más conviene reforzar` : "Se verá cuando haya más de una competencia evaluada"}
-        />
-      </div>
+      <Stat label="Resultado promedio" value={`${kpis.current ?? "—"}%`} detail={changeDetail(change, history[history.length - 2]?.date)} />
+      <Stat label="En meta" value={`${inGoal} de ${evaluated.length}`} detail="competencias" />
+      <Stat label="Para reforzar primero" long value={kpis.worst ? kpis.worst.name : "—"} detail={kpis.worst ? `${kpis.worst.score}%, meta ${threshold}%` : "Se verá cuando haya más de una competencia evaluada"} />
     </section>
   );
 };

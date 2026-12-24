@@ -59,3 +59,11 @@
 .feature-card--inverse .feature-card__title { color: var(--white); }
 .feature-card--inverse .feature-card__icon { background: rgba(126, 231, 255, 0.14); color: var(--clr-brand-soft); }
 .feature-card--inverse .feature-card__body { color: var(--ink-400); }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+[data-ui="app"] .feature-card { padding: var(--space-4); border-radius: var(--radius-lg); box-shadow: none; }
+[data-ui="app"] .feature-card__icon { width: auto; height: auto; margin-bottom: var(--space-2); border-radius: 0; background: transparent; color: var(--text-secondary); }
+[data-ui="app"] .feature-card--accent { background: var(--surface-selected); border-color: var(--accent); }
+[data-ui="app"] .feature-card--inverse { background: var(--ink-900); border-color: var(--ink-900); } /* fijo: --surface-inverse sigue a .theme-light mientras conviven */
+[data-ui="app"] .feature-card--inverse .feature-card__icon { background: transparent; color: var(--ink-200); }
+[data-ui="app"] .feature-card__title { font: var(--weight-semibold) var(--text-md)/var(--leading-snug) var(--font-body); }

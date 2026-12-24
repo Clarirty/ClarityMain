@@ -59,9 +59,10 @@ export default function CourseAccessPanel({ course, onSaved, onCancel }) {
         <Info size={16} aria-hidden="true" />
         <span>«{course.title}» lo publica {course.provider_id ? course.provider_name || 'un proveedor' : 'Clarity'}. Puedes decidir cómo llega a tu gente, pero no editarlo ni eliminarlo.</span>
       </p>
-      <CourseModeChoices value={access.mode} onChoose={mode => setAccess(current => ({ ...current, mode }))} />
+      <CourseModeChoices legend="Cómo se asigna" value={access.mode} onChoose={mode => setAccess(current => ({ ...current, mode }))} />
       {access.mode === 'unlisted' && (
         <CourseRecipientPicker
+          variant="list"
           userIds={access.recipient_user_ids}
           groupIds={access.recipient_group_ids}
           onChange={({ userIds, groupIds }) => setAccess(current => ({ ...current, recipient_user_ids: userIds, recipient_group_ids: groupIds }))}

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Card, EmptyState } from "@/components/ui";
+import { Button, EmptyState } from "@/components/ui";
 import { FilterBar } from "@/components/form";
-import { TicketFormModal, LoadingState, useConfirm, useToast } from "@/components/feedback";
-import { FileQuestion } from "lucide-react";
+import { TicketFormModal, LoadError, LoadingState, RowsSkeleton, useConfirm, useToast } from "@/components/feedback";
+import { ArrowLeft, FileQuestion } from "lucide-react";
 import { useInFlight } from "@/hooks/useInFlight";
 import TicketCard from "./components/TicketCard/TicketCard";
 import TicketDetails from "./components/TicketDetails/TicketDetails";
@@ -21,6 +21,9 @@ const TicketsManagement = () => {
   const [selectedTicketId, setSelectedTicketId] = useState(null);
   const [selectedTicketDetails, setSelectedTicketDetails] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  // En teléfono se ve la bandeja o el detalle, no los dos.
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
@@ -39,6 +42,7 @@ const TicketsManagement = () => {
         if (request !== listRequest.current) return;
         const mappedData = data.map(mapTicketData);
         setTickets(mappedData);
+        setLoadFailed(false);
 
         // Auto-seleccionar el primero si no hay uno seleccionado (el valor actual se lee en la actualización,
         // no del cierre, que puede estar desactualizado).
@@ -47,7 +51,7 @@ const TicketsManagement = () => {
       .catch((error) => {
         if (request !== listRequest.current) return;
         console.error("Error cargando tickets:", error);
-        toast.error("No pudimos cargar los tickets. Inténtalo de nuevo.");
+        setLoadFailed(true);
       })
       .finally(() => {
         if (request === listRequest.current) setIsLoading(false);
@@ -151,42 +155,42 @@ const TicketsManagement = () => {
 
   return (
     <div className="tickets-management-page">
-      <FilterBar 
-        search={{
-          placeholder: "Buscar por empresa, título o ID…",
-          value: searchQuery,
-          onChange: setSearchQuery
-        }}
-        pills={{
-          options: STATUS_OPTIONS,
-          value: activeStatus,
-          onChange: setActiveStatus
-        }}
-      />
+      <header className="tickets-management-page__header">
+        <h1>Tickets</h1>
+        <p>Bandeja de soporte{activeStatus === "pending" && !isLoading && !loadFailed ? ` · ${tickets.length} ${tickets.length === 1 ? "pendiente" : "pendientes"}` : ""}</p>
+      </header>
 
-      <TicketFormModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+      <TicketFormModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
         onSuccess={fetchTickets}
       />
 
-      <Card variant="elevated" padding="none" className="tickets-main-card">
-        <div className="tickets-email-layout">
+      {loadFailed && !isLoading ? (
+        <LoadError title="No pudimos cargar los tickets" description="No se pudo conectar con el servidor. Inténtalo de nuevo." onRetry={fetchTickets} />
+      ) : (
+      <div className="tickets-main-card">
+        <div className={`tickets-email-layout${detailOpen ? " tickets-email-layout--detail" : ""}`}>
           {/* Inbox Pane */}
           <aside className="tickets-inbox-pane">
             <div className="inbox-pane-header">
-              <span className="inbox-count">
+              <FilterBar
+                search={{ placeholder: "Buscar empresa, asunto o ID", value: searchQuery, onChange: setSearchQuery }}
+                pills={{ options: STATUS_OPTIONS, value: activeStatus, onChange: setActiveStatus }}
+              />
+              <span className="inbox-count" aria-live="polite">
                 {isLoading ? "Cargando…" : `${filteredTickets.length} ${filteredTickets.length === 1 ? "ticket" : "tickets"}`}
               </span>
             </div>
-            
+
             <div className="tickets-list-scroll">
+              {isLoading && <RowsSkeleton label="Cargando tickets…" rows={4} />}
               {!isLoading && filteredTickets.map((ticket) => (
                 <TicketCard
                   key={ticket.id}
                   ticket={ticket}
                   isActive={selectedTicketId === ticket.id}
-                  onClick={() => setSelectedTicketId(ticket.id)}
+                  onClick={() => { setSelectedTicketId(ticket.id); setDetailOpen(true); }}
                   onDelete={handleDeleteTicket}
                 />
               ))}
@@ -203,17 +207,19 @@ const TicketsManagement = () => {
 
           {/* Details Pane */}
           <main className="tickets-detail-pane">
+            <Button variant="ghost" size="sm" className="tickets-back" iconLeft={<ArrowLeft size={14} />} onClick={() => setDetailOpen(false)}>Volver</Button>
             {isDetailsLoading && !selectedTicketDetails ? (
               <LoadingState label="Cargando detalles…" />
             ) : (
-              <TicketDetails 
-                ticket={selectedTicketDetails} 
+              <TicketDetails
+                ticket={selectedTicketDetails}
                 onUpdate={handleRefresh}
               />
             )}
           </main>
         </div>
-      </Card>
+      </div>
+      )}
       {confirmDialog}
     </div>
   );

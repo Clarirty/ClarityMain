@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { useToast } from "@/components/feedback";
 import * as api from "../services/laboratoryApi";
 
 /**
@@ -7,12 +6,12 @@ import * as api from "../services/laboratoryApi";
  * búsqueda por texto y empresa del listado y la persona elegida para un examen nuevo.
  */
 export function useLabCatalog() {
-  const toast = useToast();
   const [usersList, setUsersList] = useState([]);
   const [companiesList, setCompaniesList] = useState([]);
   const [taxonomyList, setTaxonomyList] = useState([]);
   const [existingExams, setExistingExams] = useState([]);
-  const [isLoadingExams, setIsLoadingExams] = useState(false);
+  const [isLoadingExams, setIsLoadingExams] = useState(true);
+  const [examsError, setExamsError] = useState("");
   const [selectedUserId, setSelectedUserId] = useState("");
   const [listSearchQuery, setListSearchQuery] = useState("");
   const [companyFilter, setCompanyFilter] = useState("");
@@ -22,9 +21,10 @@ export function useLabCatalog() {
     try {
       const data = await api.listExams();
       setExistingExams(data || []);
+      setExamsError("");
       return data || [];
     } catch (err) {
-      toast.error(err.message || "No pudimos cargar los exámenes creados.");
+      setExamsError(err.message || "No pudimos cargar los exámenes creados.");
       return [];
     } finally {
       setIsLoadingExams(false);
@@ -41,6 +41,8 @@ export function useLabCatalog() {
       if (taxonomy.status === "fulfilled") setTaxonomyList(taxonomy.value || []);
       if (companies.status === "fulfilled") setCompaniesList(companies.value || []);
       if (exams.status === "fulfilled") setExistingExams(exams.value || []);
+      else setExamsError(exams.reason?.message || "No pudimos cargar los exámenes creados.");
+      setIsLoadingExams(false);
     });
     return () => { cancelled = true; };
   }, []);
@@ -75,7 +77,7 @@ export function useLabCatalog() {
   const skillObjects = skillIds => skillIds.map(id => taxonomyList.find(item => item.id === id)).filter(Boolean);
 
   return {
-    usersList, companiesList, taxonomyList, existingExams, isLoadingExams, fetchExistingExams,
+    usersList, companiesList, taxonomyList, existingExams, isLoadingExams, examsError, fetchExistingExams,
     availableUsers, filteredExams, personFor, skillObjects,
     selectedUserId, setSelectedUserId,
     listSearchQuery, setListSearchQuery, companyFilter, setCompanyFilter,

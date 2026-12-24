@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Flame, Target, X } from "lucide-react";
+import { Flame, X } from "lucide-react";
 import { Button } from "@/components/ui";
+import { useStreak } from "@/features/streak/streakContext";
 import { listChallenges } from "../../services/challengeService";
 import "./DailyChallengeNotice.css";
 
@@ -19,6 +20,7 @@ const saveDismissed = (day) => {
  */
 const DailyChallengeNotice = () => {
   const navigate = useNavigate();
+  const streak = useStreak();
   const [today, setToday] = useState(null);
   const [dismissed, setDismissed] = useState(false);
 
@@ -42,22 +44,24 @@ const DailyChallengeNotice = () => {
   const next = pending[0];
   const done = today.challenges.length - pending.length;
   const close = () => { saveDismissed(today.day); setDismissed(true); };
+  const keep = streak?.current > 0 && !streak.practiced_today
+    ? ` Practica para mantener tus ${streak.current} ${streak.current === 1 ? "día" : "días"}.`
+    : "";
 
   return (
     <aside className={`challenge-notice${intensive ? " challenge-notice--intensive" : ""}`} aria-label="Desafío del día">
       <span className="challenge-notice__icon" aria-hidden="true">
-        {intensive ? <Flame size={22} /> : <Target size={22} />}
+        <Flame size={18} />
       </span>
       <div className="challenge-notice__body">
-        <span className="challenge-notice__kicker">
-          {intensive ? `Modo intensivo · ${done} de ${today.challenges.length} hechos hoy` : "Tu desafío de hoy"}
-        </span>
-        <strong className="challenge-notice__title">{next.title}</strong>
-        <span className="challenge-notice__meta">{next.competency} · {next.format} · {next.minutes} min</span>
+        <strong className="challenge-notice__title">
+          {intensive ? `Modo intensivo · ${done} de ${today.challenges.length} hechos hoy` : "Tu desafío de hoy te espera"}
+        </strong>
+        <span className="challenge-notice__meta">«{next.title}» · {next.minutes} min.{keep}</span>
       </div>
       <div className="challenge-notice__actions">
-        <Button size="sm" iconRight={<ArrowRight size={16} />} onClick={() => navigate(intensive ? "/employee/desafios" : `/employee/desafios/${next.id}`)}>
-          {intensive ? "Ver mis desafíos" : next.progress.status === "in_progress" ? "Continuar" : "Empezar"}
+        <Button onClick={() => navigate(intensive ? "/employee/desafios" : `/employee/desafios/${next.id}`)}>
+          {intensive ? "Ver mis desafíos" : next.progress.status === "in_progress" ? "Continuar desafío" : "Empezar desafío"}
         </Button>
         <button type="button" className="challenge-notice__close" onClick={close} aria-label="Ocultar hasta mañana">
           <X size={16} aria-hidden="true" />

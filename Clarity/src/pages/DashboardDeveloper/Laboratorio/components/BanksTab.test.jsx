@@ -78,9 +78,9 @@ describe("Por cargo: la planta", () => {
     expect(rowOf("Vendedor").textContent).toContain("2/2 variantes");
     expect(rowOf("Operario").textContent).toContain("Falló");
     expect(rowOf("Auxiliar de bodega").textContent).toContain("1/2 variantes");
-    expect(rowOf("Vendedor").textContent).toContain("3 personas");
+    expect(rowOf("Vendedor").querySelector("td.col-num").textContent).toBe("3");
 
-    expect([primaryOf("Contador"), primaryOf("Vendedor"), primaryOf("Operario"), primaryOf("Auxiliar de bodega")]).toEqual(["Generar", "Ver", "Reintentar", "Ver"]);
+    expect([primaryOf("Contador"), primaryOf("Vendedor"), primaryOf("Operario"), primaryOf("Auxiliar de bodega")]).toEqual(["Generar", undefined, "Reintentar", undefined]);
   });
 
   it("lo demás va en el menú de la fila, según el estado del banco", async () => {
@@ -88,11 +88,11 @@ describe("Por cargo: la planta", () => {
     await openMenu("Contador");
     expect(menuItems()).toEqual(["Competencias"]);
     await openMenu("Vendedor");
-    expect(menuItems()).toEqual(["Competencias", "Regenerar banco", "Retirar banco"]);
+    expect(menuItems()).toEqual(["Ver banco", "Competencias", "Regenerar banco", "Retirar banco"]);
     await openMenu("Operario");
     expect(menuItems()).toEqual(["Ver banco", "Competencias"]);
     await openMenu("Auxiliar de bodega");
-    expect(menuItems()).toEqual(["Competencias"]);
+    expect(menuItems()).toEqual(["Ver banco", "Competencias"]);
   });
 
   it("el botón principal cuenta los pendientes y los pide todos de una vez", async () => {
@@ -112,7 +112,7 @@ describe("Por cargo: la planta", () => {
     expect(container.querySelector(".banks-status").textContent).toContain("Generando…");
   });
 
-  it("Generar pide solo ese cargo, Reintentar vuelve a pedir el banco que falló sin pedir motivo y Ver abre el banco", async () => {
+  it("Generar pide solo ese cargo, Reintentar vuelve a pedir el banco que falló sin pedir motivo y el nombre del cargo abre el banco", async () => {
     const banks = makeBanks();
     await render(banks);
     await click(button("Generar", rowOf("Contador")));
@@ -120,7 +120,7 @@ describe("Por cargo: la planta", () => {
     await click(button("Reintentar", rowOf("Operario")));
     expect(banks.regenerate).toHaveBeenCalledWith("b-failed");
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
-    await click(button("Ver", rowOf("Vendedor")));
+    await click(button("Vendedor", rowOf("Vendedor")));
     expect(banks.openDetail).toHaveBeenCalledWith("b-ready");
     await openMenu("Operario");
     await click(menuItem("Ver banco"));

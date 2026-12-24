@@ -131,7 +131,7 @@ const Login = () => {
 
           <Button
             type="button"
-            variant="primary"
+            variant="secondary"
             fullWidth
             size="lg"
             className="login-google-btn"
@@ -140,6 +140,7 @@ const Login = () => {
             <GoogleIcon />
             Continuar con Google
           </Button>
+          <p className="login-hint">Usa el correo con el que recibiste tu invitación.</p>
 
         </Card>
       </div>

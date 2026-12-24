@@ -1,0 +1,17 @@
+.review-intro { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.review-group { border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.review-group > header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-default); }
+.review-group h4 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.review-group ol { margin: 0; padding: 0 var(--space-3); list-style: none; }
+.review-group li + li { border-top: 1px solid var(--border-default); }
+.review-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; }
+.review-row p { margin: 0; font-size: var(--text-sm); color: var(--text-primary); }
+.review-row button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--control-sm); height: var(--control-sm); border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.review-row button:hover, .review-row button[aria-expanded="true"] { background: var(--surface-sunken); color: var(--text-primary); }
+.review-row button:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+
+/* La pregunta en edición: campos planos dentro de la fila. */
+.review-group .exam-question-card { margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-sunken); box-shadow: none; }
+.review-group .q-card-header { flex-wrap: wrap; gap: var(--space-2); }
+.review-group .q-number { font-size: var(--text-xs); color: var(--text-secondary); }
+.review-group .q-option-edit-row { flex-wrap: wrap; }

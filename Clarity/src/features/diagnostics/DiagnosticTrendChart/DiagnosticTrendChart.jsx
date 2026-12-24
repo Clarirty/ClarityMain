@@ -2,9 +2,10 @@ import React from 'react';
 import { CartesianGrid, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import './DiagnosticTrendChart.css';
 
-const PRIMARY = '#1D4ED8';
-const COMPARE = '#94A3B8';
-const GOAL = '#B45309';
+const PRIMARY = 'var(--accent)';
+const COMPARE = 'var(--ink-400)';
+// La meta va en gris oscuro: el naranja queda reservado para la racha.
+const GOAL = 'var(--text-secondary)';
 
 const percent = value => (value === null || value === undefined ? '—' : `${value}%`);
 
@@ -16,7 +17,7 @@ function TrendTooltip({ active, payload, primaryName, compareName }) {
       <strong>{point.label}</strong>
       {point.hint && <small>{point.hint}</small>}
       <span style={{ color: PRIMARY }}>{primaryName}: <b>{percent(point.primary)}</b></span>
-      {compareName && point.compare !== null && point.compare !== undefined && <span style={{ color: '#475569' }}>{compareName}: <b>{percent(point.compare)}</b></span>}
+      {compareName && point.compare !== null && point.compare !== undefined && <span style={{ color: 'var(--text-secondary)' }}>{compareName}: <b>{percent(point.compare)}</b></span>}
     </div>
   );
 }
@@ -39,14 +40,14 @@ export default function DiagnosticTrendChart({ points, primaryName, compareName,
     <div className="diagnostic-trend" role="img" aria-label={`${primaryName} por examen diagnóstico. ${description}. Meta ${threshold}%.`} style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 26, right: 28, bottom: 4, left: -18 }}>
-          <CartesianGrid vertical={false} stroke="#E2E8F0" />
-          <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} padding={{ left: 24, right: 24 }} interval={0} />
-          <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-          <ReferenceLine y={threshold} stroke={GOAL} strokeDasharray="5 4" strokeOpacity={0.7} label={{ value: `Meta ${threshold}%`, position: 'insideTopRight', fill: GOAL, fontSize: 11, fontWeight: 600 }} />
+          <CartesianGrid vertical={false} stroke="var(--border-default)" />
+          <XAxis dataKey="label" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} padding={{ left: 24, right: 24 }} interval={0} />
+          <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+          <ReferenceLine y={threshold} stroke={GOAL} strokeDasharray="5 4" label={{ value: `Meta ${threshold}%`, position: 'insideTopRight', fill: GOAL, fontSize: 11, fontWeight: 500 }} />
           <Tooltip content={<TrendTooltip primaryName={primaryName} compareName={compareName} />} />
           {compareName && <Line type="monotone" dataKey="compare" name={compareName} stroke={COMPARE} strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3, fill: COMPARE }} isAnimationActive={false} connectNulls />}
-          <Line type="monotone" dataKey="primary" name={primaryName} stroke={PRIMARY} strokeWidth={3} dot={{ r: 5, fill: PRIMARY, stroke: '#fff', strokeWidth: 2 }} activeDot={{ r: 7 }} isAnimationActive={false} connectNulls>
-            <LabelList dataKey="primary" position="top" offset={10} formatter={percent} style={{ fill: PRIMARY, fontSize: 12, fontWeight: 700 }} />
+          <Line type="monotone" dataKey="primary" name={primaryName} stroke={PRIMARY} strokeWidth={2} dot={{ r: 4, fill: PRIMARY, stroke: 'var(--surface-card)', strokeWidth: 2 }} activeDot={{ r: 7 }} isAnimationActive={false} connectNulls>
+            <LabelList dataKey="primary" position="top" offset={10} formatter={percent} style={{ fill: PRIMARY, fontSize: 12, fontWeight: 600 }} />
           </Line>
         </LineChart>
       </ResponsiveContainer>

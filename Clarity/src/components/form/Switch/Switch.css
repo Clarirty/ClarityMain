@@ -71,3 +71,21 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. */
+/* Interruptor compacto 32×18 (md) del diseño; sin sombra en la perilla. */
+[data-ui="app"] .switch-label { font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--text-primary); }
+[data-ui="app"] .switch-slider { background-color: var(--border-control); border: 0; border-radius: var(--radius-pill); transition: background-color var(--duration-base) var(--ease-out); }
+[data-ui="app"] .switch-slider:before { background-color: var(--clr-white); box-shadow: none; transition: transform var(--duration-base) var(--ease-out); }
+[data-ui="app"] .switch-wrapper--md .switch-toggle, [data-ui="app"] .switch-wrapper--md .switch-slider { width: 32px; height: 18px; }
+[data-ui="app"] .switch-wrapper--md .switch-slider:before { width: 14px; height: 14px; left: 2px; bottom: 2px; }
+[data-ui="app"] .switch-wrapper--md .switch-input:checked + .switch-slider:before { transform: translateX(14px); }
+[data-ui="app"] .switch-wrapper--sm .switch-toggle, [data-ui="app"] .switch-wrapper--sm .switch-slider { width: 28px; height: 16px; }
+[data-ui="app"] .switch-wrapper--sm .switch-slider:before { width: 12px; height: 12px; left: 2px; bottom: 2px; }
+[data-ui="app"] .switch-wrapper--sm .switch-input:checked + .switch-slider:before { transform: translateX(12px); }
+[data-ui="app"] .switch-wrapper:hover .switch-input:not(:checked):not(:disabled) + .switch-slider { background-color: var(--text-secondary); }
+[data-ui="app"] .switch-input:checked + .switch-slider { background-color: var(--accent); border-color: var(--accent); }
+[data-ui="app"] .switch-input:focus-visible + .switch-slider { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .switch--disabled { opacity: 0.45; }
+/* Área táctil de 40 px sin cambiar el dibujo (H1 de la Fase 6). */
+@media (pointer: coarse) { [data-ui="app"] .switch-wrapper { min-height: 40px; } }

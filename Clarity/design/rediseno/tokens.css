@@ -1,0 +1,412 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Clarity Learning — TOKENS DE DISEÑO (única fuente de verdad)
+   ═══════════════════════════════════════════════════════════════════════════
+   Espejo de "Clarity Learning Design System/tokens/*". Si un valor cambia, se
+   cambia aquí y en el design system, nunca en un componente.
+
+   ORGANIZACIÓN
+     1. Marca y paleta         colores oficiales y rampas (ink, cyan, blue…)
+     2. Semánticos             qué color se usa para qué (superficie, texto…)
+     3. Tipografía             familias, escala, pesos, estilos `--type-*`
+     4. Espaciado y forma      espaciado, radios, controles, layout
+     5. Efectos                sombras, foco, movimiento
+     6. Alias heredados        nombres antiguos de la app (ver sección 6)
+
+   REGLAS DE USO (buenas prácticas)
+     · En CSS de componentes se usan siempre `var(--…)`; nada de hex, px de
+       radio o sombras escritos a mano.
+     · Se prefiere el token semántico (`--text-primary`, `--border-default`) al
+       de paleta (`--ink-200`). La paleta solo se usa para definir semánticos o
+       cuando el color no cambia de tema (p. ej. el sidebar, siempre azul).
+     · Radios: --radius-xs/sm/md/lg/xl/pill. Controles: --control-sm/md/lg.
+     · Cualquier color, radio o sombra nuevos se agregan primero aquí.
+     · Los alias de la sección 6 existen para no romper CSS antiguo. El código
+       nuevo no los usa; al tocar un archivo viejo se migran a los nuevos.
+
+   TEMA: el tema por defecto del design system es claro (`:root`) y el oscuro
+   es `[data-theme="dark"]`. La app todavía arrastra su mecanismo anterior
+   (`:root` oscuro + clase `.theme-light`, ver global.css); migrarlo queda
+   pendiente y es independiente de este archivo.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Marca y paleta ─────────────────────────────────────────────────── */
+:root {
+  /* Paleta oficial */
+  --clr-bg-deep: #071120;
+  --clr-bg-surface: #0B1729;
+  --clr-brand-primary: #1D4ED8;
+  --clr-brand-hover: #2563EB;
+  --clr-brand-accent: #00B8FF;
+  --clr-brand-soft: #7EE7FF;
+
+  --clr-success: #22C55E;
+  --clr-warning: #F59E0B;
+  --clr-danger: #EF4444;
+
+  /* Contexto oscuro */
+  --clr-white: #FFFFFF;
+  --clr-text: #E8EEFC;
+  --clr-text-soft: rgba(232, 238, 252, 0.82);
+  --clr-text-muted: rgba(232, 238, 252, 0.62);
+  --clr-surface: rgba(255, 255, 255, 0.04);
+  --clr-surface-2: rgba(255, 255, 255, 0.06);
+  --clr-surface-3: rgba(255, 255, 255, 0.08);
+  --clr-border: rgba(255, 255, 255, 0.08);
+  --clr-border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Contexto claro */
+  --clr-bg-light: #F4F7FF;
+  --clr-surface-light: #FFFFFF;
+  --clr-text-main-light: #071120;
+  --clr-text-soft-light: #475569;   /* gris neutro, no azul de marca: el texto de apoyo no compite con los enlaces */
+  --clr-text-muted-light: #5B6B82;
+  --clr-border-light: #E2E8F0;      /* gris neutro, el azul queda para lo interactivo */
+  --clr-border-strong-light: #CBD5E1;
+  --clr-surface-2-light: #EEF2FF;
+  --clr-surface-3-light: #E0E7FF;
+
+  /* Rampas (derivadas de la paleta; no cambian con el tema) */
+  --ink-950: #071120; --ink-900: #0B1729; --ink-800: #12213A; --ink-700: #1B2A44;
+  --ink-600: #475569; --ink-500: #64748B; --ink-400: #94A3B8; --ink-300: #CBD5E1;
+  --ink-200: #E2E8F0; --ink-100: #E0E7FF; --ink-50: #F4F7FF;
+  --ivory: #E8EEFC; --white: #FFFFFF;
+  --blue-700: #1D4ED8; --blue-600: #2563EB;
+  --cyan-900: #04283F; --cyan-800: #073B5E; --cyan-700: #0B6FA8; --cyan-600: #0090CC;
+  --cyan-500: #00B8FF; --cyan-400: #33C9FF; --cyan-300: #7EE7FF; --cyan-200: #BDF3FF;
+  --cyan-100: #DDF8FF; --cyan-50: #EFFCFF;
+  --green-600: #15803D; --green-500: #22C55E; --green-100: #DCFCE7;
+  --amber-600: #B45309; --amber-500: #F59E0B; --amber-100: #FEF3C7;
+  --red-600: #B91C1C; --red-500: #EF4444; --red-100: #FEE2E2;
+  /* Racha (las llamitas): solo para la racha de práctica, no es un color de estado. */
+  --flame-600: #EA580C; --flame-500: #FF7A00; --flame-400: #FF9F1C; --flame-300: #FFC83D; --flame-100: #FFF1DE;
+  /* Día dorado de la racha: hizo todos los desafíos que le tocaban ese día. */
+  --gold-600: #B7791F; --gold-500: #E6A700; --gold-400: #FACC15; --gold-200: #FDE68A; --gold-100: #FEF9C3; --gold-50: #FFFBEB;
+
+  /* Niveles de competencia */
+  --level-1: #CBD5E1; --level-2: #F59E0B; --level-3: #00B8FF; --level-4: #1D4ED8;
+
+  /* Paleta categórica para gráficas con varias series (no tienen significado de estado).
+     No son colores de marca: úsense solo en visualizaciones de datos. */
+  --chart-1: #0D9488; --chart-2: #D97706; --chart-3: #DB2777; --chart-4: #0284C7;
+  --chart-5: #7C3AED; --chart-6: #65A30D; --chart-7: #E11D48; --chart-8: var(--ink-600);
+}
+
+/* ─── 2. Semánticos (tema claro por defecto) ────────────────────────────── */
+:root {
+  --surface-page: var(--clr-bg-light);
+  --surface-card: var(--clr-surface-light);
+  --surface-sunken: var(--clr-surface-2-light);
+  --surface-inverse: var(--clr-bg-surface);
+  --surface-inverse-deep: var(--clr-bg-deep);
+  --surface-accent: var(--clr-brand-accent);
+  --surface-accent-soft: var(--cyan-50);
+
+  --text-primary: var(--clr-text-main-light);
+  --text-secondary: var(--clr-text-soft-light);
+  --text-muted: var(--clr-text-muted-light);
+  --text-on-inverse: var(--clr-text);
+  --text-on-inverse-muted: var(--ink-400);
+  --text-on-accent: #FFFFFF;
+  --text-link: var(--clr-brand-primary);
+
+  --border-subtle: var(--clr-surface-2-light);
+  --border-default: var(--clr-border-light);
+  --border-strong: var(--clr-border-strong-light);
+  --border-focus: var(--clr-brand-hover);
+  --border-accent: var(--cyan-200);
+
+  --accent: var(--clr-brand-primary);
+  --accent-hover: var(--clr-brand-hover);
+  --accent-press: #1E40AF;
+  --accent-strong: var(--clr-brand-primary);
+  --highlight: var(--clr-brand-accent);
+
+  --success: var(--green-500); --success-fg: var(--green-600); --success-bg: var(--green-100);
+  --warning: var(--amber-500); --warning-fg: var(--amber-600); --warning-bg: var(--amber-100);
+  --danger: var(--red-500);    --danger-fg: var(--red-600);    --danger-bg: var(--red-100);
+  --info: var(--cyan-500);     --info-fg: var(--cyan-700);     --info-bg: var(--cyan-50);
+  --streak: var(--flame-500); --streak-fg: var(--flame-600); --streak-bg: var(--flame-100); --streak-off: var(--ink-300);
+}
+
+/* Tema oscuro del design system (listo para cuando se migre el mecanismo de tema). */
+[data-theme="dark"] {
+  --accent: var(--clr-brand-accent); --accent-hover: var(--cyan-400); --accent-press: var(--cyan-600);
+  --accent-strong: var(--clr-brand-soft); --text-on-accent: var(--clr-bg-deep); --border-focus: var(--clr-brand-accent);
+  --surface-page: var(--clr-bg-deep); --surface-card: var(--clr-bg-surface); --surface-sunken: var(--clr-surface-2);
+  --surface-inverse: var(--clr-surface-3); --surface-accent-soft: rgba(0, 184, 255, 0.1);
+  --text-primary: var(--clr-text); --text-secondary: var(--clr-text-soft); --text-muted: var(--clr-text-muted);
+  --text-link: var(--clr-brand-soft);
+  --border-accent: rgba(0, 184, 255, 0.35); --border-subtle: var(--clr-border);
+  --border-default: var(--clr-border); --border-strong: var(--clr-border-strong);
+  --success-bg: rgba(34, 197, 94, 0.15); --success-fg: #4ADE80;
+  --warning-bg: rgba(245, 158, 11, 0.15); --warning-fg: #FBBF24;
+  --danger-bg: rgba(239, 68, 68, 0.15); --danger-fg: #F87171;
+  --info-bg: rgba(0, 184, 255, 0.12); --info-fg: var(--clr-brand-soft);
+  --streak-bg: rgba(255, 122, 0, 0.15); --streak-fg: var(--flame-300); --streak-off: var(--ink-600);
+}
+
+/* ─── 3. Tipografía ─────────────────────────────────────────────────────── */
+:root {
+  --font-main: "Inter", system-ui, -apple-system, sans-serif;   /* UI, títulos, wordmark */
+  --font-display: var(--font-main);
+  --font-body: var(--font-main);
+  --font-mono: "Fira Code", ui-monospace, Menlo, monospace;      /* datos y código */
+  --font-serif: "Lora", Georgia, serif;                          /* lecturas largas de lecciones */
+
+  --text-2xs: 11px; --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 18px;
+  --text-xl: 22px; --text-2xl: 28px; --text-3xl: 36px; --text-4xl: 48px; --text-5xl: 64px;
+
+  --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --weight-bold: 700; --weight-extrabold: 800;
+  --leading-tight: 1.15; --leading-snug: 1.3; --leading-normal: 1.5; --leading-relaxed: 1.65;
+  --tracking-wordmark: 0.06em; --tracking-eyebrow: 0.08em; --tracking-tight: -0.01em;
+
+  /* Estilos compuestos: `font: var(--type-h2);` */
+  --type-display: var(--weight-semibold) var(--text-4xl)/var(--leading-tight) var(--font-display);
+  --type-h1: var(--weight-semibold) var(--text-3xl)/var(--leading-tight) var(--font-display);
+  --type-h2: var(--weight-medium) var(--text-2xl)/var(--leading-snug) var(--font-display);
+  --type-h3: var(--weight-medium) var(--text-xl)/var(--leading-snug) var(--font-display);
+  --type-body: var(--weight-regular) var(--text-md)/var(--leading-normal) var(--font-body);
+  --type-body-sm: var(--weight-regular) var(--text-sm)/var(--leading-normal) var(--font-body);
+  --type-label: var(--weight-semibold) var(--text-sm)/1.2 var(--font-body);
+  --type-caption: var(--weight-medium) var(--text-xs)/1.35 var(--font-body);
+  --type-data: var(--weight-medium) var(--text-sm)/1.3 var(--font-mono);
+}
+
+/* ─── 4. Espaciado y forma ──────────────────────────────────────────────── */
+:root {
+  --space-0: 0; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px; --space-20: 80px;
+
+  --radius-xs: 4px;     /* detalles mínimos */
+  --radius-sm: 6px;     /* badges, botones sm */
+  --radius-md: 10px;    /* controles: botones, inputs, selects */
+  --radius-lg: 14px;    /* tarjetas */
+  --radius-xl: 20px;    /* modales, paneles grandes */
+  --radius-pill: 999px; /* tags, avatares circulares */
+
+  /* Alto fijo de controles: Input, Select y Button del mismo tamaño siempre coinciden. */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max: 1200px;
+
+  /* Paneles laterales (SlideOver): un panel de detalle, uno con tablas y uno para leer listas largas. */
+  --panel-width-md: 480px;
+  --panel-width-lg: 720px;
+  --panel-width-xl: 880px;
+  /* Ancho cómodo para leer un párrafo (≈ 68 caracteres). */
+  --measure: 68ch;
+}
+
+/* ─── 5. Efectos ────────────────────────────────────────────────────────── */
+:root {
+  --shadow-xs: 0 1px 2px rgba(26, 36, 46, 0.06);
+  --shadow-sm: 0 1px 3px rgba(26, 36, 46, 0.08), 0 1px 2px rgba(26, 36, 46, 0.04);
+  --shadow-md: 0 6px 16px -4px rgba(26, 36, 46, 0.12), 0 2px 4px rgba(26, 36, 46, 0.05);
+  --shadow-lg: 0 18px 40px -12px rgba(26, 36, 46, 0.22), 0 4px 10px rgba(26, 36, 46, 0.06);
+
+  --glow-cyan: 0 0 0 3px rgba(37, 99, 235, 0.28);       /* anillo de foco */
+  --glow-cyan-soft: 0 0 18px rgba(126, 246, 255, 0.45);
+  --overlay-scrim: rgba(20, 28, 36, 0.55);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote corto: insignias y celebraciones */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+}
+
+/* ─── 6. Alias heredados ────────────────────────────────────────────────────
+   Nombres que ya usa el CSS existente. NO usar en código nuevo. */
+:root {
+  --clr-primary: var(--clr-brand-primary);
+  --clr-primary-hover: var(--clr-brand-hover);
+  --clr-primary-soft: rgba(29, 78, 216, 0.14);
+  --clr-accent: var(--clr-brand-accent);
+  --clr-bg: var(--clr-bg-deep);
+  --clr-bg-2: var(--clr-bg-surface);
+
+  /* Estaban en uso sin definirse (siempre caían al valor de respaldo escrito en cada CSS). */
+  --clr-bg-1: var(--ink-50);
+  --clr-bg-3: var(--ink-700);
+  --clr-bg-alt: var(--ink-50);
+  --clr-error: var(--clr-danger);
+  --clr-text-main: var(--clr-text);          /* .theme-light lo redefine al texto oscuro */
+  --clr-brand-primary-rgb: 29, 78, 216;      /* para rgba(var(--clr-brand-primary-rgb), .1) */
+
+  --control-height-sm: var(--control-sm);
+  --control-height-md: var(--control-md);
+  --control-height-lg: var(--control-lg);
+
+  --shadow-light-sm: var(--shadow-xs);
+  --shadow-light-md: var(--shadow-sm);
+  --shadow-light-lg: var(--shadow-md);
+
+  --transition-fast: var(--duration-fast) var(--ease-out);
+  --transition-normal: var(--duration-base) var(--ease-out);
+
+  /* Nombres de espaciado anteriores, ahora apuntando a la escala --space-N del design system. */
+  --space-xs: var(--space-2);   /* antes 6px  */
+  --space-sm: var(--space-3);   /* antes 10px */
+  --space-md: var(--space-4);   /* 16px */
+  --space-lg: var(--space-6);   /* 24px */
+  --space-xl: var(--space-8);   /* 32px */
+  --space-2xl: var(--space-12); /* 48px */
+  --space-3xl: var(--space-16); /* antes 72px  */
+  --space-4xl: var(--space-20); /* antes 100px */
+
+  --container-width: var(--content-max);
+  --nav-height: 84px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   7. APP AUTENTICADA (rediseño · Fase 6)
+   Todo lo anterior queda igual: landing y páginas legales no cambian.
+   El layout autenticado pone <body data-ui="app" data-theme="light|dark">.
+   Los portales (modales, SlideOver, toasts) cuelgan de <body> y lo heredan.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+body[data-ui="app"] {
+  /* ── CAMBIAN ── */
+  --surface-sunken: #F1F5F9;  /* antes var(--clr-surface-2-light) */
+  --border-subtle: #EDF1F6;  /* antes var(--clr-surface-2-light) */
+  --success-fg: #166534;  /* antes var(--green-600) */
+  --warning-fg: #92400E;  /* antes var(--amber-600) */
+  --radius-xs: 2px;  /* antes 4px */
+  --radius-sm: 4px;  /* antes 6px */
+  --radius-md: 4px;  /* antes 10px */
+  --radius-lg: 6px;  /* antes 14px */
+  --radius-xl: 6px;  /* antes 20px */
+  --shadow-xs: none;  /* antes 0 1px 2px rgba(26, 36, 46, 0.06) */
+  --shadow-sm: none;  /* antes 0 1px 3px rgba(26, 36, 46, 0.08), 0 1px 2px rgba(26, 36, 46, 0.04) */
+  --shadow-md: var(--shadow-overlay);  /* antes 0 6px 16px -4px rgba(26, 36, 46, 0.12), 0 2px 4px rgba(26, 36, 46, 0.05) */
+  --shadow-lg: var(--shadow-overlay);  /* antes 0 18px 40px -12px rgba(26, 36, 46, 0.22), 0 4px 10px rgba(26, 36, 46, 0.06) */
+  --glow-cyan-soft: none;  /* antes 0 0 18px rgba(126, 246, 255, 0.45) */
+  --duration-fast: 100ms;  /* antes 120ms */
+  --duration-base: 150ms;  /* antes 200ms */
+  --duration-slow: 240ms;  /* antes 320ms */
+
+  /* ── CAMBIAN (mismo tamaño, ahora en rem para respetar el texto al 200 %) ── */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 4rem;
+
+  /* ── NUEVOS ── */
+  --shadow-overlay: 0 4px 16px rgba(7, 17, 32, 0.12);
+  --focus-ring: 2px solid var(--border-focus);
+  --focus-offset: 2px;
+  --surface-hover: #F8FAFC;
+  --surface-selected: #EBF1FE;
+  --surface-overlay: var(--clr-surface-light);
+  --border-control: #7C8AA0;
+  --accent-soft-fg: var(--clr-brand-primary);
+  --danger-solid: #B91C1C;
+  --danger-solid-hover: #991B1B;
+  --text-on-danger: #FFFFFF;
+  --streak-text: #B04A05;
+  --gold-text: #8A5A10;
+  --sidebar-bg: var(--clr-bg-surface);
+  --sidebar-text: #B6C2D6;
+  --sidebar-label: #8696B0;
+  --sidebar-hover: rgba(255, 255, 255, 0.05);
+  --sidebar-active: rgba(255, 255, 255, 0.10);
+  --sidebar-line: rgba(255, 255, 255, 0.10);
+  --type-page-title: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-main);
+  --type-section: var(--weight-semibold) var(--text-md)/var(--leading-snug) var(--font-main);
+  --type-kpi: var(--weight-semibold) var(--text-2xl)/var(--leading-tight) var(--font-main);
+
+  --z-sticky: 10;
+  --z-popover: 30;
+  --z-drawer: 40;
+  --z-overlay: 50;
+  --z-toast: 60;
+
+  /* Se redeclaran porque derivan de tokens anteriores: en :root ya quedaron resueltos con el valor viejo. */
+  --type-display: var(--weight-semibold) var(--text-4xl)/var(--leading-tight) var(--font-display);
+  --type-h1: var(--weight-semibold) var(--text-3xl)/var(--leading-tight) var(--font-display);
+  --type-h2: var(--weight-medium) var(--text-2xl)/var(--leading-snug) var(--font-display);
+  --type-h3: var(--weight-medium) var(--text-xl)/var(--leading-snug) var(--font-display);
+  --type-body: var(--weight-regular) var(--text-md)/var(--leading-normal) var(--font-body);
+  --type-body-sm: var(--weight-regular) var(--text-sm)/var(--leading-normal) var(--font-body);
+  --type-label: var(--weight-semibold) var(--text-sm)/1.2 var(--font-body);
+  --type-caption: var(--weight-medium) var(--text-xs)/1.35 var(--font-body);
+  --type-data: var(--weight-medium) var(--text-sm)/1.3 var(--font-mono);
+  --shadow-light-sm: var(--shadow-xs);
+  --shadow-light-md: var(--shadow-sm);
+  --shadow-light-lg: var(--shadow-md);
+  --transition-fast: var(--duration-fast) var(--ease-out);
+  --transition-normal: var(--duration-base) var(--ease-out);
+  --control-height-sm: var(--control-sm);
+  --control-height-md: var(--control-md);
+  --control-height-lg: var(--control-lg);
+}
+
+body[data-ui="app"][data-theme="dark"] {
+  --accent: var(--clr-brand-accent);
+  --accent-hover: var(--cyan-400);
+  --accent-press: var(--cyan-600);
+  --accent-strong: var(--clr-brand-soft);
+  --text-on-accent: var(--clr-bg-deep);
+  --border-focus: var(--clr-brand-accent);
+  --surface-page: var(--clr-bg-deep);
+  --surface-card: var(--clr-bg-surface);
+  --surface-sunken: #101F37;
+  --surface-inverse: var(--clr-surface-3);
+  --surface-accent-soft: rgba(0, 184, 255, 0.1);
+  --text-primary: var(--clr-text);
+  --text-secondary: var(--clr-text-soft);
+  --text-muted: var(--clr-text-muted);
+  --text-link: var(--clr-brand-soft);
+  --border-accent: rgba(0, 184, 255, 0.35);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: var(--clr-border);
+  --border-strong: var(--clr-border-strong);
+  --success-bg: rgba(34, 197, 94, 0.15);
+  --success-fg: #4ADE80;
+  --warning-bg: rgba(245, 158, 11, 0.15);
+  --warning-fg: #FBBF24;
+  --danger-bg: rgba(239, 68, 68, 0.15);
+  --danger-fg: #F87171;
+  --info-bg: rgba(0, 184, 255, 0.12);
+  --info-fg: var(--clr-brand-soft);
+  --streak-bg: rgba(255, 122, 0, 0.15);
+  --streak-fg: var(--flame-300);
+  --streak-off: var(--ink-600);
+  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --surface-hover: #12213A;
+  --surface-selected: rgba(0, 184, 255, 0.14);
+  --surface-overlay: #12213A;
+  --border-control: #64748B;
+  --accent-soft-fg: var(--clr-brand-soft);
+  --danger-solid: #F87171;
+  --danger-solid-hover: #FCA5A5;
+  --text-on-danger: #071120;
+  --streak-text: #FFC83D;
+  --gold-text: #FACC15;
+  --sidebar-bg: #050D1A;
+  --level-4: var(--blue-600);
+  --chart-8: var(--ink-400);
+}
+
+/* Puntos de quiebre (referencia; CSS no admite var() en @media):
+   sm 360 · md 768 · lg 1024 · xl 1280 · 2xl 1440 */
+
+@media (prefers-contrast: more) {
+  body[data-ui="app"] { --border-default: var(--ink-400); --border-subtle: var(--ink-300); --text-muted: var(--ink-600); }
+  body[data-ui="app"][data-theme="dark"] { --border-default: rgba(255, 255, 255, 0.4); --border-subtle: rgba(255, 255, 255, 0.28); --text-muted: var(--clr-text-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-ui="app"] { --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; --transition-fast: 0ms; --transition-normal: 0ms; }
+}

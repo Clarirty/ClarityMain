@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { SectionHeader } from "@/components/layout";
-import { Button, Badge } from "@/components/ui";
-import { Spinner, Alert } from "@/components/feedback";
-import { RefreshCw, CheckCircle2 } from "lucide-react";
-import { plural } from "@/lib/plural";
+import { Button } from "@/components/ui";
+import { Alert, LoadError, RowsSkeleton } from "@/components/feedback";
+import { RefreshCw } from "lucide-react";
 
 import StatsGrid from "./components/StatsGrid/StatsGrid";
 import RecentTicketsCard from "./components/RecentTicketsCard/RecentTicketsCard";
@@ -56,16 +55,14 @@ const Dashboard = () => {
 
   if (isLoading) {
     return (
-      <div className="dashboard-loading-container">
-        <Spinner size="lg" />
-        <span className="dashboard-loading-text">Cargando métricas operacionales…</span>
+      <div className="developer-dashboard-page">
+        <SectionHeader title="Panel de desarrollador" />
+        <RowsSkeleton label="Cargando métricas operacionales…" />
       </div>
     );
   }
 
   const tickets = metrics?.tickets || {};
-  const pendingCount = tickets.pending ?? 0;
-  const urgentCount = tickets.urgentCount ?? 0;
 
   return (
     <div className="developer-dashboard-page">
@@ -73,20 +70,9 @@ const Dashboard = () => {
       <SectionHeader
         badge="Centro de control"
         title="Panel de desarrollador"
-        subtitle="Monitoreo operativo de soporte técnico, contenidos y comunidad."
+        subtitle={new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (letter) => letter.toUpperCase())}
         actions={
           <div className="dashboard-header-actions">
-            {metrics && (pendingCount > 0 ? (
-              <Badge variant={urgentCount > 0 ? "danger" : "warning"}>
-                {plural(pendingCount, "ticket pendiente", "tickets pendientes")}
-              </Badge>
-            ) : (
-              <Badge variant="success">
-                <CheckCircle2 size={13} aria-hidden="true" />
-                Tickets al día
-              </Badge>
-            ))}
-
             <Button
               variant="outline"
               size="sm"
@@ -100,7 +86,11 @@ const Dashboard = () => {
         }
       />
 
-      {error && (
+      {error && !metrics && (
+        <LoadError title="No pudimos cargar el dashboard" description={error} onRetry={handleRefresh} />
+      )}
+
+      {error && metrics && (
         <Alert variant="danger" className="dashboard-error">
           {error}
         </Alert>
@@ -111,16 +101,14 @@ const Dashboard = () => {
           {/* 2. Métricas clave */}
           <StatsGrid metrics={metrics} />
 
-          {/* 3. Bandeja de tickets prioritarios */}
-          <div className="dashboard-tickets-section">
+          {/* 3. Lo operativo: tickets a la izquierda y la actividad a la derecha */}
+          <div className="dashboard-main-grid">
             <RecentTicketsCard tickets={tickets.recent || []} />
-          </div>
-
-          {/* 4. Grilla inferior: pulso LMS y actividad reciente */}
-          <div className="dashboard-bottom-grid">
-            <ContentOverviewCard metrics={metrics} />
             <ActivityLog metrics={metrics} />
           </div>
+
+          {/* 4. Pulso informativo */}
+          <ContentOverviewCard metrics={metrics} />
         </>
       )}
     </div>

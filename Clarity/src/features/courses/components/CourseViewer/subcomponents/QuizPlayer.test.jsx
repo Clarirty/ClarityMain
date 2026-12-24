@@ -19,19 +19,21 @@ const quiz = {
 const hidden = { questions: quiz.questions.map(({ question, options }) => ({ question, options })) };
 
 const buttonByText = (text) => [...container.querySelectorAll("button")].find((button) => button.textContent.includes(text));
-const options = () => container.querySelectorAll(".quiz-option-card");
 
 async function render(props) {
   await act(async () => root.render(<QuizPlayer {...props} />));
 }
 
-// Recorre el quiz: elige una opción por pregunta y avanza hasta finalizar.
-async function answer(choices) {
-  await act(async () => buttonByText("Comenzar").click());
+const groups = () => [...container.querySelectorAll('[role="radiogroup"]')];
+const pick = async (choices) => {
   for (let index = 0; index < choices.length; index += 1) {
-    await act(async () => options()[choices[index]].click());
-    await act(async () => buttonByText(index < choices.length - 1 ? "Siguiente pregunta" : "Finalizar").click());
+    await act(async () => groups()[index].querySelectorAll(".quiz-option-card")[choices[index]].click());
   }
+};
+// Responde todas las preguntas y las manda a revisar.
+async function answer(choices) {
+  await pick(choices);
+  await act(async () => buttonByText("Revisar respuestas").click());
 }
 
 beforeEach(() => {
@@ -50,7 +52,7 @@ describe("QuizPlayer: vista previa (sin servidor)", () => {
     const onComplete = vi.fn();
     await render({ quizData: quiz, onComplete });
     await answer([1, 0]);
-    expect(container.textContent).toContain("100%");
+    expect(container.textContent).toContain("2 de 2 · aprobaste");
     expect(onComplete).toHaveBeenCalledWith({ passed: true });
   });
 
@@ -58,7 +60,7 @@ describe("QuizPlayer: vista previa (sin servidor)", () => {
     const onComplete = vi.fn();
     await render({ quizData: quiz, onComplete });
     await answer([0, 1]);
-    expect(container.textContent).toContain("Prueba No Superada");
+    expect(container.textContent).toMatch(/aún no apruebas/i);
     expect(onComplete).toHaveBeenCalledWith({ passed: false });
   });
 });
@@ -70,13 +72,12 @@ describe("QuizPlayer: calificación en el servidor", () => {
     await render({ quizData: hidden, onGrade, onComplete });
     await answer([1, 1]);
     expect(onGrade).toHaveBeenCalledWith([1, 1]);
-    expect(container.textContent).toContain("Prueba No Superada");
+    expect(container.textContent).toMatch(/aún no apruebas/i);
     // Al no aprobar no se muestra cuántas acertó: ni porcentaje ni conteo.
-    expect(container.textContent).not.toMatch(/d+ de d+ respuestas correctas/);
-    expect(container.querySelector(".score-number")).toBeNull();
+    expect(container.textContent).not.toMatch(/\d+ de \d+ ·/);
     expect(container.textContent).toContain("Necesitas al menos 70%");
     // Al no aprobar el servidor no dice qué preguntas fallaste: no se marca ninguna como correcta o incorrecta.
-    expect(container.querySelectorAll(".breakdown-item.correct, .breakdown-item.incorrect")).toHaveLength(0);
+    expect(container.querySelectorAll(".is-correct, .is-incorrect")).toHaveLength(0);
     expect(container.textContent).toContain("Cuando apruebes verás cuáles respondiste bien");
     expect(onComplete).toHaveBeenCalledWith({ passed: false });
   });
@@ -86,8 +87,8 @@ describe("QuizPlayer: calificación en el servidor", () => {
     const onComplete = vi.fn();
     await render({ quizData: hidden, onGrade, onComplete });
     await answer([1, 0]);
-    expect(container.textContent).toContain("Evaluación Superada");
-    expect(container.querySelectorAll(".breakdown-item.correct")).toHaveLength(2);
+    expect(container.textContent).toContain("aprobaste");
+    expect(container.querySelectorAll(".is-correct")).toHaveLength(2);
     expect(onComplete).toHaveBeenCalledWith({ passed: true });
   });
 
@@ -95,11 +96,8 @@ describe("QuizPlayer: calificación en el servidor", () => {
     let finish;
     const onGrade = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
     await render({ quizData: hidden, onGrade });
-    await act(async () => buttonByText("Comenzar").click());
-    await act(async () => options()[0].click());
-    await act(async () => buttonByText("Siguiente pregunta").click());
-    await act(async () => options()[1].click());
-    const last = buttonByText("Finalizar");
+    await pick([0, 1]);
+    const last = buttonByText("Revisar respuestas");
     await act(async () => {
       last.click();
       last.click();
@@ -114,10 +112,10 @@ describe("QuizPlayer: calificación en el servidor", () => {
     await render({ quizData: hidden, onGrade });
     await answer([1, 0]);
     expect(container.textContent).toContain("Hiciste varios intentos seguidos.");
-    expect(container.textContent).not.toContain("Evaluación Superada");
-    await act(async () => buttonByText("Finalizar").click());
+    expect(container.textContent).not.toContain("aprobaste");
+    await act(async () => buttonByText("Revisar respuestas").click());
     expect(onGrade).toHaveBeenCalledTimes(2);
-    expect(container.textContent).toContain("Evaluación Superada");
+    expect(container.textContent).toContain("aprobaste");
   });
 });
 
@@ -125,6 +123,6 @@ describe("QuizPlayer sin preguntas", () => {
   it.each([[{ questions: [] }], [{}], [undefined]])("avisa que no hay preguntas en vez de romperse o inventar una (%j)", async (quizData) => {
     await render({ quizData });
     expect(container.textContent).toContain("aún no tiene preguntas");
-    expect(buttonByText("Comenzar")).toBeUndefined();
+    expect(buttonByText("Revisar respuestas")).toBeUndefined();
   });
 });

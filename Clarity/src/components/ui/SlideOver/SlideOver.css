@@ -62,6 +62,9 @@
   color: var(--clr-text-main-light);
 }
 
+.slide-over-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.slide-over-actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+
 .slide-over-description {
   margin: var(--space-1) 0 0;
   font-size: 0.85rem;
@@ -95,6 +98,8 @@
   border-bottom: 1px solid var(--border-default);
 }
 
+.slide-over-footer { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-default); }
+
 .slide-over-body {
   flex: 1;
   overflow-y: auto;
@@ -110,3 +115,16 @@
     max-width: 100%;
   }
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+[data-ui="app"] .slide-over-overlay { background: var(--overlay-scrim); }
+[data-ui="app"] .slide-over-panel { background: var(--surface-overlay); border-left: 1px solid var(--border-default); box-shadow: var(--shadow-overlay); }
+[data-ui="app"] .slide-over-header { gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom-color: var(--border-default); }
+[data-ui="app"] .slide-over-title { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+[data-ui="app"] .slide-over-description { font-size: var(--text-xs); color: var(--text-muted); }
+[data-ui="app"] .slide-over-close { border-radius: var(--radius-md); color: var(--text-muted); background: transparent; }
+[data-ui="app"] .slide-over-close:hover { background: var(--surface-sunken); color: var(--text-primary); }
+[data-ui="app"] .slide-over-close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
+[data-ui="app"] .slide-over-toolbar { padding: 0 var(--space-4); }
+[data-ui="app"] .slide-over-body > * { flex-shrink: 0; }
+[data-ui="app"] .slide-over-body { padding: var(--space-4); gap: var(--space-4); }

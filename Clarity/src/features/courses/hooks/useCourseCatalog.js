@@ -20,7 +20,7 @@ const ignoreMissingNeeds = (error) => {
  * Fuera del panel de proveedor (`reviewMode`) carga además el contexto de gestión por empresa
  * (cupo, empresas, puede crear), las necesidades de contenido y las competencias del catálogo.
  */
-export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
+export function useCourseCatalog({ api, loadTaxonomy, reviewMode, scope = null }) {
   const toast = useToast();
   const { getCourses } = api;
 
@@ -77,7 +77,9 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
 
   /* ── Cursos y sus versiones: para el usuario es un solo curso, con una tarjeta ── */
   const families = useMemo(() => groupCourseFamilies(courses), [courses]);
-  const representatives = useMemo(() => families.map((family) => family.representative), [families]);
+  // El admin de empresa separa sus cursos de los que solo puede poner a disposición (`can_manage` en falso).
+  const scoped = useMemo(() => (scope ? families.filter((family) => (family.representative.can_manage === false) === (scope === "catalog")) : families), [families, scope]);
+  const representatives = useMemo(() => scoped.map((family) => family.representative), [scoped]);
   const familyByCourseId = useMemo(() => new Map(families.flatMap((family) => family.versions.map((version) => [version.id, family]))), [families]);
 
   // Opciones del filtro por proveedor: "Clarity" (cursos propios) y cada proveedor que tiene cursos.
@@ -90,14 +92,27 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
 
   /* ── Estadísticas derivadas (por curso, no por versión) ── */
   const stats = useMemo(() => {
+    // En el panel de proveedor «borrador» y «en revisión» salen del estado de revisión: el de publicación es borrador para ambos.
+    const byReview = (state) => representatives.filter((c) => c.review_status === state).length;
     return {
-      total:       families.length,
-      published:   families.filter((family) => family.current).length,
-      drafts:      families.filter((family) => !family.current && family.representative.status === "draft").length,
+      total:       scoped.length,
+      published:   scoped.filter((family) => family.current).length,
+      drafts:      reviewMode ? byReview("draft") : scoped.filter((family) => !family.current && family.representative.status === "draft").length,
+      inReview:    byReview("in_review"),
       totalBlocks: representatives.reduce((acc, curr) => acc + lessonCount(curr), 0),
       pendingReview: courses.filter((c) => c.provider_id && c.review_status === "in_review").length,
     };
-  }, [families, representatives, courses]);
+  }, [scoped, representatives, courses, reviewMode]);
+
+  // Los cursos solo traen competencias: su categoría sale de la taxonomía.
+  const skillCategories = useMemo(() => {
+    const map = new Map();
+    for (const item of management.taxonomy) {
+      const key = item.skill?.toLowerCase();
+      if (key && item.category) map.set(key, [...(map.get(key) || []), item.category]);
+    }
+    return map;
+  }, [management.taxonomy]);
 
   /* ── Lógica de Filtrado y Ordenamiento Avanzada ── */
   const filteredCourses = useMemo(() => {
@@ -109,11 +124,13 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
         c.company_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (c.competencies || []).some((comp) => comp.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const matchCategory = categoryFilter === "" || categoryFilter === "Todas" || c.category_id === categoryFilter || c.category === categoryFilter;
-      const matchStatus = statusFilter === "" || (reviewMode ? c.review_status : c.status) === statusFilter;
+      const matchCategory = categoryFilter === "" || categoryFilter === "Todas" || c.category_id === categoryFilter || c.category === categoryFilter
+        || (c.competencies || []).some((comp) => skillCategories.get(comp.toLowerCase())?.includes(categoryFilter));
+      const matchStatus = statusFilter === "" || (reviewMode && statusFilter !== "archived" ? c.review_status : c.status) === statusFilter;
       const matchReview = reviewMode || reviewFilter === "" || c.review_status === reviewFilter;
       const matchOwner = reviewMode || ownerFilter === "" || (ownerFilter === "own" ? !c.provider_id && !c.owner_company_id : ownerFilter === "companies" ? Boolean(c.owner_company_id) : c.provider_id === ownerFilter);
-      const matchVisibility = reviewMode || visibilityFilter === "" || (c.status === "draft" ? "draft" : c.visibility) === visibilityFilter;
+      // «Público» y «Global» solo valen para lo ya publicado (en el proveedor, el resto sigue en borrador).
+      const matchVisibility = visibilityFilter === "" || (c.status === "draft" ? "draft" : c.visibility) === visibilityFilter;
 
       return matchSearch && matchCategory && matchStatus && matchReview && matchOwner && matchVisibility;
     });
@@ -126,18 +143,29 @@ export function useCourseCatalog({ api, loadTaxonomy, reviewMode }) {
     });
 
     return result;
-  }, [representatives, searchQuery, categoryFilter, statusFilter, reviewFilter, ownerFilter, visibilityFilter, sortBy, reviewMode]);
+  }, [representatives, searchQuery, categoryFilter, statusFilter, reviewFilter, ownerFilter, visibilityFilter, sortBy, reviewMode, skillCategories]);
 
   // Solo una versión nueva en preparación a la vez (el servidor también lo exige).
   const canCreateVersion = (course) => !courses.some((c) => c.parent_course_id === course.id && c.review_status !== "approved");
 
+  const clearFilters = () => {
+    setSearchQuery("");
+    setCategoryFilter("");
+    setStatusFilter("");
+    setReviewFilter("");
+    setOwnerFilter("");
+    setVisibilityFilter("");
+  };
+
   return {
     isLoading,
+    clearFilters,
     error,
     context: management.context,
     contentNeeds: management.contentNeeds,
     taxonomy: management.taxonomy,
     loadCourses,
+    hasCourses: representatives.length > 0,
     families,
     familyByCourseId,
     filteredCourses,

@@ -1,3 +1,5 @@
-.activity-log__body {
-  padding: var(--space-5) var(--space-6);
-}
+/* Actividad: hora en monoespaciada y el texto, separadas por líneas finas. */
+.activity-log__list { margin: 0; padding: 0 var(--space-4); list-style: none; }
+.activity-log__list li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-3); align-items: baseline; padding: var(--space-3) 0; border-bottom: 1px solid var(--border-default); font-size: var(--text-sm); color: var(--text-primary); }
+.activity-log__list li:last-child { border-bottom: 0; }
+.activity-log__list time { color: var(--text-secondary); font-family: var(--font-mono, "Fira Code", ui-monospace, monospace); font-size: var(--text-xs); white-space: nowrap; }

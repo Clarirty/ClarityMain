@@ -1,14 +1,13 @@
 import React from 'react';
 import { Input, Textarea } from '@/components/form';
 import TagInput from '@/components/ui/TagInput/TagInput';
-import CoursePublicationFields from '../../../CoursePublicationFields';
 import CourseDueDaysField from '../../../CourseDueDaysField';
 import { estimateCourseHours, formatCourseHours } from '../../../../utils/estimateCourseDuration';
 import './StepBasicInfo.css';
 
 // `hidePublication` (panel de proveedor): el proveedor no decide visibilidad ni audiencia; Clarity publica al aprobar.
 // Sí define el plazo para completarlo, que aplica cuando una empresa o el examen diagnóstico se lo asigna a alguien.
-export default function StepBasicInfo({ data, onChange, context, taxonomy = [], hidePublication = false }) {
+export default function StepBasicInfo({ data, onChange, taxonomy = [], hidePublication = false }) {
   return (
     <div className="step-basic-info fade-in">
       <div className="form-grid">
@@ -28,9 +27,7 @@ export default function StepBasicInfo({ data, onChange, context, taxonomy = [], 
           {!taxonomy.length && <p className="form-hint">Clarity debe configurar las competencias antes de crear cursos.</p>}
         </div>
       </div>
-      {hidePublication
-        ? <section className="course-publication" aria-label="Plazo del curso"><CourseDueDaysField value={data.due_days} onChange={days => onChange('due_days', days)} helperText="Obligatorio para enviarlo a revisión. Cuenta desde que se le asigna a cada persona." /></section>
-        : <CoursePublicationFields data={data} onChange={onChange} context={context} />}
+      {hidePublication && <section className="course-publication" aria-label="Plazo del curso"><CourseDueDaysField value={data.due_days} onChange={days => onChange('due_days', days)} helperText="Obligatorio para enviarlo a revisión. Cuenta desde que se le asigna a cada persona." /></section>}
     </div>
   );
 }

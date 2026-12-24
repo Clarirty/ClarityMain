@@ -31,26 +31,6 @@
   gap: var(--space-2);
 }
 
-.upload-form__hint {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
-.upload-form__caption {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.upload-form__warning {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
 .upload-form__icon--success { color: var(--success-fg); }
 .upload-form__icon--danger { color: var(--danger-fg); }
 .upload-form__icon--warning { color: var(--warning); }
@@ -59,7 +39,6 @@
   max-height: 260px;
   overflow-y: auto;
   margin: 0;
-  padding: 0;
   list-style: none;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -112,16 +91,39 @@
   color: var(--text-link);
 }
 
+/* Zona para arrastrar o elegir el archivo (captura DevExcel). */
+.upload-form__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.upload-form__drop.is-dragging { border-color: var(--accent); background: var(--surface-selected); }
+.upload-form__drop strong { font-size: var(--text-sm); color: var(--text-primary); }
+.upload-form__drop p { margin: 0; font-size: var(--text-sm); }
+
 .upload-form__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-form__file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   font-size: var(--text-sm);
 }
 
-.upload-form__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
+.upload-form__file-row p { margin: 0; }
 
-.upload-form__actions--between {
-  justify-content: space-between;
-}
+.upload-form__table { max-height: 320px; overflow: auto; }

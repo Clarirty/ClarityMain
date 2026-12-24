@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { SectionHeader } from "@/components/layout";
-import { Button, Tabs } from "@/components/ui";
-import { Alert, Spinner, useToast } from "@/components/feedback";
+import { Tabs } from "@/components/ui";
+import { LoadError, RowsSkeleton, useToast } from "@/components/feedback";
+import CreateCompanyDialog from "@/features/people/CreateCompanyDialog";
 import EmpresasTable from "./components/EmpresasTable/EmpresasTable";
 import UsuariosTable from "./components/UsuariosTable/UsuariosTable";
 import AdministradoresPanel from "./components/AdministradoresPanel/AdministradoresPanel";
 import ProveedoresTable from "./components/ProveedoresTable/ProveedoresTable";
-import { listCompanies, listUsers, listAdmins, listAdminInvitations, listProviders } from "./services/adminService";
+import { createCompany, listCompanies, listUsers, listAdmins, listAdminInvitations, listProviders } from "./services/adminService";
 import "./UsuariosManagement.css";
 
 const TABS = [
@@ -93,6 +94,8 @@ const UsuariosManagement = () => {
     loadProviders();
   }, [loadCompanies, loadUsers, loadAdmins, loadProviders]);
 
+  const counts = { empresas: companies, usuarios: users, administradores: admins, proveedores: providers };
+  const tabs = TABS.map((tab) => ({ ...tab, count: counts[tab.id]?.length ?? undefined }));
   const companyOptions = (companies ?? []).map(({ id, name }) => ({ id, name }));
   const isMissingActiveTab =
     (activeTab === "empresas" && companies === null) ||
@@ -109,23 +112,18 @@ const UsuariosManagement = () => {
   return (
     <div className="usuarios-management fade-in">
       <SectionHeader
-        badge="Identidad y acceso"
         title="Usuarios"
-        subtitle="Empresas, usuarios, equipo administrador y proveedores de cursos — todo gestionado a través de WorkOS."
+        subtitle="Empresas, personas y proveedores"
+        actions={activeTab === "empresas" ? <CreateCompanyDialog create={createCompany} onCreated={loadCompanies} /> : null}
       />
 
-      <Tabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
+      <Tabs tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
 
       <div className="usuarios-management__content">
         {isLoadingActiveTab ? (
-          <div className="usuarios-management__loading">
-            <Spinner size="lg" />
-          </div>
+          <RowsSkeleton label="Cargando la lista…" />
         ) : isMissingActiveTab ? (
-          <Alert variant="danger" title="No pudimos cargar esta lista">
-            {activeTabError}
-            <Button variant="outline" onClick={retryActiveTab}>Reintentar</Button>
-          </Alert>
+          <LoadError title="No pudimos cargar esta lista" description={activeTabError} onRetry={retryActiveTab} />
         ) : (
           <>
             {activeTab === "empresas" && <EmpresasTable companies={companies} onRefresh={loadCompanies} />}

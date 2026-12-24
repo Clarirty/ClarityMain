@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getEmployeeDashboardData } from './services/employeeDashboardService';
+import { getLearningCatalog } from '../Cursos/services/coursesService';
 import { useAuth } from '../../../auth/useAuth';
 
 import EmployeeHeader from './components/EmployeeHeader/EmployeeHeader';
@@ -10,23 +11,23 @@ import ActiveCoursesTable from './components/ActiveCoursesTable/ActiveCoursesTab
 import UpcomingTasks from './components/UpcomingTasks/UpcomingTasks';
 import DailyChallengeNotice from '@/features/challenges/components/DailyChallengeNotice/DailyChallengeNotice';
 import { EmptyState } from '@/components/ui';
-import { LoadingState } from '@/components/feedback';
-import { AlertCircle } from 'lucide-react';
+import { LoadError, Skeleton } from '@/components/feedback';
+import { LayoutDashboard } from 'lucide-react';
 
 import './DashboardEmployee.css';
 
 /**
- * DashboardEmployee — Vista principal del Dashboard para Empleados.
- * Muestra el progreso general, cursos activos, próximas tareas y gráficos de habilidades.
+ * DashboardEmployee — inicio del panel del empleado: saludo, desafío del día, cifras,
+ * competencias, evolución, próximas tareas y cursos. El saludo se mantiene aunque
+ * los datos estén cargando o fallen.
  */
 const DashboardEmployee = () => {
-  // El empleado sale de la sesión, no de localStorage. Los listeners de
-  // `storage`/`focus` que había acá servían para releerlo cuando cambiaba en
-  // otra pestaña; con la cookie de sesión eso ya no aplica.
   const { user: employee } = useAuth();
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [progress, setProgress] = useState({});
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -41,31 +42,51 @@ const DashboardEmployee = () => {
         console.error("Error fetching employee dashboard data:", error);
         if (!cancelled) { setError(error); setIsLoading(false); }
       });
+    // El avance de cada curso vive en el catálogo de aprendizaje; si no llega, la tabla sigue sin él.
+    Promise.resolve(getLearningCatalog())
+      .then((catalog) => {
+        if (cancelled || !catalog?.courses) return;
+        setProgress(Object.fromEntries(catalog.courses
+          .filter(course => course.opportunity?.enrollment_id)
+          .map(course => [course.opportunity.enrollment_id, course.opportunity.progress_percent])));
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  if (isLoading) return <LoadingState label="Cargando tu progreso…" />;
-  if (error || !data) return <EmptyState variant="soft" icon={<AlertCircle size={28} />} title="No pudimos cargar tu progreso" description={error?.message || 'Intenta actualizar la página.'} />;
+  const retry = useCallback(() => { setIsLoading(true); setError(null); setAttempt(value => value + 1); }, []);
+
+  const isEmpty = data && !data.activeCourses.length && !data.upcomingTasks.length && !data.diagnosticExams.pending && !(data.diagnosticExams.history || []).length;
+
+  let content;
+  if (isLoading) content = (
+    <div className="dashboard-skeleton" role="status" aria-label="Cargando tu progreso…">
+      <Skeleton height={76} /><Skeleton height={110} /><Skeleton height={320} /><Skeleton height={180} />
+    </div>
+  );
+  else if (error || !data) content = <div className="load-error-card"><LoadError title="No pudimos cargar tu panel" description={`${error?.message || 'No se pudo conectar con el servidor.'} Lo que ya guardaste está a salvo; intenta de nuevo.`} onRetry={retry} /></div>;
+  else if (isEmpty) content = <div className="panel-card"><EmptyState icon={<LayoutDashboard size={24} />} title="Tu panel se llenará pronto" description="Empieza con tu diagnóstico y tu primer desafío." /></div>;
+  else content = (
+    <>
+      <EmployeeStatsRow stats={data.stats} courses={data.activeCourses} diagnosticExams={data.diagnosticExams} />
+      <div className="dashboard-split">
+        <SkillsRadarChart data={data.skills} threshold={data.diagnosticExams.threshold} />
+        <div className="dashboard-split__side">
+          <ExamResults diagnosticExams={data.diagnosticExams} skills={data.skills} />
+          <UpcomingTasks tasks={data.upcomingTasks} />
+        </div>
+      </div>
+      <ActiveCoursesTable courses={data.activeCourses} progress={progress} />
+    </>
+  );
 
   return (
     <div className="dashboard-employee-container">
       <EmployeeHeader employee={employee} />
-
-      <DailyChallengeNotice />
-      
-      <EmployeeStatsRow stats={data.stats} />
-
-      <div className="dashboard-middle-section">
-        <SkillsRadarChart data={data.skills} />
-        <ExamResults diagnosticExams={data.diagnosticExams} />
-      </div>
-
-      <div className="dashboard-bottom-section">
-        <ActiveCoursesTable courses={data.activeCourses} />
-        <UpcomingTasks tasks={data.upcomingTasks} />
-      </div>
+      {!isLoading && !error && <DailyChallengeNotice />}
+      {content}
     </div>
   );
 };

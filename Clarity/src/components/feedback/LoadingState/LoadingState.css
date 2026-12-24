@@ -15,3 +15,6 @@
   min-height: 0;
   padding: var(--space-4) 0;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+[data-ui="app"] .loading-state { gap: var(--space-3); min-height: 180px; font-size: var(--text-sm); color: var(--text-muted); }

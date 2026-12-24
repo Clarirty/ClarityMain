@@ -58,11 +58,11 @@ afterEach(async () => {
 });
 
 describe("Soporte del administrador: la solicitud como chat", () => {
-  it("arriba el estado y cerrar; en medio la conversación; abajo la caja de mensaje", async () => {
+  it("en medio la conversación y abajo la caja para responder, con cerrar la solicitud; el estado va junto al título", async () => {
     await show(make());
     const parts = [...panel().children].map((node) => node.className);
-    expect(parts).toEqual(["ticket-detail-panel__bar", "ticket-detail-panel__thread", "ticket-detail-panel__composer"]);
-    expect(panel().querySelector(".ticket-detail-panel__bar").textContent).toContain("En progreso");
+    expect(parts).toEqual(["ticket-detail-panel__thread", "ticket-detail-panel__composer"]);
+    expect(document.querySelector(".slide-over-title-row").textContent).toContain("En progreso");
     expect(button("Cerrar solicitud")).toBeTruthy();
     expect(panel().querySelector(".ticket-thread__opening").textContent).toContain("Túabriste la solicitud");
     expect(document.querySelector(".slide-over-body").classList.contains("ticket-detail-panel__body")).toBe(true);
@@ -81,11 +81,11 @@ describe("Soporte del administrador: la solicitud como chat", () => {
     expect(addActivity).toHaveBeenLastCalledWith("t5", "Otro dato");
   });
 
-  it("si el equipo la marcó como completada, ofrece cerrarla o escribir para reabrirla", async () => {
+  it("si el equipo la marcó como completada, ofrece confirmar y cerrar o escribir para reabrirla", async () => {
     await show(make("resolved", "Completada"));
-    expect(panel().querySelector(".ticket-detail-panel__resolved").textContent).toContain("El equipo marcó esta solicitud como completada");
+    expect(button("Confirmar y cerrar")).toBeTruthy();
     expect(button("Enviar y reabrir")).toBeTruthy();
-    expect(panel().querySelector(".ticket-detail-panel__bar").textContent).not.toContain("Cerrar solicitud");
+    expect(button("Cerrar solicitud")).toBeUndefined();
   });
 
   it("cerrada: sin caja de mensaje", async () => {

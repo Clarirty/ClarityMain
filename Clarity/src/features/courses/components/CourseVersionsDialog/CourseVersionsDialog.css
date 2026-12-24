@@ -33,7 +33,7 @@
 
 .course-versions__label {
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--text-primary);
 }
 
@@ -54,3 +54,7 @@
   gap: var(--space-1);
   justify-content: flex-end;
 }
+
+[data-ui="app"] .slide-over-body .course-versions__item { flex-direction: column; align-items: stretch; }
+[data-ui="app"] .slide-over-body .course-versions__actions { justify-content: flex-start; flex-wrap: wrap; }
+[data-ui="app"] .slide-over-body .course-versions__item { gap: var(--space-2); padding: var(--space-3) 0; border: 0; border-bottom: 1px solid var(--border-default); border-radius: 0; background: none; }

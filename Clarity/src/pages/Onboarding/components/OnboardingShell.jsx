@@ -13,6 +13,7 @@ const OnboardingShell = ({ step, totalSteps, wide = false, children }) => (
   <div className="onboarding-page theme-light">
     <div className="onboarding-orb onboarding-orb--a" aria-hidden="true" />
     <div className="onboarding-orb onboarding-orb--b" aria-hidden="true" />
+    <img src="/assets/logo/logo-horizontal-light.svg" alt="Clarity Learning" className="onboarding-brand" />
 
     <div className={["onboarding-shell", wide && "onboarding-shell--wide"].filter(Boolean).join(" ")}>
       <div className="onboarding-progress">

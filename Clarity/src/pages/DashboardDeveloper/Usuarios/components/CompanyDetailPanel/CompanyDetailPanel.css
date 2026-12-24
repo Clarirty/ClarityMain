@@ -13,20 +13,20 @@
 
 .company-info-label {
   font-size: var(--text-xs);
-  color: var(--clr-text-muted-light);
+  color: var(--text-muted);
 }
 
 .company-info-value {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  color: var(--clr-text-main-light);
+  color: var(--text-primary);
 }
 
 .company-info-value--mono {
   font-family: monospace;
   font-weight: var(--weight-medium);
   font-size: var(--text-xs);
-  color: var(--clr-text-muted-light);
+  color: var(--text-muted);
 }
 
 .company-section-loading {
@@ -35,35 +35,12 @@
   padding: var(--space-8) 0;
 }
 
-.company-panel-settings-action {
-  display: flex;
-  justify-content: flex-start;
-  padding-top: var(--space-4);
-  margin-top: var(--space-4);
-  border-top: 1px solid var(--border-default);
-}
-
-.company-panel-settings-action .btn {
-  color: var(--text-secondary);
-  background: var(--surface-page);
-  border: 1px solid var(--border-default);
-  box-shadow: none;
-}
-
-.company-panel-settings-action .btn:hover {
-  color: var(--accent);
-  background: var(--surface-accent-soft);
-  border-color: var(--border-accent);
-}
-
 /* Lista compacta (avatar + nombre/correo + meta a la derecha) en vez de una
    tabla de columnas: con muchas filas solo crece verticalmente, nunca
    necesita scroll horizontal dentro del panel. */
 .company-member-list {
   display: flex;
   flex-direction: column;
-  max-height: 420px;
-  overflow-y: auto;
 }
 
 .company-member-row {
@@ -71,7 +48,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--clr-border-light);
+  border-bottom: 1px solid var(--border-default);
 }
 
 .company-member-row:last-child {
@@ -87,7 +64,7 @@
   margin: 0;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  color: var(--clr-text-main-light);
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -96,7 +73,7 @@
 .company-member-email {
   margin: 1px 0 0;
   font-size: var(--text-xs);
-  color: var(--clr-text-soft-light);
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -108,7 +85,7 @@
   gap: var(--space-2);
   margin: 2px 0 0;
   font-size: var(--text-xs);
-  color: var(--clr-text-muted-light);
+  color: var(--text-muted);
 }
 
 .company-member-sub-text {
@@ -126,12 +103,12 @@
   border: none;
   background: none;
   padding: 2px;
-  color: var(--clr-text-muted-light);
+  color: var(--text-muted);
   cursor: pointer;
 }
 
 .company-member-cargo-edit-btn:hover {
-  color: var(--clr-brand-primary);
+  color: var(--accent);
 }
 
 .company-member-cargo-badge {
@@ -163,3 +140,19 @@
   gap: var(--space-3);
   flex-shrink: 0;
 }
+
+/* Pestañas del panel (captura DevFicha): barra de acciones, cifras y tablas. */
+.company-tab-bar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.company-tab-bar p { margin: 0 auto 0 0; font-size: var(--text-xs); color: var(--text-secondary); }
+.company-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.company-figure { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.company-figure span { font-size: var(--text-xs); color: var(--text-secondary); }
+.company-figure strong { font: var(--type-kpi); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.company-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.company-link:focus-visible, .company-member-cargo-edit-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.company-table { flex-shrink: 0; overflow-x: auto; }
+.company-person { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.company-cargo { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.company-table .col-num { text-align: right; font-variant-numeric: tabular-nums; }
+.company-table .col-actions { text-align: right; }
+@media (max-width: 560px) { .company-figures { grid-template-columns: 1fr; } }

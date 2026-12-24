@@ -128,3 +128,16 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ═══ Rediseño · app autenticada ([data-ui="app"]) ═══ La landing no cambia. Los portales cuelgan de <body>, que lleva data-ui. */
+[data-ui="app"] .action-menu-trigger { border-radius: var(--radius-md); color: var(--text-secondary); }
+[data-ui="app"] .action-menu-trigger:hover, [data-ui="app"] .action-menu-trigger.is-active { background: var(--surface-sunken); color: var(--text-primary); border-color: transparent; transform: none; }
+[data-ui="app"] .action-menu-trigger:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+[data-ui="app"] .action-menu-dropdown { min-width: 180px; padding: var(--space-1); background: var(--surface-overlay); border: 1px solid var(--border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-overlay); animation-duration: var(--duration-base); }
+[data-ui="app"] .action-menu-item { gap: var(--space-2); min-height: var(--control-sm); padding: 0 var(--space-2); border-radius: var(--radius-sm); font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--text-primary); }
+[data-ui="app"] .action-menu-item:hover:not(:disabled) { background: var(--surface-sunken); color: var(--text-primary); }
+[data-ui="app"] .action-menu-item:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+[data-ui="app"] .action-menu-item-icon { opacity: 1; color: var(--text-muted); }
+[data-ui="app"] .action-menu-item.is-danger, [data-ui="app"] .action-menu-item.is-danger .action-menu-item-icon { color: var(--danger-fg); }
+[data-ui="app"] .action-menu-item.is-danger:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger-fg); }
+[data-ui="app"] .action-menu-item:disabled, [data-ui="app"] .action-menu-item.is-disabled { opacity: 1; color: var(--text-muted); }

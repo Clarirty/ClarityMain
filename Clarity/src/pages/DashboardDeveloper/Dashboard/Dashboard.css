@@ -26,9 +26,10 @@
 }
 
 /* Grilla inferior: pulso de contenido y actividad */
-.dashboard-bottom-grid {
+.dashboard-main-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  margin-bottom: var(--space-6);
   gap: var(--space-6);
   align-items: stretch;
 }
@@ -59,7 +60,7 @@
 }
 
 @media (max-width: 1024px) {
-  .dashboard-bottom-grid {
+  .dashboard-main-grid {
     grid-template-columns: 1fr;
   }
 }

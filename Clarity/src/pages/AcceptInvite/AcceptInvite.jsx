@@ -82,17 +82,19 @@ const AcceptInvite = () => {
           <div className="accept-invite-icon">
             <Building2 size={26} />
           </div>
-          <h1 className="accept-invite-title">Te invitaron a {info.companyName ?? "una empresa"}</h1>
-          <p className="accept-invite-subtitle">
-            Continúa con Google usando <strong>{info.email}</strong> para activar tu acceso.
-          </p>
+          <h1 className="accept-invite-title">Únete a {info.companyName ?? "tu empresa"}</h1>
+          <p className="accept-invite-subtitle">Te invitaron a capacitarte en Clarity.</p>
+          <dl className="accept-invite-facts">
+            <div><dt>Correo</dt><dd>{info.email}</dd></div>
+          </dl>
 
           {oauthError && <Alert variant="danger">{ERROR_MESSAGES[oauthError] ?? ERROR_MESSAGES.membership_failed}</Alert>}
 
           <Button as="a" href={info.authorizationUrl} variant="secondary" fullWidth size="lg" className="accept-invite-google-btn">
             <GoogleIcon />
-            Continuar con Google
+            Aceptar con Google
           </Button>
+          <p className="accept-invite-hint">¿No reconoces esta invitación? Puedes cerrar la página.</p>
         </Card>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, CircleCheck, CircleX, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui";
-import { ChallengeResult, ChallengeScore } from "../../components/ChallengeParts/ChallengeParts";
+import { ChallengeResult } from "../../components/ChallengeParts/ChallengeParts";
 import { useReducedMotion } from "../../motion/useReveal";
 import { useNumberKeys } from "../../motion/useNumberKeys";
 import BoardView from "./BoardView";
@@ -24,16 +24,11 @@ const FIXED_NOTE = {
   board: "Al continuar dejamos el tablero corregido para que sigas.",
 };
 
-/** Tarjeta de puntaje de la columna izquierda. */
-export const DecisionsAside = ({ view, progress }) => (
-  <ChallengeScore label="Mejores decisiones" value={view.best_count} total={view.steps_total} note={view.note} progress={progress} />
-);
-
 /** El espacio de trabajo es el protagonista; en el resultado cede alto para que el resumen quepa. */
-const Workspace = ({ workspace, marks, tone, resting }) => {
+const Workspace = ({ workspace, marks, tone }) => {
   const View = WORKSPACES[workspace.kind];
   return (
-    <section className={`challenge-shell__card decisions-space${resting ? " decisions-space--resting" : ""}`} aria-label="Espacio de trabajo">
+    <section className="challenge-shell__card decisions-space" aria-label="Espacio de trabajo">
       {View ? <View {...{ [workspace.kind]: workspace }} marks={marks} tone={tone} /> : null}
     </section>
   );
@@ -91,7 +86,7 @@ const FeedbackCard = React.forwardRef(({ item, corrected, fixedNote, isLast, onC
 });
 FeedbackCard.displayName = "FeedbackCard";
 
-export const DecisionsMain = ({ view, busy, onAnswer, onRestart, onExit, onFinished }) => {
+export const DecisionsMain = ({ view, progress, busy, onAnswer, onRestart, onExit, onFinished }) => {
   const reduced = useReducedMotion();
   const answered = view.answered.length;
   const [seen, setSeen] = useState(answered); // respuestas que ya se mostraron
@@ -183,7 +178,7 @@ export const DecisionsMain = ({ view, busy, onAnswer, onRestart, onExit, onFinis
 
   return (
     <>
-      <Workspace workspace={shownWorkspace} marks={shownMarks} tone={tone} resting={phase === "result"} />
+      {phase !== "result" && <Workspace workspace={shownWorkspace} marks={shownMarks} tone={tone} />}
 
       {stepShown && (
         <StepCard
@@ -216,10 +211,10 @@ export const DecisionsMain = ({ view, busy, onAnswer, onRestart, onExit, onFinis
           title={view.result.outcome.label}
           score={view.result.score}
           text={view.result.outcome.text}
-          bars={view.result.tally.map((item) => ({ key: item.grade, label: item.label, count: item.count, tone: item.tone }))}
-          total={view.steps_total}
+          good={view.answered.filter((item) => item.tone === "ok").map((item) => item.feedback)}
+          improve={view.answered.filter((item) => item.tone !== "ok").map((item) => item.feedback)}
+          progress={progress}
           busy={busy}
-          restartLabel="Repetir el desafío"
           onExit={onExit}
           onRestart={onRestart}
         />

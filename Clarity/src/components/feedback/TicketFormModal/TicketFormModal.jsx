@@ -127,8 +127,8 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
       <Button variant="ghost" onClick={onClose} disabled={isSubmitting}>
         Cancelar
       </Button>
-      <Button variant="primary" onClick={handleSubmit} disabled={isSubmitting || isReadingAttachment || !formData.title.trim()} iconLeft={<Send size={16} />}>
-        {isReadingAttachment ? "Preparando imagen…" : isSubmitting ? "Enviando…" : "Enviar ticket"}
+      <Button variant="primary" onClick={handleSubmit} disabled={isSubmitting || isReadingAttachment || !formData.title.trim()} iconLeft={isTeam ? <Send size={16} /> : undefined}>
+        {isReadingAttachment ? "Preparando imagen…" : isSubmitting ? "Enviando…" : isTeam ? "Enviar ticket" : "Enviar solicitud"}
       </Button>
     </>
   );
@@ -137,15 +137,16 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Crear nuevo ticket"
+      title={isTeam ? "Crear nuevo ticket" : "Nueva solicitud"}
       size="md"
       footer={footer}
     >
       <form onSubmit={handleSubmit} className="ticket-form">
         <Input
-          label="Título del ticket *"
-          placeholder="Ej: Login no responde en Safari..."
+          label={isTeam ? "Título del ticket *" : "Asunto"}
+          placeholder={isTeam ? "Ej: Login no responde en Safari..." : "Resume lo que necesitas"}
           value={formData.title}
+          maxLength={200}
           onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
           fullWidth
           required
@@ -163,7 +164,7 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
 
         <div className="ticket-form__row">
           <Select
-            label="Categoría"
+            label={isTeam ? "Categoría" : "Tipo"}
             options={CATEGORIES}
             value={formData.category}
             onChange={(val) => setFormData(prev => ({ ...prev, category: val }))}
@@ -177,8 +178,8 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
         </div>
 
         <Textarea
-          label="Descripción detallada *"
-          placeholder="Proporciona todos los detalles posibles..."
+          label={isTeam ? "Descripción detallada *" : "Detalle"}
+          placeholder={isTeam ? "Proporciona todos los detalles posibles..." : "Qué pasó y a quién afecta"}
           required
           rows={3}
           maxLength={1000}
@@ -188,7 +189,7 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
         />
 
         <div className="ticket-form__field">
-          <label className="input-label">Evidencia o captura (Opcional)</label>
+          <label className="input-label">{isTeam ? "Evidencia o captura (Opcional)" : "Captura (opcional)"}</label>
           {attachmentPreview ? (
             <div className="modal-attachment-preview">
               <img src={attachmentPreview} alt="Captura adjunta" />
@@ -199,7 +200,7 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
           ) : (
             <label className="modal-file-upload-btn">
               <Image size={18} />
-              <span>Adjuntar captura de pantalla...</span>
+              <span>{isTeam ? "Adjuntar captura de pantalla..." : "Adjuntar archivo"}</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif"

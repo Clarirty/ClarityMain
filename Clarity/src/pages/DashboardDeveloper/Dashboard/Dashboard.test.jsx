@@ -52,7 +52,7 @@ describe("Dashboard del Developer", () => {
 
     const text = document.body.textContent;
     expect(text).toContain("Panel de desarrollador");
-    expect(text).toContain("1 ticket pendiente");
+    expect(text).toContain("Tickets pendientes");
     expect(text).toContain("1 borrador");
     expect(text).toContain("3 cursos activos");
     expect(text).toContain("2 empresas");

@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ChartNoAxesCombined, ClipboardList, Grid3X3, Layers, Users } from 'lucide-react';
-import { Button, EmptyState } from '@/components/ui';
+import { ClipboardList } from 'lucide-react';
+import { Button, EmptyState, Tabs } from '@/components/ui';
 import SummaryCards from './SummaryCards';
 import ImpactStrip from './ImpactStrip';
+import DecisionTable from './DecisionTable';
 import WorkersAuditTable from './WorkersAuditTable';
 import WorkerAuditDrawer from './WorkerAuditDrawer';
 import AreasPanel from './AreasPanel';
@@ -10,19 +11,18 @@ import ChangesPanel from './ChangesPanel';
 import CargoTable from './CargoTable';
 import SkillsHeatmap from './SkillsHeatmap';
 import './report.css';
-import './audit.css';
 
 const VIEW_TABS = [
-  { key: 'overview', label: 'Panorama', icon: ChartNoAxesCombined },
-  { key: 'audit', label: 'Personas', icon: Users },
-  { key: 'areas', label: 'Áreas y cambios', icon: Layers },
-  { key: 'heatmap', label: 'Mapa de competencias', icon: Grid3X3 },
+  { id: 'overview', label: 'Panorama' },
+  { id: 'audit', label: 'Personas' },
+  { id: 'areas', label: 'Áreas y cambios' },
+  { id: 'heatmap', label: 'Mapa de competencias' },
 ];
 
 const AREA_TABS = [
-  { key: 'area', label: 'Por área' },
-  { key: 'cargo', label: 'Por cargo' },
-  { key: 'changes', label: 'Cambios' },
+  { id: 'area', label: 'Por área' },
+  { id: 'cargo', label: 'Por cargo' },
+  { id: 'changes', label: 'Cambios' },
 ];
 
 /**
@@ -31,7 +31,7 @@ const AREA_TABS = [
  * áreas, cargos y mapa de competencias. Recibe el informe ya filtrado: los
  * filtros (grupo o persona, cargo y área) están arriba, en la barra del Resumen.
  */
-export default function ManagementReport({ report, loading = false, hasFilters = false, onClearFilters, auditStatus = 'all', onAuditStatusChange, activeView: controlledView, onViewChange }) {
+export default function ManagementReport({ report, loading = false, hasFilters = false, onClearFilters, auditStatus = 'all', onAuditStatusChange, activeView: controlledView, onViewChange, onAssign }) {
   const [internalView, setInternalView] = useState('overview');
   const [areaView, setAreaView] = useState('area');
   const [internalAuditStatus, setInternalAuditStatus] = useState(auditStatus);
@@ -55,34 +55,22 @@ export default function ManagementReport({ report, loading = false, hasFilters =
         {summary.people === 0 ? (
           <EmptyState
             variant="soft"
-            icon={<ClipboardList size={28} />}
+            icon={<ClipboardList size={24} />}
             title="No hay personas con estos filtros"
             description="Prueba con otro grupo, cargo o área."
             action={hasFilters && onClearFilters ? <Button variant="outline" onClick={onClearFilters}>Quitar filtros</Button> : null}
           />
         ) : (
           <>
-            <nav className="mr-view-tabs" aria-label="Vistas de auditoría">
-              {VIEW_TABS.map(({ key, label, icon }) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={activeView === key}
-                  className={`mr-view-tab${activeView === key ? ' is-active' : ''}`}
-                  onClick={() => setActiveView(key)}
-                >
-                  {React.createElement(icon, { size: 15, 'aria-hidden': true })}
-                  <span>{label}</span>
-                  {key === 'audit' && <b>{peopleList.length}</b>}
-                </button>
-              ))}
-            </nav>
+            <h2 className="mr-title">Informe de gestión</h2>
+            <Tabs tabs={VIEW_TABS} activeTab={activeView} onChange={setActiveView} variant="line" ariaLabel="Vistas de auditoría" />
 
-            {activeView === 'overview' && <div className="mr-overview"><SummaryCards report={report} /><ImpactStrip report={report} /></div>}
+            {activeView === 'overview' && <div className="mr-overview"><SummaryCards report={report} /><ImpactStrip report={report} /><DecisionTable report={report} onAssign={onAssign} /></div>}
 
             {activeView === 'audit' && (
               <WorkersAuditTable
                 people={peopleList}
+                threshold={report.threshold}
                 statusFilter={currentAuditStatus}
                 onStatusChange={handleAuditStatus}
                 onSelectPerson={item => setSelectedPersonId(item.id)}
@@ -93,18 +81,16 @@ export default function ManagementReport({ report, loading = false, hasFilters =
               summary.assessed === 0 ? (
                 <EmptyState
                   variant="soft"
-                  icon={<ClipboardList size={28} />}
+                  icon={<ClipboardList size={24} />}
                   title="Aún no hay diagnósticos completados"
                   description="Cuando las personas de tu empresa respondan su diagnóstico, aquí verás el detalle por áreas, cargos y cambios."
                 />
               ) : (
                 <div className="mr-areas-layout">
-                  <nav className="mr-area-tabs" aria-label="Detalle de áreas y cambios">
-                    {AREA_TABS.map(tab => <button key={tab.key} type="button" aria-pressed={areaView === tab.key} className={areaView === tab.key ? 'is-active' : ''} onClick={() => setAreaView(tab.key)}>{tab.label}</button>)}
-                  </nav>
-                  {areaView === 'area' && <AreasPanel areas={report.areas} />}
-                  {areaView === 'cargo' && <CargoTable cargos={report.cargos} />}
-                  {areaView === 'changes' && <ChangesPanel movers={report.movers} repeaters={summary.average.repeaters} />}
+                  <div className="mr-seg"><Tabs tabs={AREA_TABS} activeTab={areaView} onChange={setAreaView} size="sm" ariaLabel="Detalle de áreas y cambios" /></div>
+                  {areaView === 'area' && <AreasPanel areas={report.areas} people={peopleList} threshold={report.threshold} />}
+                  {areaView === 'cargo' && <CargoTable cargos={report.cargos} people={peopleList} threshold={report.threshold} />}
+                  {areaView === 'changes' && <ChangesPanel report={report} />}
                 </div>
               )
             )}
@@ -113,7 +99,7 @@ export default function ManagementReport({ report, loading = false, hasFilters =
               <SkillsHeatmap
                 matrix={report.matrix}
                 areas={report.areas}
-                summary={summary}
+                threshold={report.threshold}
                 onSelectPersonId={setSelectedPersonId}
               />
             )}
@@ -123,6 +109,8 @@ export default function ManagementReport({ report, loading = false, hasFilters =
 
       <WorkerAuditDrawer
         person={selectedPerson}
+        threshold={report.threshold}
+        onAssign={onAssign}
         onClose={() => setSelectedPersonId(null)}
       />
     </section>

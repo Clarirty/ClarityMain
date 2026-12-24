@@ -158,7 +158,7 @@ const TagInput = ({
       {hint && !isAtLimit && <p className="tag-input-hint">{hint}</p>}
 
       {isAtLimit && (
-        <p className="tag-input-hint" style={{ color: "var(--red-500)" }}>
+        <p className="tag-input-hint" style={{ color: "var(--danger-fg, var(--red-500))" }}>
           Límite máximo de {maxTags} competencias alcanzado.
         </p>
       )}

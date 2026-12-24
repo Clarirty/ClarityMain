@@ -328,9 +328,9 @@ export function createCourseManagementService(db = supabase, { notify = notifyTi
 
   /** Competencias del catálogo (para elegir las de un curso). */
   async function taxonomy() {
-    const { data, error } = await db.from('skills').select('id, skill:name').order('name');
+    const { data, error } = await db.from('skills').select('id, skill:name, subcategory:skill_subcategories(category:skill_categories(name))').order('name');
     if (error) throw error;
-    return data;
+    return data.map(({ subcategory, ...item }) => ({ ...item, category: subcategory?.category?.name ?? null }));
   }
 
   /** Los cursos de un proveedor se rigen por su flujo de revisión, no por el de gestión de empresas. */

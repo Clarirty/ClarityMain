@@ -32,39 +32,6 @@
   text-decoration: none;
 }
 
-/* Control de colapso del sidebar (solo variant="dashboard"). */
-.navbar__sidebar-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  border: none;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--clr-text-muted-light);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.navbar__sidebar-toggle:hover {
-  background: var(--ink-50);
-  color: var(--clr-text-main-light);
-}
-
-/* Sin esto, el navegador dibuja su propio contorno de foco (el cuadro feo
-   que se ve después de hacer clic) — acá se reemplaza por uno de marca, y
-   solo quien navega con teclado lo ve (`:focus-visible`, no `:focus`). */
-.navbar__sidebar-toggle:focus {
-  outline: none;
-}
-
-.navbar__sidebar-toggle:focus-visible {
-  outline: 2px solid var(--clr-brand-primary);
-  outline-offset: 2px;
-}
-
 .navbar__logo {
   display: block;
   height: 56px;
@@ -83,66 +50,6 @@
   border: none;
   color: var(--text-primary);
   cursor: pointer;
-}
-
-/* ─── Dashboard Variant ─────────────────────────────────────── */
-/* Blanco predominante también acá: antes era azul oscuro fijo (ver Sidebar.css
-   para la misma decisión sobre el sidebar). */
-.navbar--dashboard {
-  background-color: var(--white) !important;
-  backdrop-filter: none;
-  border-bottom: 1px solid var(--clr-border-light);
-  padding-left: 0 !important;
-}
-
-.dashboard-layout--sidebar-closed .navbar--dashboard {
-  padding-left: 0 !important;
-}
-
-.navbar--dashboard .navbar__container {
-  width: 100%;
-  max-width: 100%;
-  margin: 0;
-  padding: 0 var(--space-8);
-}
-
-.navbar--dashboard .navbar__brand {
-  position: static;
-  transform: none;
-}
-
-.navbar--dashboard .navbar__logo {
-  height: 52px;
-}
-
-.navbar--dashboard .navbar__actions {
-  display: flex;
-  align-items: center;
-}
-
-.navbar--dashboard .navbar__logout-btn {
-  color: var(--clr-text-muted-light);
-}
-.navbar--dashboard .navbar__logout-btn:hover {
-  color: var(--red-500);
-  opacity: 1;
-}
-
-.navbar__logout-btn {
-  background: transparent;
-  border: none;
-  color: var(--clr-white);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: opacity var(--transition-fast), color var(--transition-fast);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.navbar__logout-btn:hover {
-  opacity: 0.8;
 }
 
 @media (max-width: 992px) {
@@ -178,19 +85,8 @@
 }
 
 @media (max-width: 480px) {
-  .navbar__logo,
-  .navbar--dashboard .navbar__logo {
+  .navbar__logo {
     height: 44px;
   }
 
-  /* En el teléfono, "Cerrar sesión" queda solo con su ícono para que quepa la racha; el texto sigue para el lector
-     de pantalla. */
-  .navbar--dashboard .navbar__logout-btn span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
 }
