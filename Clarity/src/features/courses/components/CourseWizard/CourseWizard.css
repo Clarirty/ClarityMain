@@ -60,3 +60,4 @@
   .course-wizard-view__header { flex-wrap: wrap; }
   .course-wizard-view .wizard-step:not(.wizard-step--active) .wizard-step__label { display: none; }
 }
+.course-wizard-view__rejected .alert__body { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }

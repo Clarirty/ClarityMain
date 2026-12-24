@@ -61,6 +61,26 @@ export function useCourseActions({
     }
   };
 
+  /* ── Guardar y enviar a revisión desde el asistente (proveedor) ── */
+  const handleSaveAndSubmit = async (formData, id) => {
+    let saved;
+    try {
+      saved = id ? await updateCourse(id, formData) : await createCourse(formData);
+    } catch (err) {
+      toast.error(err.message || "Error al guardar el curso en la base de datos.");
+      throw err;
+    }
+    // Ya está guardado: si el envío falla, el borrador queda en el catálogo y se reintenta desde allí.
+    try {
+      await api.submitCourseForReview(id ?? saved.id);
+      toast.success("Curso enviado a revisión. Clarity lo revisará pronto.");
+    } catch (err) {
+      toast.error(`Guardamos el borrador, pero no se pudo enviar: ${err.message}`);
+    }
+    await loadCourses();
+    setCurrentView("catalog");
+  };
+
   /* ── Confirmar eliminación ── */
   const handleDeleteConfirm = () => {
     if (!courseToDelete) return undefined;
@@ -190,6 +210,7 @@ export function useCourseActions({
 
   return {
     handleSaveCourse,
+    handleSaveAndSubmit,
     courseHandlers,
     versionsFamilyKey,
     dialogs: {

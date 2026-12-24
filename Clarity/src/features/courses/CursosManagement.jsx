@@ -118,6 +118,8 @@ const CursosManagement = ({ api = developerApi, loadTaxonomy, reviewMode = false
         context={catalog.context}
         taxonomy={catalog.taxonomy}
         hideStatus={reviewMode}
+        onSubmitReview={reviewMode ? actions.handleSaveAndSubmit : undefined}
+        loadReviewEvents={reviewMode ? api.getCourseReviews : undefined}
       />
     );
   }

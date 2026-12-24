@@ -1,9 +1,9 @@
 import React from 'react';
-import { CheckCircle2, Circle } from 'lucide-react';
 import CoursePublicationFields from '../../../CoursePublicationFields';
 import { estimateCourseHours, formatCourseHours } from '../../../../utils/estimateCourseDuration';
 import { hasRecipients, isValidDueDays } from '../../../coursePublication';
 import { pieceIssue } from '../StepContent/pieceInfo';
+import PublishSummary from './PublishSummary';
 import './StepPublication.css';
 
 const REACH = { public: 'Público', global: 'Global' };
@@ -29,21 +29,7 @@ export default function StepPublication({ data, onChange, context }) {
   return (
     <div className="step-publication fade-in">
       <CoursePublicationFields data={data} onChange={onChange} context={context} />
-      <aside className="step-publication__summary" aria-label="Listo para publicar">
-        <h2>{published ? 'Listo para publicar' : 'Antes de guardar'}</h2>
-        <ul>
-          {checks.map(([label, done]) => (
-            <li key={label} className={done ? 'is-done' : ''}>
-              {done ? <CheckCircle2 size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
-              <span>{label}</span>
-              <small>{done ? 'Listo' : 'Falta'}</small>
-            </li>
-          ))}
-        </ul>
-        <dl>
-          {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
-      </aside>
+      <PublishSummary title={published ? 'Listo para publicar' : 'Antes de guardar'} checks={checks} facts={facts} />
     </div>
   );
 }

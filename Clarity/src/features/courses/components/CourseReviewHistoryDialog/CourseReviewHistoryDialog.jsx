@@ -1,18 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, GitBranch, Send, Undo2, UserCheck, UserMinus, XCircle } from "lucide-react";
+import { CircleCheck, CircleX, Clock, GitBranch, Undo2, UserCheck, UserMinus } from "lucide-react";
 import { Spinner } from "@/components/feedback";
-import { InlineEmpty, SlideOver } from "@/components/ui";
+import { Badge, InlineEmpty, SlideOver } from "@/components/ui";
 import { REVIEW_EVENT_LABEL } from "../../constants/courseConfig";
 import "./CourseReviewHistoryDialog.css";
 
-const EVENT_ICON = {
-  submitted: <Send size={16} />,
-  withdrawn: <Undo2 size={16} />,
-  claimed: <UserCheck size={16} />,
-  released: <UserMinus size={16} />,
-  approved: <CheckCircle2 size={16} />,
-  rejected: <XCircle size={16} />,
-  version_created: <GitBranch size={16} />,
+const EVENT_STYLE = {
+  submitted: ["info", Clock],
+  withdrawn: ["neutral", Undo2],
+  claimed: ["info", UserCheck],
+  released: ["neutral", UserMinus],
+  approved: ["success", CircleCheck],
+  rejected: ["danger", CircleX],
+  version_created: ["neutral", GitBranch],
 };
 
 const formatDateTime = (value) => new Date(value).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
@@ -78,21 +78,19 @@ const CourseReviewHistoryDialog = ({ course, loadEvents, onClose }) => {
           )}
 
           <ol className="review-history">
-            {visibleEvents.map((event) => (
-              <li key={event.id} className={`review-history__item review-history__item--${event.event}`}>
-                <span className="review-history__icon">{EVENT_ICON[event.event]}</span>
-                <div className="review-history__body">
-                  <span className="review-history__title">
-                    {REVIEW_EVENT_LABEL[event.event] ?? event.event}
-                    {hasSeveralVersions && <span className="review-history__version">v{event.version}</span>}
-                  </span>
-                  <span className="review-history__meta">
-                    {event.actor_name ?? "Alguien"} · {formatDateTime(event.created_at)}
-                  </span>
-                  {event.notes && <p className="review-history__notes">{event.notes}</p>}
-                </div>
-              </li>
-            ))}
+            {visibleEvents.map((event) => {
+              const [variant, Icon] = EVENT_STYLE[event.event] ?? ["neutral", Clock];
+              return (
+                <li key={event.id}>
+                  <div className="review-history__head">
+                    <Badge variant={variant}><Icon size={12} aria-hidden="true" />{REVIEW_EVENT_LABEL[event.event] ?? event.event}</Badge>
+                    <span className="review-history__meta">{formatDateTime(event.created_at)} · {event.actor_name ?? "Alguien"}</span>
+                  </div>
+                  {event.notes && <p className="review-history__notes">«{event.notes}»</p>}
+                  {hasSeveralVersions && <p className="review-history__notes">Versión {event.version}</p>}
+                </li>
+              );
+            })}
           </ol>
         </>
       )}

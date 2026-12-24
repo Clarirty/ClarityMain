@@ -172,3 +172,32 @@ describe("CourseWizard: salir con cambios", () => {
     expect(dialogButton("Salir sin guardar")).toBeDefined();
   });
 });
+
+describe("CourseWizard: envío a revisión del proveedor", () => {
+  const ready = { ...course("c1", "Curso uno"), due_days: 30, content_blocks: [{ id: "b1", type: "rich_text", title: "Lección", order: 0, data: { text: "<p>Hola</p>" } }] };
+  const toLastStep = async () => {
+    await act(async () => buttonByText("Continuar").click());
+    await act(async () => buttonByText("Continuar").click());
+  };
+
+  it("con el curso completo, tras confirmar guarda y envía una sola vez", async () => {
+    const onSubmitReview = vi.fn(() => Promise.resolve());
+    const onSave = vi.fn();
+    await render({ context: null, hideStatus: true, initialData: ready, onSubmitReview, onSave });
+    await toLastStep();
+    await act(async () => buttonByText("Enviar a revisión").click());
+    expect(onSubmitReview).not.toHaveBeenCalled();
+    const confirm = [...document.body.querySelectorAll(".modal-footer button")].find((button) => button.textContent.trim() === "Enviar a revisión");
+    await act(async () => confirm.click());
+    expect(onSubmitReview).toHaveBeenCalledTimes(1);
+    expect(onSubmitReview.mock.calls[0][1]).toBe("c1");
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("sin plazo ni piezas no deja enviarlo, pero sí guardar el borrador", async () => {
+    await render({ context: null, hideStatus: true, initialData: course("c1", "Curso uno"), onSubmitReview: vi.fn() });
+    await toLastStep();
+    expect(buttonByText("Enviar a revisión").disabled).toBe(true);
+    expect(buttonByText("Guardar borrador").disabled).toBe(false);
+  });
+});
