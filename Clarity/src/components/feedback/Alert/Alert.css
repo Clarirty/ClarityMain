@@ -92,9 +92,9 @@
   background: rgba(15, 23, 42, 0.08);
 }
 
-.theme-light .alert--success { color: var(--green-600); }
-.theme-light .alert--danger { color: var(--red-600); }
-.theme-light .alert__body { opacity: 1; }
+.theme-light .alert--success:not([data-ui="app"] *) { color: var(--green-600); }
+.theme-light .alert--danger:not([data-ui="app"] *) { color: var(--red-600); }
+.theme-light .alert__body:not([data-ui="app"] *) { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) { .alert { animation: none; } }
 

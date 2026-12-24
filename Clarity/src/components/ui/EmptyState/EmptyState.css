@@ -45,22 +45,22 @@
 }
 
 /* Modo claro (Light Theme) */
-.theme-light .empty-state-container {
+.theme-light .empty-state-container:not([data-ui="app"] *) {
   background: var(--ink-50);
   border-color: var(--clr-border-strong-light);
   color: var(--clr-text-muted-light);
 }
 
-.theme-light .empty-state__icon {
+.theme-light .empty-state__icon:not([data-ui="app"] *) {
   background: var(--ink-200);
   color: var(--clr-text-muted-light);
 }
 
-.theme-light .empty-state__title {
+.theme-light .empty-state__title:not([data-ui="app"] *) {
   color: var(--clr-text-main-light);
 }
 
-.theme-light .empty-state__desc {
+.theme-light .empty-state__desc:not([data-ui="app"] *) {
   color: var(--clr-text-muted-light);
 }
 

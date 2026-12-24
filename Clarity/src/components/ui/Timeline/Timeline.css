@@ -80,20 +80,20 @@
 }
 
 /* Modo claro (Light Theme) */
-.theme-light .timeline-container::before {
+.theme-light .timeline-container:not([data-ui="app"] *)::before {
   background: var(--clr-border-light);
 }
 
-.theme-light .timeline-icon-wrapper {
+.theme-light .timeline-icon-wrapper:not([data-ui="app"] *) {
   background: white;
   border-color: white;
 }
 
-.theme-light .timeline-title {
+.theme-light .timeline-title:not([data-ui="app"] *) {
   color: var(--clr-text-main-light);
 }
 
-.theme-light .timeline-text {
+.theme-light .timeline-text:not([data-ui="app"] *) {
   color: var(--clr-text-muted-light);
 }
 
