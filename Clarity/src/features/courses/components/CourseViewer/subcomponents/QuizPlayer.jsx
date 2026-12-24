@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui";
@@ -27,6 +27,13 @@ const QuizPlayer = ({ quizData = {}, onComplete, onGrade, actionsNode }) => {
   const [answers, setAnswers] = useState({});
   const [outcome, setOutcome] = useState(null);
   const [gradeError, setGradeError] = useState("");
+  // El resultado se pinta arriba y el botón está al pie: se lleva la vista y el foco hasta él.
+  const bannerRef = useRef(null);
+  useEffect(() => {
+    if (!outcome) return;
+    bannerRef.current?.scrollIntoView?.({ block: "nearest" });
+    bannerRef.current?.focus({ preventScroll: true });
+  }, [outcome]);
   const { run, busy: isGrading } = useInFlight();
   const baseId = useId();
   const total = questions.length;
@@ -80,7 +87,7 @@ const QuizPlayer = ({ quizData = {}, onComplete, onGrade, actionsNode }) => {
       </p>
 
       {outcome && (
-        <div className={`quiz-player__banner quiz-player__banner--${outcome.passed ? "passed" : "failed"}`} role="status">
+        <div ref={bannerRef} tabIndex={-1} className={`quiz-player__banner quiz-player__banner--${outcome.passed ? "passed" : "failed"}`} role="status">
           {outcome.passed ? <CircleCheck size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
           <div>
             {/* Al no aprobar, el servidor no dice cuántas acertaste (con eso se podría deducir la clave a base de intentos). */}

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { useDialog } from "@/hooks/useDialog";
 import { BookOpen, ArrowLeft, CheckCircle2, House, PanelLeft, ListTree, X, Monitor, Smartphone } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { useToast } from "@/components/feedback";
@@ -59,12 +60,11 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
 
   // Pantalla completa: el índice abierto de entrada en escritorio y cerrado en el teléfono (allí es un cajón).
   const [indexOpen, setIndexOpen] = useState(() => typeof window === "undefined" || !window.matchMedia?.("(max-width: 1023px)").matches);
-  // Mientras el visor está abierto la página de fondo no se desplaza.
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, []);
+  // Bloqueo de scroll compartido con los diálogos y foco atrapado dentro del visor.
+  const playerRef = useDialog(Boolean(course), onBack, { closeOnEscape: false });
+  // Cada módulo empieza desde arriba.
+  const mainRef = useRef(null);
+  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0; }, [activeBlockId]);
 
   const [device, setDevice] = useState("desktop");
   useEffect(() => {
@@ -111,6 +111,11 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
       }
     }
     if (!registersNow && !(await rememberPosition(nextIndex))) return;
+    // Al repasar un curso ya completado, «Completar curso» vuelve al catálogo.
+    if (!registersNow && currentIdx === blocks.length - 1 && course.opportunity?.enrollment_status === "completed") {
+      onBack();
+      return;
+    }
     setCompletedBlockIds(new Set(saved?.progress?.completed_block_ids?.map(String) || [...completedBlockIds, key]));
     if (currentIdx === blocks.length - 1 && saved?.status === "completed") {
       setShowCompletion(true);
@@ -142,7 +147,7 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
   const closeIndexOnPhone = () => { if (window.matchMedia?.("(max-width: 1023px)").matches) setIndexOpen(false); };
 
   return createPortal(
-    <div className={`course-player${indexOpen ? " course-player--index-open" : ""}${preview && device === "mobile" ? " course-player--phone" : ""}`} data-ui="app" role="region" aria-label={`Curso: ${course.title}`}>
+    <div ref={playerRef} tabIndex={-1} className={`course-player${indexOpen ? " course-player--index-open" : ""}${preview && device === "mobile" ? " course-player--phone" : ""}`} data-ui="app" role="region" aria-label={`Curso: ${course.title}`}>
       <header className="course-player__bar">
         <button type="button" className="course-player__icon-btn" onClick={onBack} disabled={isSavingProgress || isStartingCourse} aria-label={preview ? "Cerrar vista previa" : "Volver al catálogo"} title={preview ? "Cerrar vista previa" : "Volver al catálogo"}>
           {preview ? <X size={18} aria-hidden="true" /> : <ArrowLeft size={18} aria-hidden="true" />}
@@ -183,7 +188,7 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
         </div>
         {indexOpen && <button type="button" className="course-player__scrim" aria-label="Cerrar índice" tabIndex={-1} onClick={() => setIndexOpen(false)} />}
 
-        <main className="course-player__main">
+        <main className="course-player__main" ref={mainRef}>
           <div className="course-player__column">
             {preview && <p className="course-player__preview-note">Así lo ve el estudiante. En vista previa no se guarda avance.</p>}
             {learnerPreview ? <section className="course-completion course-completion--start">

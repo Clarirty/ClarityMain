@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useDialog } from "@/hooks/useDialog";
 import "./ChallengeShell.css";
 
 /**
@@ -15,16 +16,12 @@ import "./ChallengeShell.css";
  * @param {boolean} wide      - Columna ancha (hoja de cálculo y tablero)
  */
 const ChallengeShell = ({ label, segments, stepLabel, phase, tag, exitLabel = "Salir del desafío", trackLabel = "Avance del desafío", wide = false, children, onExit }) => {
-  // Mientras está abierto, la página de fondo no se desplaza.
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, []);
+  // Comparte el bloqueo de scroll de los diálogos (si no, al cerrar ambos a la vez la página queda fija) y atrapa el foco.
+  const shellRef = useDialog(true, onExit, { closeOnEscape: false });
   const percent = segments.total ? Math.round((segments.done / segments.total) * 100) : 0;
 
   return createPortal(
-    <div className="challenge-full" data-ui="app" role="region" aria-label={label}>
+    <div ref={shellRef} tabIndex={-1} className="challenge-full" data-ui="app" role="region" aria-label={label}>
       <header className="challenge-full__bar">
         <button type="button" className="challenge-full__exit" onClick={onExit} aria-label={exitLabel} title={exitLabel}>
           <X size={18} aria-hidden="true" />
