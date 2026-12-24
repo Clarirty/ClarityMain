@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Info, RotateCcw, TrendingUp } from "lucide-react";
 import { getPerformance } from "./services/rendimientoService";
 import { LoadingState } from "@/components/feedback";
-import { SectionHeader } from "@/components/layout";
 import { EmptyState, Button } from "@/components/ui";
 import PerformanceSummary from "./components/PerformanceSummary/PerformanceSummary";
 import CompetencyList from "./components/CompetencyList/CompetencyList";
@@ -51,10 +50,10 @@ const Rendimiento = ({ basePath = "/employee" }) => {
   const toggle = skillId => setPicked(selected.includes(skillId) ? selected.filter(id => id !== skillId) : [...selected, skillId]);
 
   const header = (
-    <SectionHeader
-      title="Rendimiento"
-      subtitle="Cómo vas en cada competencia: cuáles están en la meta, cuáles conviene reforzar y cómo cambiaron entre tus exámenes diagnósticos."
-    />
+    <header className="rendimiento-head">
+      <h1>Rendimiento</h1>
+      <p>Cómo vas en cada competencia: cuáles están en la meta, cuáles conviene reforzar y cómo cambiaron entre tus exámenes diagnósticos.</p>
+    </header>
   );
 
   if (error) {
@@ -66,7 +65,7 @@ const Rendimiento = ({ basePath = "/employee" }) => {
     );
   }
 
-  if (!performance) return <LoadingState label="Cargando rendimiento…" />;
+  if (!performance) return <div className="rendimiento-container">{header}<LoadingState label="Cargando rendimiento…" /></div>;
   const threshold = performance.threshold ?? 70;
 
   if (!performance.hasData) {

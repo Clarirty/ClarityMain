@@ -6,7 +6,7 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 .chart-header { display: grid; gap: var(--space-1); }
@@ -15,7 +15,7 @@
   margin: 0;
   color: var(--text-primary);
   font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .chart-subtitle {
@@ -58,23 +58,24 @@
 .chart-tooltip {
   max-width: min(260px, 70vw);
   overflow-wrap: anywhere;
-  background-color: #0f1e33;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--surface-overlay, var(--surface-card));
+  box-shadow: var(--shadow-overlay);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
 }
 
 .tooltip-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--ink-200);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
   margin: 0 0 var(--space-2);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .tooltip-value {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   margin: 2px 0;
 }
 

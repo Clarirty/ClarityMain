@@ -1,8 +1,4 @@
-.rendimiento-container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-/* El espacio bajo el título lo da el `gap` del contenedor. */
-.rendimiento-container > .section-header { margin-bottom: 0; }
+.rendimiento-container { display: flex; flex-direction: column; gap: var(--space-6); }
+.rendimiento-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.rendimiento-head h1 { margin: 0; font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
+.rendimiento-head p { margin: 0; max-width: 68ch; font-size: var(--text-sm); color: var(--text-secondary); }

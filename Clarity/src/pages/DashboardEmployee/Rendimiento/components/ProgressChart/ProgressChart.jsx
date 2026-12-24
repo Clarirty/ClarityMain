@@ -2,7 +2,8 @@ import React, { useMemo } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import "./ProgressChart.css";
 
-const GOAL = "#B45309";
+// La meta en gris oscuro: el naranja queda para la racha.
+const GOAL = "var(--text-secondary)";
 
 const dateLabel = value => new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" }).format(new Date(value));
 
@@ -22,9 +23,9 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 /** Etiqueta del eje en dos líneas ("Examen 2" y la fecha), para que quepa en pantallas angostas. */
 const ExamTick = ({ x, y, payload, data }) => (
-  <text x={x} y={y + 12} textAnchor="middle" fill="#64748B" fontSize={12}>
+  <text x={x} y={y + 12} textAnchor="middle" fill="var(--text-muted)" fontSize={12}>
     <tspan x={x}>{payload.value}</tspan>
-    <tspan x={x} dy={15} fill="#64748B" fontSize={11}>{data[payload.index]?.when}</tspan>
+    <tspan x={x} dy={15} fill="var(--text-muted)" fontSize={11}>{data[payload.index]?.when}</tspan>
   </text>
 );
 
@@ -73,13 +74,13 @@ const ProgressChart = ({ history, competencies, threshold = 70, styles, selected
           <div className="progress-chart__plot" role="img" aria-label={`Evolución de ${visible.map(line => line.label).join(", ")} en cada examen diagnóstico`}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 14, right: 24, left: -16, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="#E2E8F0" />
+                <CartesianGrid vertical={false} stroke="var(--border-default)" />
                 <XAxis dataKey="exam" tick={<ExamTick data={data} />} height={42} axisLine={false} tickLine={false} padding={{ left: 40, right: 40 }} interval="preserveStartEnd" minTickGap={8} />
-                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <ReferenceLine y={threshold} stroke={GOAL} strokeDasharray="5 4" strokeOpacity={0.7} label={{ value: `Meta ${threshold}%`, position: "insideTopRight", fill: GOAL, fontSize: 11, fontWeight: 600 }} />
+                <YAxis domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tick={{ fill: "var(--text-muted)", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <ReferenceLine y={threshold} stroke={GOAL} strokeDasharray="5 4" label={{ value: `Meta ${threshold}%`, position: "insideTopRight", fill: GOAL, fontSize: 11, fontWeight: 500 }} />
                 <Tooltip content={<CustomTooltip />} />
                 {visible.map(line => (
-                  <Line key={line.key} type="monotone" dataKey={line.key} name={line.label} stroke={line.color} strokeDasharray={line.dash} strokeWidth={2.5} dot={{ r: 4, fill: line.color }} activeDot={{ r: 6 }} isAnimationActive={false} connectNulls />
+                  <Line key={line.key} type="monotone" dataKey={line.key} name={line.label} stroke={line.color} strokeDasharray={line.dash} strokeWidth={2} dot={{ r: 3.5, fill: line.color }} activeDot={{ r: 6 }} isAnimationActive={false} connectNulls />
                 ))}
               </LineChart>
             </ResponsiveContainer>

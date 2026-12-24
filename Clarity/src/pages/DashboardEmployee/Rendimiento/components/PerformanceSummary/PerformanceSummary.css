@@ -6,7 +6,7 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
 }
 
 .perf-summary__main {
@@ -25,9 +25,9 @@
   gap: var(--space-2);
   color: var(--text-muted);
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .perf-summary__fact-label > span { display: inline-flex; color: var(--accent); }
@@ -36,14 +36,14 @@
 .perf-summary__score strong {
   color: var(--text-primary);
   font-size: var(--text-3xl);
-  font-weight: var(--weight-extrabold);
+  font-weight: var(--weight-semibold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .perf-summary__status {
   padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
@@ -56,13 +56,13 @@
 .perf-summary__bar {
   position: relative;
   height: 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-sunken);
 }
 .perf-summary__fill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--accent);
   transition: width .4s ease;
 }
@@ -71,7 +71,7 @@
   top: -4px;
   bottom: -4px;
   width: 0;
-  border-left: 2px dashed var(--warning-fg);
+  border-left: 2px dashed var(--text-secondary);
   transform: translateX(-1px);
 }
 
@@ -111,7 +111,7 @@
   overflow-wrap: anywhere;
   color: var(--text-primary);
   font-size: var(--text-md);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   line-height: 1.3;
 }
 

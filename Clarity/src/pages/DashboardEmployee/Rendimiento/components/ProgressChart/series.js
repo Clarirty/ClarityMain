@@ -1,5 +1,5 @@
-// Rampa de la marca (azul, cian y grises del design system): las líneas se distinguen por tono y trazo, sin volverse un arcoíris.
-const PALETTE = ["#1D4ED8", "#0090CC", "#64748B", "#073B5E", "#33C9FF", "#94A3B8", "#2563EB", "#0B6FA8"];
+// Paleta categórica del sistema (--chart-*): cada competencia con un color propio, el mismo en la lista y en la gráfica.
+const PALETTE = ["var(--chart-1)", "var(--chart-4)", "var(--chart-3)", "var(--chart-5)", "var(--chart-6)", "var(--chart-2)", "var(--chart-7)", "var(--chart-8)"];
 const DASHES = [undefined, "6 4", "2 3", undefined, "6 4", "2 3", undefined, "6 4"];
 
 /** Cuántas competencias se ven en la gráfica al entrar: las más bajas. */
