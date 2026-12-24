@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ExamsListTab } from "./ExamsListTab";
-import { ExamCreatorTab } from "./ExamCreatorTab";
+import { ExamCreatorDialog } from "./ExamCreatorDialog";
 import { ExamEditPage } from "@/features/laboratory/components/ExamEditPage";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -40,17 +40,17 @@ describe("Laboratorio: creador de examen", () => {
     const onRemove = vi.fn();
     const resolvedData = { source: "gemini", isCached: false, skills: [{ id: "s1", skill: "Liderazgo", description: "Guiar equipos", categoryName: "Blandas" }] };
     await act(async () => root.render(
-      <ExamCreatorTab jobTitle="Analista" setJobTitle={() => {}} availableUsers={[{ id: "u1", full_name: "Ana", role: { name: "Usuario" } }]} selectedUserId="u1" setSelectedUserId={() => {}}
+      <ExamCreatorDialog jobTitle="Analista" setJobTitle={() => {}} availableUsers={[{ id: "u1", full_name: "Ana", role: { name: "Usuario" } }]} selectedUserId="u1" setSelectedUserId={() => {}}
         resolvedData={resolvedData} selectedSkillIds={["s1"]} taxonomyList={[]} setSelectedLibrarySkillId={() => {}} onRemoveSkillFromList={onRemove} />
     ));
 
-    const remove = container.querySelector('button[aria-label="Quitar Liderazgo"]');
+    const remove = document.body.querySelector('button[aria-label="Quitar Liderazgo"]');
     expect(remove).not.toBeNull();
     expect(remove.textContent).not.toContain("✕");
     await act(async () => remove.click());
     expect(onRemove).toHaveBeenCalledWith("s1");
-    expect(container.textContent).toContain("1 de 9 habilidades activas");
-    expect(container.textContent).toContain("Generar examen");
+    expect(document.body.textContent).toContain("1 de 9");
+    expect(document.body.textContent).toContain("Generar examen");
   });
 });
 

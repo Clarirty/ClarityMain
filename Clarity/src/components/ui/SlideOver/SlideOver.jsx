@@ -17,9 +17,10 @@ import "./SlideOver.css";
  * @param {React.ReactNode} [actions] - acciones junto al botón de cerrar
  * @param {"md"|"lg"|"xl"} [size="md"] - "lg" para paneles con tablas/listas que necesitan más espacio; "xl" para leer contenido largo (preguntas, historiales)
  * @param {React.ReactNode} [toolbar] - franja fija bajo el encabezado, por ejemplo las pestañas del panel
+ * @param {React.ReactNode} [footer] - pie fijo con las acciones del panel
  * @param {string} [bodyClassName] - clase extra para el cuerpo del panel
  */
-const SlideOver = ({ isOpen, onClose, title, description, badge, actions, size = "md", toolbar, bodyClassName = "", children }) => {
+const SlideOver = ({ isOpen, onClose, title, description, badge, actions, size = "md", toolbar, footer, bodyClassName = "", children }) => {
   const dialogRef = useDialog(isOpen, onClose);
   const titleId = useId();
 
@@ -50,6 +51,7 @@ const SlideOver = ({ isOpen, onClose, title, description, badge, actions, size =
         </header>
         {toolbar && <div className="slide-over-toolbar">{toolbar}</div>}
         <div className={`slide-over-body ${bodyClassName}`.trim()}>{children}</div>
+        {footer && <footer className="slide-over-footer">{footer}</footer>}
       </div>
     </div>,
     document.body

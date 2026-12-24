@@ -98,6 +98,8 @@
   border-bottom: 1px solid var(--border-default);
 }
 
+.slide-over-footer { flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-default); }
+
 .slide-over-body {
   flex: 1;
   overflow-y: auto;
@@ -124,4 +126,5 @@
 [data-ui="app"] .slide-over-close:hover { background: var(--surface-sunken); color: var(--text-primary); }
 [data-ui="app"] .slide-over-close:focus-visible { outline: var(--focus-ring); outline-offset: 0; }
 [data-ui="app"] .slide-over-toolbar { padding: 0 var(--space-4); }
+[data-ui="app"] .slide-over-body > * { flex-shrink: 0; }
 [data-ui="app"] .slide-over-body { padding: var(--space-4); gap: var(--space-4); }

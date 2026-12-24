@@ -2,12 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { SectionHeader } from "@/components/layout";
 import { Button, SlideOver, Tabs } from "@/components/ui";
 import { ConfirmActionModal } from "@/components/feedback";
-import { Plus, ArrowLeft } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useLaboratorio } from "./hooks/useLaboratorio";
 import { ExamsListTab } from "./components/ExamsListTab";
-import { ExamCreatorTab } from "./components/ExamCreatorTab";
-import { ExamGeneratedConfirm } from "./components/ExamGeneratedConfirm";
-import { ExamReviewPage } from "./components/ExamReviewPage";
+import { ExamCreatorDialog } from "./components/ExamCreatorDialog";
+import { ExamReviewPanel } from "./components/ExamReviewPanel";
 import { ExamEditPage } from "@/features/laboratory/components/ExamEditPage";
 import { VersionResultsPanel } from "@/features/laboratory/components/VersionResultsPanel";
 import { RetentionWarningDialog } from "./components/RetentionWarningDialog";
@@ -51,34 +50,27 @@ const LaboratorioManagement = () => {
     ? lab.existingExams.find(exam => exam.user?.id === examDraft?.userId)?.versions.find(version => version.id === retentionTarget.id)
     : null;
 
-  const onMainView = lab.activeTab === "list";
-  const showBanks = onMainView && section === "banks";
-  // Editar y ver versiones abren un panel lateral: el encabezado solo tiene acción en la lista y al crear.
-  const showHeaderAction = ["list", "creator"].includes(lab.activeTab) && !showBanks;
+  // Crear y revisar se abren encima de la lista; la ficha, en su panel lateral.
+  const onMainView = !insideFicha;
+  const showBanks = lab.activeTab === "list" && section === "banks";
+  const creatorOpen = lab.activeTab === "creator" || (lab.activeTab === "confirm" && Boolean(examDraft));
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Cerrar con un examen generado y sin guardar pide confirmación: no se pierde trabajo sin avisar.
+  const closeCreator = () => (examDraft ? setConfirmDiscard(true) : lab.leaveToList());
 
   return (
     <div className="laboratorio-management-page fade-in" ref={pageRef}>
-      {!insideFicha && <SectionHeader
+      <SectionHeader
         title="Laboratorio"
-        subtitle={onMainView ? SUBTITLES[section] : SUBTITLES.exams}
-        actions={showHeaderAction ? (
-          lab.activeTab === "list" ? (
-            <Button variant="primary" size="md" onClick={() => lab.setActiveTab("creator")} iconLeft={<Plus size={18} />}>
-              Crear examen
-            </Button>
-          ) : (
-            <Button variant="outline" size="md" onClick={lab.activeTab === "version" ? lab.handleCloseVersion : lab.leaveToList} iconLeft={<ArrowLeft size={18} />}>
-              Volver
-            </Button>
-          )
-        ) : null}
-      />}
+        subtitle={showBanks ? SUBTITLES.banks : SUBTITLES.exams}
+        actions={showBanks ? null : <Button variant="primary" size="md" onClick={() => lab.setActiveTab("creator")} iconLeft={<Plus size={18} />}>Crear examen</Button>}
+      />
 
       {onMainView && <Tabs tabs={SECTIONS} activeTab={section} onChange={setSection} />}
 
       {showBanks && <BanksSection companies={lab.companiesList} taxonomy={lab.taxonomyList} />}
 
-      {((onMainView && !showBanks) || insideFicha) && (
+      {!showBanks && (
         <ExamsListTab
           existingExams={lab.existingExams}
           filteredExams={lab.filteredExams}
@@ -91,8 +83,19 @@ const LaboratorioManagement = () => {
         />
       )}
 
-      {lab.activeTab === "creator" && (
-        <ExamCreatorTab
+      {creatorOpen && (
+        <ExamCreatorDialog
+          confirm={lab.activeTab === "confirm" ? {
+            person: draftPerson,
+            jobTitle: examDraft.jobTitle,
+            competencies: draftCompetencies,
+            total: lab.editableQuestions.length,
+            version: examDraft.version,
+            adaptive: examDraft.adaptive,
+            context: examDraft.context,
+            onChangeSkills: lab.handleChangeSkills,
+            onContinue: lab.handleContinueToReview,
+          } : null}
           jobTitle={lab.jobTitle}
           setJobTitle={lab.setJobTitle}
           availableUsers={lab.availableUsers}
@@ -110,25 +113,12 @@ const LaboratorioManagement = () => {
           onRemoveSkillFromList={lab.handleRemoveSkillFromList}
           onAddSkillFromLibrary={lab.handleAddSkillFromLibrary}
           onGenerateExam={lab.handleGenerateExam}
-        />
-      )}
-
-      {lab.activeTab === "confirm" && examDraft && (
-        <ExamGeneratedConfirm
-          person={draftPerson}
-          jobTitle={examDraft.jobTitle}
-          competencies={draftCompetencies}
-          total={lab.editableQuestions.length}
-          version={examDraft.version}
-          adaptive={examDraft.adaptive}
-          context={examDraft.context}
-          onChangeSkills={lab.handleChangeSkills}
-          onContinue={lab.handleContinueToReview}
+          onClose={closeCreator}
         />
       )}
 
       {lab.activeTab === "review" && examDraft && (
-        <ExamReviewPage
+        <ExamReviewPanel
           draft={examDraft}
           person={draftPerson}
           skills={draftSkills}
@@ -146,6 +136,17 @@ const LaboratorioManagement = () => {
           onBack={lab.handleBackFromReview}
         />
       )}
+
+      <ConfirmActionModal
+        isOpen={confirmDiscard}
+        onClose={() => setConfirmDiscard(false)}
+        onConfirm={() => { setConfirmDiscard(false); lab.leaveToList(); }}
+        title="Descartar el examen generado"
+        level={3}
+        consequences={["Las preguntas generadas no se guardan.", "Para tenerlas habrá que generar el examen otra vez."]}
+        confirmLabel="Descartar"
+        tone="danger"
+      />
 
       <SlideOver isOpen={insideFicha && Boolean(editingFicha)} onClose={lab.leaveToList}
         title={editingFicha?.user?.full_name || "Ficha diagnóstica"} description={editingFicha?.jobTitle} size="xl">
@@ -196,7 +197,8 @@ const LaboratorioManagement = () => {
         onClose={() => lab.setExamToDelete(null)}
         onConfirm={lab.handleDeleteExamVersion}
         title={`¿Eliminar la versión ${lab.examToDelete?.version ?? ""}?`}
-        description={lab.examToDelete ? `Se borrarán las preguntas y el resultado de la versión ${lab.examToDelete.version} de ${editingFicha?.user?.full_name || "esta persona"}. Las demás versiones se conservarán. Esta acción no se puede deshacer.` : ""}
+        level={3}
+        consequences={[`Se borran las preguntas y el resultado de la versión ${lab.examToDelete?.version ?? ""} de ${editingFicha?.user?.full_name || "esta persona"}.`, "Las demás versiones se conservan.", "No se puede deshacer."]}
         confirmLabel="Eliminar versión"
         tone="danger"
         isSubmitting={lab.isDeleting}
