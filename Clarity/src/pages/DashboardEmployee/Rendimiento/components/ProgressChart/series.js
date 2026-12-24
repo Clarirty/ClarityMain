@@ -1,6 +1,7 @@
 // Paleta categórica del sistema (--chart-*): cada competencia con un color propio, el mismo en la lista y en la gráfica.
-const PALETTE = ["var(--chart-1)", "var(--chart-4)", "var(--chart-3)", "var(--chart-5)", "var(--chart-6)", "var(--chart-2)", "var(--chart-7)", "var(--chart-8)"];
-const DASHES = [undefined, "6 4", "2 3", undefined, "6 4", "2 3", undefined, "6 4"];
+// El primer color (--chart-1) queda para la línea del promedio.
+const PALETTE = ["var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)", "var(--chart-7)", "var(--chart-8)"];
+const DASHES = [undefined, "6 4", "2 3", undefined, "6 4", "2 3", undefined];
 
 /** Cuántas competencias se ven en la gráfica al entrar: las más bajas. */
 export const DEFAULT_SELECTION = 3;

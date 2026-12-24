@@ -2,3 +2,7 @@
 .rendimiento-head { display: flex; flex-direction: column; gap: var(--space-1); }
 .rendimiento-head h1 { margin: 0; font: var(--type-page-title); letter-spacing: var(--tracking-tight); color: var(--text-primary); }
 .rendimiento-head p { margin: 0; max-width: 68ch; font-size: var(--text-sm); color: var(--text-secondary); }
+.rendimiento-container .rendimiento-empty { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
+.rendimiento-skeleton { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.rendimiento-skeleton__wide { grid-column: 1 / -1; }
+@media (max-width: 760px) { .rendimiento-skeleton { grid-template-columns: minmax(0, 1fr); } }

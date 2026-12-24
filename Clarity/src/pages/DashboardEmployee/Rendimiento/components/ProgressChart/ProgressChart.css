@@ -9,21 +9,6 @@
   box-shadow: none;
 }
 
-.chart-header { display: grid; gap: var(--space-1); }
-
-.chart-title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-
-.chart-subtitle {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
 .progress-chart__plot { width: 100%; min-width: 0; height: 300px; }
 
 /* Leyenda de las líneas que se ven (no se toca: lo que se ve lo decide la lista de competencias). */
@@ -40,19 +25,7 @@
 }
 .progress-chart__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
 
-.progress-chart__empty {
-  display: grid;
-  place-items: center;
-  min-height: 160px;
-  margin: 0;
-  padding: var(--space-5);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  text-align: center;
-}
+.progress-chart-section .progress-chart__first { background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); }
 
 /* Tooltip: con nombres largos de competencia no debe salirse de la pantalla. */
 .chart-tooltip {

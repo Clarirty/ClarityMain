@@ -1,43 +1,41 @@
 import React from "react";
-import { CheckCircle2, TrendingUp } from "lucide-react";
+import { ArrowDown, ArrowUp, CircleCheck, TrendingUp } from "lucide-react";
 import { SectionBlock } from "@/components/layout";
 import { Badge } from "@/components/ui";
-import TrendDelta from "../../../components/TrendDelta/TrendDelta";
+import LevelMeter from "@/components/ui/LevelMeter/LevelMeter";
 import { lowestFirst } from "../ProgressChart/series";
 import "./CompetencyList.css";
 
+const Change = ({ item, hasPrevious }) => {
+  if (item.previous === null || item.previous === undefined) return <span className="perf-competency__new">{hasPrevious ? "Primera vez" : "—"}</span>;
+  if (!item.change) return <span className="perf-competency__new">Sin cambio</span>;
+  const Icon = item.change > 0 ? ArrowUp : ArrowDown;
+  return (
+    <span className={`perf-competency__change perf-competency__change--${item.change > 0 ? "up" : "down"}`}>
+      <Icon size={12} aria-hidden="true" />{item.change > 0 ? "+" : "−"}{Math.abs(item.change)} pts
+    </span>
+  );
+};
+
 const Row = ({ item, threshold, hasPrevious, style, selected, onToggle }) => {
-  const hasBefore = item.previous !== null && item.previous !== undefined;
   const inGoal = item.current >= threshold;
   return (
     <li>
       <button
         type="button"
-        className={`perf-competency${selected ? " is-selected" : ""}${inGoal ? " is-goal" : ""}`}
+        className={`perf-competency${selected ? " is-selected" : ""}${hasPrevious ? "" : " perf-competency--first"}`}
+        style={selected && style ? { "--series": style.color } : undefined}
         aria-pressed={selected}
         onClick={() => onToggle(item.skill_id)}
       >
-        <span className="perf-competency__name">
-          <span className="perf-competency__swatch" style={selected ? { backgroundColor: style?.color, borderColor: style?.color } : undefined} aria-hidden="true" />
-          <span className="perf-competency__label">{item.name}</span>
-        </span>
-        <span className="perf-competency__now">
-          <span className="perf-competency__bar" aria-hidden="true">
-            <span style={{ width: `${item.current}%` }} />
-            <span className="perf-competency__goal" style={{ left: `${threshold}%` }} />
-          </span>
-          <strong>{item.current}%</strong>
-        </span>
-        <span className="perf-competency__target">{threshold}%</span>
-        <span className="perf-competency__delta">
-          {hasBefore
-            ? <TrendDelta change={item.change} />
-            : hasPrevious ? <span className="perf-competency__new">Primera vez</span> : <span className="perf-competency__new">—</span>}
-        </span>
-        <span className="perf-competency__status">
+        <span className="perf-competency__label">{item.name}</span>
+        <span className="perf-competency__now" data-label="Actual"><LevelMeter score={item.current} threshold={threshold} /></span>
+        <span className="perf-competency__target" data-label="Meta">{threshold}%</span>
+        {hasPrevious && <span className="perf-competency__delta" data-label="Cambio"><Change item={item} hasPrevious={hasPrevious} /></span>}
+        <span className="perf-competency__status" data-label="Estado">
           {inGoal
-            ? <Badge variant="success"><CheckCircle2 size={12} aria-hidden="true" /> En meta</Badge>
-            : <Badge variant="warning"><TrendingUp size={12} aria-hidden="true" /> Por reforzar</Badge>}
+            ? <Badge variant="success" dot={false}><CircleCheck size={12} aria-hidden="true" />En meta</Badge>
+            : <Badge variant="warning" dot={false}><TrendingUp size={12} aria-hidden="true" />Por reforzar</Badge>}
         </span>
       </button>
     </li>
@@ -47,7 +45,7 @@ const Row = ({ item, threshold, hasPrevious, style, selected, onToggle }) => {
 /**
  * CompetencyList — "Competencias", como en la captura: una tabla de la más baja a la más alta con lo de ahora, la
  * meta, el cambio frente al examen anterior y el estado. Tocar una fila la suma o la quita de la gráfica de abajo;
- * el cuadrito de color es el mismo de su línea.
+ * la marca de color a la izquierda es la de su línea.
  *
  * @param {Array}    competencies - [{ skill_id, name, current, previous, change, trend }]
  * @param {boolean}  hasPrevious  - hay más de un examen
@@ -62,8 +60,8 @@ const CompetencyList = ({ competencies, hasPrevious, threshold = 70, styles, sel
     <SectionBlock title="Competencias" className="perf-competencies">
       {ordered.length ? (
         <div className="perf-competencies__table">
-          <div className="perf-competencies__head" aria-hidden="true">
-            <span>Competencia</span><span>Actual</span><span>Meta</span><span>Cambio</span><span>Estado</span>
+          <div className={`perf-competencies__head${hasPrevious ? "" : " perf-competencies__head--first"}`} aria-hidden="true">
+            <span>Competencia</span><span>Actual</span><span>Meta</span>{hasPrevious && <span>Cambio</span>}<span>Estado</span>
           </div>
           <ul className="perf-competencies__list">
             {ordered.map(item => (
@@ -74,7 +72,7 @@ const CompetencyList = ({ competencies, hasPrevious, threshold = 70, styles, sel
       ) : <p className="perf-competencies__empty">Todavía no hay competencias evaluadas.</p>}
       <p className="perf-competencies__note">
         {hasPrevious ? "" : "Con tu próximo diagnóstico verás cuánto cambió cada una. "}
-        La raya punteada es la meta de {threshold}%. Toca una competencia para verla en la gráfica de abajo.
+        La meta es {threshold}%. Toca una competencia para verla en la gráfica de abajo.
       </p>
     </SectionBlock>
   );
