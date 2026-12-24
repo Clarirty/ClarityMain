@@ -1,33 +1,25 @@
 import React from 'react';
 
-/**
- * Componente que muestra el encabezado del empleado.
- * @param {Object} props - Propiedades del componente.
- * @param {Object} props.employee - Datos del empleado.
- * @param {string} props.employee.firstName - Nombre del empleado.
- * @param {string} props.employee.role - Rol del empleado.
- * @param {string} props.employee.cargo - Cargo de la persona.
- */
+const todayLabel = () => {
+  const text = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/** Saludo del dashboard: nombre, fecha de hoy y cargo (nunca el rol interno). */
 const EmployeeHeader = ({ employee }) => {
   if (!employee) return null;
-
-  const displayName = employee.firstName 
+  const displayName = employee.firstName
     || (employee.full_name ? employee.full_name.split(' ')[0] : null)
     || (employee.name ? employee.name.split(' ')[0] : null)
     || 'Usuario';
 
-  // Se muestra el cargo; el rol crudo («Usuario», «Admin») y un departamento que no existe no le dicen nada a la persona.
-  const cargoText = employee.cargo || null;
-
   return (
-    <div className="employee-header">
-      <div className="employee-header__welcome">
-        <h1>¡Hola, {displayName}! 👋</h1>
-        <p className="employee-header__subtitle">
-          <span>{cargoText || 'Tu panel de aprendizaje'}</span>
-        </p>
-      </div>
-    </div>
+    <header className="employee-header">
+      <h1 className="employee-header__title">Hola, {displayName}</h1>
+      <p className="employee-header__subtitle">
+        {todayLabel()}{employee.cargo ? ` · ${employee.cargo}` : ''}
+      </p>
+    </header>
   );
 };
 

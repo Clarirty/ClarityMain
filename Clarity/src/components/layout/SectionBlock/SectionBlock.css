@@ -1,0 +1,7 @@
+.section-block { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.section-block__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 32px; padding-bottom: var(--space-2); border-bottom: 1px solid var(--border-default); }
+.section-block__title { margin: 0; font: var(--type-section); color: var(--text-primary); }
+.section-block__action { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.section-block__action a { color: var(--text-secondary); text-decoration: none; }
+.section-block__action a:hover { color: var(--text-primary); text-decoration: underline; }
+.section-block__action a:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }

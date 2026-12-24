@@ -6,6 +6,7 @@ export { default as SectionIntro } from "./SectionIntro/SectionIntro";
 export { getPanel, panelMenuItems } from "./panelItems";
 export { default as Topbar } from "./Topbar/Topbar";
 export { default as PanelShell } from "./PanelShell/PanelShell";
+export { default as SectionBlock } from "./SectionBlock/SectionBlock";
 export { default as LegalPage } from "./LegalPage/LegalPage";
 export { default as SiteFooter } from "./SiteFooter/SiteFooter";
 export { default as ScrollToTop } from "./ScrollToTop/ScrollToTop";

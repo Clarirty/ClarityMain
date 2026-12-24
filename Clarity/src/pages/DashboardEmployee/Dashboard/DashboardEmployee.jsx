@@ -16,13 +16,11 @@ import { AlertCircle } from 'lucide-react';
 import './DashboardEmployee.css';
 
 /**
- * DashboardEmployee — Vista principal del Dashboard para Empleados.
- * Muestra el progreso general, cursos activos, próximas tareas y gráficos de habilidades.
+ * DashboardEmployee — inicio del panel del empleado: saludo, desafío del día, cifras,
+ * competencias, evolución, próximas tareas y cursos. El saludo se mantiene aunque
+ * los datos estén cargando o fallen.
  */
 const DashboardEmployee = () => {
-  // El empleado sale de la sesión, no de localStorage. Los listeners de
-  // `storage`/`focus` que había acá servían para releerlo cuando cambiaba en
-  // otra pestaña; con la cookie de sesión eso ya no aplica.
   const { user: employee } = useAuth();
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,26 +44,28 @@ const DashboardEmployee = () => {
     };
   }, []);
 
-  if (isLoading) return <LoadingState label="Cargando tu progreso…" />;
-  if (error || !data) return <EmptyState variant="soft" icon={<AlertCircle size={28} />} title="No pudimos cargar tu progreso" description={error?.message || 'Intenta actualizar la página.'} />;
+  let content;
+  if (isLoading) content = <LoadingState label="Cargando tu progreso…" />;
+  else if (error || !data) content = <EmptyState variant="soft" icon={<AlertCircle size={28} />} title="No pudimos cargar tu progreso" description={error?.message || 'Intenta actualizar la página.'} />;
+  else content = (
+    <>
+      <EmployeeStatsRow stats={data.stats} />
+      <div className="dashboard-split">
+        <SkillsRadarChart data={data.skills} />
+        <div className="dashboard-split__side">
+          <ExamResults diagnosticExams={data.diagnosticExams} />
+          <UpcomingTasks tasks={data.upcomingTasks} />
+        </div>
+      </div>
+      <ActiveCoursesTable courses={data.activeCourses} />
+    </>
+  );
 
   return (
     <div className="dashboard-employee-container">
       <EmployeeHeader employee={employee} />
-
       <DailyChallengeNotice />
-      
-      <EmployeeStatsRow stats={data.stats} />
-
-      <div className="dashboard-middle-section">
-        <SkillsRadarChart data={data.skills} />
-        <ExamResults diagnosticExams={data.diagnosticExams} />
-      </div>
-
-      <div className="dashboard-bottom-section">
-        <ActiveCoursesTable courses={data.activeCourses} />
-        <UpcomingTasks tasks={data.upcomingTasks} />
-      </div>
+      {content}
     </div>
   );
 };

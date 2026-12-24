@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, Target } from 'lucide-react';
+import { Award, Target } from 'lucide-react';
 import TrendDelta from '../../../components/TrendDelta/TrendDelta';
+import { SectionBlock } from '@/components/layout';
 import DiagnosticTrendChart from '@/features/diagnostics/DiagnosticTrendChart/DiagnosticTrendChart';
 import './ExamResults.css';
 
@@ -34,12 +35,10 @@ const ExamResults = ({ diagnosticExams }) => {
   const summary = history.length ? summaryText({ ...diagnosticExams, history }) : null;
 
   return (
+    <SectionBlock title="Tu evolución" action={history.length > 0 ? <Link to="/employee/rendimiento">Ver detalle</Link> : null}>
     <div className="panel-card exam-results-container">
       <header className="exam-results__head">
-        <div>
-          <h3>Tu evolución</h3>
-          <p>Tu resultado general en cada examen diagnóstico.</p>
-        </div>
+        <p>Tu resultado general en cada examen diagnóstico.</p>
         {current !== null && current !== undefined && (
           <div className="exam-results__now">
             <span className="exam-results__now-label">Hoy</span>
@@ -80,8 +79,8 @@ const ExamResults = ({ diagnosticExams }) => {
         </div>
       )}
 
-      {history.length > 0 && <Link className="exam-results__more" to="/employee/rendimiento">Ver el detalle por competencia <ArrowRight size={15} aria-hidden="true" /></Link>}
     </div>
+    </SectionBlock>
   );
 };
 
