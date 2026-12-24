@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import { Clock, BookOpen, ArrowLeft, CheckCircle2, PartyPopper, House } from "lucide-react";
+import { createPortal } from "react-dom";
+import { BookOpen, ArrowLeft, CheckCircle2, PartyPopper, House, PanelLeft, ListTree } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useToast } from "@/components/feedback";
 import { useInFlight } from "@/hooks/useInFlight";
@@ -25,7 +26,6 @@ import "./CourseViewer.css";
  * @param {Function} onSubmitQuiz    - async (blockKey, respuestas): el servidor califica el quiz
  * @param {Function} onPosition      - async (blockKey): recuerda en qué módulo va (para retomar)
  */
-const confettiColors = ["#1d4ed8", "#21bd68", "#f4b740", "#e65b85", "#7959d9"];
 const blockKey = (block, index) => String(block?.id ?? index);
 const nextUnlockedIndex = (blocks, completedIds) => {
   const firstIncomplete = blocks.findIndex((block, index) => !completedIds.has(blockKey(block, index)));
@@ -55,6 +55,15 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
   useEffect(() => {
     if (showCompletion) completionRef.current?.focus();
   }, [showCompletion]);
+
+  // Pantalla completa: el índice abierto de entrada en escritorio y cerrado en el teléfono (allí es un cajón).
+  const [indexOpen, setIndexOpen] = useState(() => typeof window === "undefined" || !window.matchMedia?.("(max-width: 1023px)").matches);
+  // Mientras el visor está abierto la página de fondo no se desplaza.
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, []);
 
   if (!course) return null;
 
@@ -118,90 +127,72 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
     setActiveBlockId(blocks[index]?.id ?? index);
   }, "move");
 
-  return (
-    <div className="course-viewer-view fade-in">
-      
-      {/* Encabezado limpio y compacto del curso */}
-      <div className="course-viewer-header-card">
-        <div className="course-viewer-header-top">
-          <Button
-            variant="ghost"
-            size="sm"
-            iconLeft={<ArrowLeft size={16} />}
-            onClick={onBack}
-            disabled={isSavingProgress || isStartingCourse}
-            className="btn-back-catalog"
-          >
-            Volver al catálogo
-          </Button>
+  const completedCount = blocks.filter((block, index) => completedBlockIds.has(blockKey(block, index))).length;
+  const percent = blocks.length ? Math.round((completedCount / blocks.length) * 100) : 0;
+  const closeIndexOnPhone = () => { if (window.matchMedia?.("(max-width: 1023px)").matches) setIndexOpen(false); };
 
-          <div className="course-viewer-header-stats">
-            <span className="meta-stat-pill">
-              <Clock size={14} /> {course.duration_hours || 0}h total
-            </span>
-            <span className="meta-stat-pill">
-              <BookOpen size={14} /> {blocks.length} módulos
-            </span>
-          </div>
+  return createPortal(
+    <div className={`course-player${indexOpen ? " course-player--index-open" : ""}`} data-ui="app" role="region" aria-label={`Curso: ${course.title}`}>
+      <header className="course-player__bar">
+        <button type="button" className="course-player__icon-btn" onClick={onBack} disabled={isSavingProgress || isStartingCourse} aria-label="Volver al catálogo" title="Volver al catálogo">
+          <ArrowLeft size={18} aria-hidden="true" />
+        </button>
+        <button type="button" className="course-player__icon-btn" onClick={() => setIndexOpen(open => !open)} aria-expanded={indexOpen} aria-controls="course-player-index" aria-label={indexOpen ? "Ocultar índice" : "Mostrar índice"} title={indexOpen ? "Ocultar índice" : "Mostrar índice"}>
+          <PanelLeft size={18} aria-hidden="true" className="course-player__icon--wide" />
+          <ListTree size={18} aria-hidden="true" className="course-player__icon--narrow" />
+        </button>
+        <h1 className="course-player__title" title={course.title}>{course.title}</h1>
+        {course.opportunity?.enrollment_status === 'completed' && <span className="course-viewer-completed"><CheckCircle2 size={14} aria-hidden="true" /> Completado</span>}
+        <div className="course-player__progress" role="progressbar" aria-label="Avance del curso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
+          <div className="course-player__progress-track"><div className="course-index__progress-fill" style={{ width: `${blocks.length ? (completedCount / blocks.length) * 100 : 0}%` }} /></div>
+          <span>{percent} %</span>
         </div>
+      </header>
 
-        <div className="course-viewer-header-main">
-          <h1 className="course-viewer-title" title={course.title}>
-            {course.title}
-          </h1>
-          {course.description && (
-            <p className="course-viewer-subtitle">
-              {course.description}
-            </p>
-          )}
-        </div>
-          {course.opportunity?.enrollment_status === 'completed' && <span className="course-viewer-completed"><CheckCircle2 size={16} /> Curso completado</span>}
-      </div>
-
-      <div className="course-viewer-view__layout">
-        
-        {/* ZONA PRINCIPAL: REPRODUCTOR / CONTENIDO */}
-        <main className="course-viewer-view__main">
-          {learnerPreview ? <section className="course-completion course-completion--start">
-            <span className="course-completion__icon" aria-hidden="true"><BookOpen size={36} /></span>
-            <h2>Comienza este curso</h2>
-            <p>Inscríbete para guardar tu avance y desbloquear los módulos uno a uno.</p>
-            <Button variant="primary" size="lg" onClick={onStartCourse} loading={isStartingCourse}>Inscribirme y comenzar</Button>
-          </section> : showCompletion ? <section className="course-completion" ref={completionRef} tabIndex={-1} aria-labelledby="course-completion-title">
-            <div className="course-completion__confetti" aria-hidden="true">
-              {Array.from({ length: 28 }, (_, index) => <span key={index} style={{ left: `${5 + (index * 37) % 90}%`, backgroundColor: confettiColors[index % confettiColors.length], animationDelay: `${(index * 73) % 700}ms` }} />)}
-            </div>
-            <span className="course-completion__icon" aria-hidden="true"><PartyPopper size={36} /></span>
-            <p className="course-completion__eyebrow">Progreso completado · 100 %</p>
-            <h2 id="course-completion-title">¡Curso completado!</h2>
-            <p>Terminaste todos los módulos de {course.title}. Tu avance quedó guardado.</p>
-            {onGoHome && <Button variant="primary" size="lg" iconLeft={<House size={18} />} onClick={onGoHome}>Volver a Inicio</Button>}
-          </section> : <LessonPlayer
-            activeBlock={activeBlock}
-            activeIndex={currentIdx}
-            totalBlocks={blocks.length}
-            onNext={handleNext}
-            onPrev={handlePrev}
+      <div className="course-player__body">
+        <div className="course-player__index" id="course-player-index" hidden={!indexOpen} onClick={event => { if (event.target.closest(".course-index__item")) closeIndexOnPhone(); }}>
+          <CourseIndex
+            blocks={blocks}
+            activeBlockId={activeBlockId}
+            onSelectBlock={handleSelectBlock}
+            activeIndex={activeIndex}
+            competencies={course.competencies}
+            completedBlockIds={completedBlockIds}
+            unlockedIndex={unlockedIndex}
             isSavingProgress={isSavingProgress}
-            onSubmitQuiz={onSubmitQuiz ? answers => onSubmitQuiz(blockKey(activeBlock, currentIdx), answers) : undefined}
-            isActiveBlockCompleted={completedBlockIds.has(blockKey(activeBlock, currentIdx))}
-          />}
+          />
+        </div>
+        {indexOpen && <button type="button" className="course-player__scrim" aria-label="Cerrar índice" tabIndex={-1} onClick={() => setIndexOpen(false)} />}
+
+        <main className="course-player__main">
+          <div className="course-player__column">
+            {learnerPreview ? <section className="course-completion course-completion--start">
+              <span className="course-completion__icon" aria-hidden="true"><BookOpen size={28} /></span>
+              <h2>Comienza este curso</h2>
+              {course.description && <p className="course-player__description">{course.description}</p>}
+              <p>Inscríbete para guardar tu avance y desbloquear los módulos uno a uno.</p>
+              <Button variant="primary" onClick={onStartCourse} loading={isStartingCourse}>Inscribirme y comenzar</Button>
+            </section> : showCompletion ? <section className="course-completion" ref={completionRef} tabIndex={-1} aria-labelledby="course-completion-title">
+              <span className="course-completion__icon" aria-hidden="true"><PartyPopper size={28} /></span>
+              <p className="course-completion__eyebrow">Progreso completado · 100 %</p>
+              <h2 id="course-completion-title">¡Curso completado!</h2>
+              <p>Terminaste todos los módulos de {course.title}. Tu avance quedó guardado.</p>
+              {onGoHome && <Button variant="primary" iconLeft={<House size={16} />} onClick={onGoHome}>Volver a Inicio</Button>}
+            </section> : <LessonPlayer
+              activeBlock={activeBlock}
+              activeIndex={currentIdx}
+              totalBlocks={blocks.length}
+              onNext={handleNext}
+              onPrev={handlePrev}
+              isSavingProgress={isSavingProgress}
+              onSubmitQuiz={onSubmitQuiz ? answers => onSubmitQuiz(blockKey(activeBlock, currentIdx), answers) : undefined}
+              isActiveBlockCompleted={completedBlockIds.has(blockKey(activeBlock, currentIdx))}
+            />}
+          </div>
         </main>
-
-        {/* SIDEBAR: ÍNDICE DE CONTENIDOS */}
-        <CourseIndex 
-          blocks={blocks}
-          activeBlockId={activeBlockId}
-          onSelectBlock={handleSelectBlock}
-          activeIndex={activeIndex}
-          competencies={course.competencies}
-          completedBlockIds={completedBlockIds}
-          unlockedIndex={unlockedIndex}
-          isSavingProgress={isSavingProgress}
-        />
-
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

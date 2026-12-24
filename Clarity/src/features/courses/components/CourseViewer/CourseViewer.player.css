@@ -1,0 +1,126 @@
+/* Visor de curso a pantalla completa: barra superior, índice a la izquierda y lectura centrada.
+   Se monta en <body> (portal) por encima del shell y por debajo de modales (2000) y avisos (9999). */
+.course-player {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-rows: var(--topbar-height, 64px) minmax(0, 1fr);
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+
+/* ── Barra superior ── */
+.course-player__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border-default);
+  background: var(--surface-card);
+}
+.course-player__icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.course-player__icon-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--text-primary); }
+.course-player__icon-btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.course-player__icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+.course-player__icon--narrow { display: none; }
+.course-player__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 var(--space-2) 0 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.course-player .course-viewer-completed { flex: none; }
+.course-player__progress { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 auto; min-width: 48px; }
+.course-player__progress-track { flex: 0 1 440px; height: 4px; overflow: hidden; border-radius: 2px; background: var(--surface-sunken); }
+.course-player__progress-track .course-index__progress-fill { height: 100%; background: var(--accent); transition: width var(--duration-base) var(--ease-out); }
+.course-player__progress > span { margin-left: auto; color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Cuerpo: índice + lectura ── */
+.course-player__body { position: relative; display: flex; min-height: 0; }
+.course-player__index {
+  flex: none;
+  width: 288px;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--border-default);
+  background: var(--surface-card);
+}
+.course-player__index[hidden] { display: none; }
+.course-player__scrim { display: none; }
+.course-player__main { flex: 1 1 auto; min-width: 0; overflow-y: auto; }
+.course-player__column { width: min(100%, 816px); margin: 0 auto; padding: var(--space-8) var(--space-6) var(--space-12); }
+
+/* El índice dentro del visor: lista plana, sin tarjeta. */
+.course-player .course-viewer-view__sidebar { position: static; display: flex; flex-direction: column; gap: var(--space-5); }
+.course-player .card.course-index { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.course-player .course-index__header { padding: 0 var(--space-2) var(--space-2); border: 0; background: transparent; }
+.course-player .course-index__header h3 { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+.course-player .course-index__list { display: flex; flex-direction: column; gap: 2px; }
+.course-player .course-index__item { border-radius: var(--radius-sm); padding: var(--space-2); box-shadow: none; }
+.course-player .course-index__item--active { box-shadow: none; }
+.course-player .item-indicator { display: none; }
+.course-player .course-viewer-competencies { padding: 0 var(--space-2); border: 0; background: transparent; box-shadow: none; }
+.course-player .course-viewer-competencies h4 { margin: 0 0 var(--space-2); color: var(--text-secondary); font-size: var(--text-xs); font-weight: var(--weight-medium); }
+
+/* La lección se lee sobre la página, sin tarjeta. */
+.course-player .card.lesson-player { border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.course-player .lesson-player__header { padding: 0 0 var(--space-4); border: 0; background: transparent; }
+.course-player .lesson-player__type-icon { display: none; }
+.course-player .lesson-player__title { font-size: var(--text-xl); }
+.course-player .lesson-player__text-content { padding: 0; }
+.course-player .lesson-player__footer { margin-top: var(--space-6); padding: var(--space-4) 0 0; border-top: 1px solid var(--border-default); background: transparent; }
+.course-player .course-completion { margin-top: var(--space-8); padding: var(--space-8) var(--space-6); border: 1px solid var(--border-default); background: var(--surface-card); text-align: center; }
+.course-player .course-completion__icon { background: transparent; color: var(--text-muted); box-shadow: none; }
+.course-player__description { color: var(--text-secondary); }
+
+/* ── Tablet y teléfono: el índice es un cajón sobre la lectura. ── */
+@media (max-width: 1023px) {
+  .course-player__icon--wide { display: none; }
+  .course-player__icon--narrow { display: block; }
+  .course-player__index { position: absolute; inset: 0 auto 0 0; z-index: 2; width: min(320px, 86vw); box-shadow: var(--shadow-overlay); }
+  .course-player__scrim { display: block; position: absolute; inset: 0; z-index: 1; border: 0; background: rgb(11 23 41 / .32); cursor: default; }
+  .course-player__column { padding: var(--space-5) var(--space-4) var(--space-10); }
+}
+@media (max-width: 640px) {
+  .course-player__bar { gap: var(--space-2); padding: 0 var(--space-2); }
+  .course-player__title { flex: 1 1 auto; text-align: center; margin: 0; }
+  .course-player__progress { flex: none; min-width: 0; }
+  .course-player__progress-track { width: 32px; flex: none; }
+  .course-player .lesson-player__title { font-size: var(--text-lg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-player__progress-track .course-index__progress-fill { transition: none; }
+}
+
+/* Lectura sin caja: el contenido va directo sobre la página, como en el diseño */
+.course-player .lesson-player__index,
+.course-player .lesson-player__progress-text { display: none; }
+.course-player .lesson-player__body { padding: 0; background: transparent; }
+.course-player .lesson-player__text-content,
+.course-player .wysiwyg-rendered-content { max-width: none; background: transparent; border: 0; box-shadow: none; }
+.course-player .lesson-player__footer { display: flex; justify-content: space-between; }
+.course-player[data-ui="app"] .card.lesson-player,
+.course-player[data-ui="app"] .lesson-player__header,
+.course-player[data-ui="app"] .lesson-player__footer,
+.course-player[data-ui="app"] .lesson-player__body { background: transparent; border: 0; box-shadow: none; }
+.course-player[data-ui="app"] .lesson-player__header { padding: 0 0 var(--space-4); }
+.course-player[data-ui="app"] .lesson-player__footer { padding: var(--space-4) 0 0; border-top: 1px solid var(--border-default); }
+.course-player .course-index__item .item-label { display: none; }
+.course-player .course-index__item { align-items: center; }

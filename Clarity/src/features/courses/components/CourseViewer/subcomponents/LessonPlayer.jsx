@@ -67,7 +67,7 @@ const LessonPlayer = ({
       <header className="lesson-player__header">
         <div className="lesson-player__info">
           <span className="lesson-player__index">Módulo {activeIndex + 1}</span>
-          <h2 className="lesson-player__title">{getHeaderTitle()}</h2>
+          <h2 className="lesson-player__title">{activeBlock.title || getHeaderTitle()}</h2>
         </div>
         <div className="lesson-player__type-icon">
           {getHeaderIcon()}
@@ -104,7 +104,7 @@ const LessonPlayer = ({
 
       <footer className="lesson-player__footer">
         <Button 
-          variant="ghost" 
+          variant="outline" 
           onClick={onPrev} 
           disabled={activeIndex === 0}
         >

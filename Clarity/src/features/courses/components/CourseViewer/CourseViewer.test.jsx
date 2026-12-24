@@ -22,7 +22,7 @@ const course = {
 };
 
 const buttonByText = (text) => [...document.body.querySelectorAll("button")].find((button) => button.textContent.includes(text));
-const lessonText = () => container.querySelector(".lesson-player__text-content")?.textContent ?? "";
+const lessonText = () => document.body.querySelector(".lesson-player__text-content")?.textContent ?? "";
 
 async function render(props) {
   await act(async () => root.render(<ToastProvider><CourseViewer course={course} onBack={() => {}} {...props} /></ToastProvider>));
@@ -50,10 +50,10 @@ describe("CourseViewer: vista previa (sin servidor)", () => {
   it("si es una vista previa del usuario pide inscripción y no simula avance guardado", async () => {
     const onStartCourse = vi.fn();
     await render({ onStartCourse });
-    expect(container.textContent).toContain("Inscríbete para guardar tu avance");
+    expect(document.body.textContent).toContain("Inscríbete para guardar tu avance");
     expect(buttonByText("Completar curso")).toBeUndefined();
-    expect(container.querySelectorAll(".course-index__item")[2].disabled).toBe(true);
-    expect(container.querySelector(".course-index__progress-fill").style.width).toBe("0%");
+    expect(document.body.querySelectorAll(".course-index__item")[2].disabled).toBe(true);
+    expect(document.body.querySelector(".course-index__progress-fill").style.width).toBe("0%");
     await act(async () => buttonByText("Inscribirme y comenzar").click());
     expect(onStartCourse).toHaveBeenCalledTimes(1);
   });
@@ -63,7 +63,7 @@ describe("CourseViewer: estudio con el servidor", () => {
   it("desbloquea solo el siguiente módulo tras guardar el anterior", async () => {
     const onCompleteBlock = vi.fn().mockResolvedValue({ status: "in_progress", progress: { completed_block_ids: ["b1"], last_block_id: "b2" } });
     await render({ onCompleteBlock });
-    const items = container.querySelectorAll(".course-index__item");
+    const items = document.body.querySelectorAll(".course-index__item");
     expect(items[0].disabled).toBe(false);
     expect(items[1].disabled).toBe(true);
     expect(items[2].disabled).toBe(true);
@@ -73,7 +73,7 @@ describe("CourseViewer: estudio con el servidor", () => {
     expect(items[1].disabled).toBe(false);
     expect(items[2].disabled).toBe(true);
     expect(lessonText()).toBe("Segundo");
-    expect(parseFloat(container.querySelector(".course-index__progress-fill").style.width)).toBeCloseTo(100 / 3);
+    expect(parseFloat(document.body.querySelector(".course-index__progress-fill").style.width)).toBeCloseTo(100 / 3);
   });
 
   it("celebra el último bloque solo después de guardarlo y ofrece volver a Inicio", async () => {
@@ -81,11 +81,11 @@ describe("CourseViewer: estudio con el servidor", () => {
     const lastBlockCourse = { ...course, content_blocks: [course.content_blocks[0]] };
     const onCompleteBlock = vi.fn().mockResolvedValue({ status: "completed" });
     await render({ course: lastBlockCourse, onCompleteBlock, onGoHome });
-    expect(container.textContent).not.toContain("¡Curso completado!");
+    expect(document.body.textContent).not.toContain("¡Curso completado!");
     await act(async () => buttonByText("Completar curso").click());
     expect(onCompleteBlock).toHaveBeenCalledWith("b1", "b1");
-    expect(container.textContent).toContain("¡Curso completado!");
-    expect(container.querySelector(".course-index__progress-fill").style.width).toBe("100%");
+    expect(document.body.textContent).toContain("¡Curso completado!");
+    expect(document.body.querySelector(".course-index__progress-fill").style.width).toBe("100%");
     await act(async () => buttonByText("Volver a Inicio").click());
     expect(onGoHome).toHaveBeenCalledTimes(1);
   });
@@ -94,8 +94,8 @@ describe("CourseViewer: estudio con el servidor", () => {
     const lastBlockCourse = { ...course, content_blocks: [course.content_blocks[0]] };
     await render({ course: lastBlockCourse, onCompleteBlock: vi.fn().mockRejectedValue(new Error("Sin conexión")) });
     await act(async () => buttonByText("Completar curso").click());
-    expect(container.textContent).not.toContain("¡Curso completado!");
-    expect(container.querySelector(".course-index__progress-fill").style.width).toBe("0%");
+    expect(document.body.textContent).not.toContain("¡Curso completado!");
+    expect(document.body.querySelector(".course-index__progress-fill").style.width).toBe("0%");
   });
 
   it("cada módulo se completa en el servidor antes de avanzar y se recuerda la posición", async () => {
@@ -153,13 +153,13 @@ describe("CourseViewer: estudio con el servidor", () => {
   it("retoma en el último módulo guardado", async () => {
     await render({ onCompleteBlock: vi.fn(), learningProgress: { completed_block_ids: ["b1"], last_block_id: "b2" } });
     expect(lessonText()).toBe("Segundo");
-    expect(container.querySelectorAll(".course-index__item")[2].disabled).toBe(true);
+    expect(document.body.querySelectorAll(".course-index__item")[2].disabled).toBe(true);
   });
 
   it("guarda la posición al volver a un módulo desbloqueado", async () => {
     const onPosition = vi.fn().mockResolvedValue({ progress: { completed_block_ids: ["b1"], last_block_id: "b1" } });
     await render({ onCompleteBlock: vi.fn(), onPosition, learningProgress: { completed_block_ids: ["b1"], last_block_id: "b2" } });
-    await act(async () => container.querySelectorAll(".course-index__item")[0].click());
+    await act(async () => document.body.querySelectorAll(".course-index__item")[0].click());
     expect(onPosition).toHaveBeenCalledWith("b1");
     expect(lessonText()).toBe("Primero");
   });
@@ -169,7 +169,7 @@ describe("CourseViewer: estudio con el servidor", () => {
     await render({ onCompleteBlock: vi.fn().mockResolvedValue(), onPosition: vi.fn(), onSubmitQuiz, learningProgress: { completed_block_ids: ["b1", "b2"], last_block_id: "q1" } });
     expect(buttonByText("Completar curso").disabled).toBe(true);
     await act(async () => buttonByText("Comenzar").click());
-    await act(async () => container.querySelectorAll(".quiz-option-card")[1].click());
+    await act(async () => document.body.querySelectorAll(".quiz-option-card")[1].click());
     await act(async () => buttonByText("Finalizar").click());
     expect(onSubmitQuiz).toHaveBeenCalledWith("q1", [1]);
     expect(buttonByText("Completar curso").disabled).toBe(false);

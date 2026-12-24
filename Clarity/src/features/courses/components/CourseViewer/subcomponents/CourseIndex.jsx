@@ -32,12 +32,6 @@ const CourseIndex = ({ blocks, activeBlockId, onSelectBlock, competencies, compl
       <Card className="course-index">
         <header className="course-index__header">
           <h3>Contenido del curso</h3>
-          <div className="course-index__progress-bar">
-            <div 
-              className="course-index__progress-fill" 
-              style={{ width: `${blocks.length ? (blocks.filter((item, index) => completedBlockIds.has(String(item.id ?? index))).length / blocks.length) * 100 : 0}%` }}
-            />
-          </div>
         </header>
         <div className="course-index__list">
           {blocks.map((block, idx) => {
