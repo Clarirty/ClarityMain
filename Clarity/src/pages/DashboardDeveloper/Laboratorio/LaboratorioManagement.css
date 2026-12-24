@@ -1,3 +1,22 @@
 @import "./LaboratorioManagement.part1.css";
 @import "./LaboratorioManagement.part2.css";
 @import "./LaboratorioManagement.part3.css";
+
+/* ═══ Rediseño · lista de exámenes en tabla (captura DevExamenes) ═══ */
+.lab-exams-box { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); overflow: hidden; }
+.lab-exams-box__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-3); border-bottom: 1px solid var(--border-default); }
+.lab-exams-box__search { flex: 0 1 300px; min-width: 220px; }
+.lab-exams-box__select { width: 220px; }
+.lab-exams-box__select .select-control, .lab-exams-box__select .select-control span { height: var(--control-sm); font-size: var(--text-sm); }
+.lab-exams-box__none { margin: 0; padding: var(--space-8) var(--space-4); text-align: center; font-size: var(--text-sm); color: var(--text-secondary); }
+.lab-exams-box .data-table .col-sub { margin-top: 2px; font-size: var(--text-xs); color: var(--text-secondary); }
+.lab-exams-box .data-table .col-num { text-align: right; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); }
+.lab-exams-box .data-table td { padding-top: var(--space-2); padding-bottom: var(--space-2); }
+.lab-exams-box .data-table .col-actions .btn { white-space: nowrap; }
+.lab-exams-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-10) var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); text-align: center; color: var(--text-secondary); }
+.lab-exams-empty h3 { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.lab-exams-empty p { margin: 0 0 var(--space-2); font-size: var(--text-sm); }
+.lab-exams-box, .lab-exams-empty { margin-top: var(--space-4); }
+.lab-exams-box .data-table th.col-num { font-family: inherit; font-size: var(--text-xs); color: var(--text-muted); }
+.lab-exams-box .data-table tbody td { font-size: var(--text-sm); }
+.lab-exams-box__select .select-value { font-size: var(--text-sm); }

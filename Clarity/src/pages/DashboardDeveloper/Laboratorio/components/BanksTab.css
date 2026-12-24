@@ -486,3 +486,16 @@
     display: none;
   }
 }
+
+/* ═══ Rediseño · tabla y cola en cajas (captura DevCargo) ═══ */
+[data-ui="app"] .banks-tab { gap: var(--space-4); }
+[data-ui="app"] .banks-toolbar .select-wrapper { width: 240px; }
+[data-ui="app"] .banks-toolbar .select-control { height: var(--control-sm); font-size: var(--text-sm); }
+[data-ui="app"] .banks-tab > .data-table-container { border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); }
+[data-ui="app"] .banks-summary .summary-card__icon,
+[data-ui="app"] .banks-summary [class*="__icon"] { display: none; }
+[data-ui="app"] .banks-queue { gap: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-card); overflow: hidden; }
+[data-ui="app"] .banks-queue h3 { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-default); }
+[data-ui="app"] .banks-queue .inline-empty { padding: var(--space-4); }
+[data-ui="app"] .banks-cell-title { font-weight: var(--weight-medium); }
+[data-ui="app"] .banks-cell-progress { max-width: 180px; }

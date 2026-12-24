@@ -20,8 +20,8 @@ const SECTIONS = [{ id: "exams", label: "Exámenes" }, { id: "banks", label: "Po
 
 // Lo que dice el encabezado según la sección de la vista principal.
 const SUBTITLES = {
-  exams: "Gestiona los carnets de los cargos y usuarios asignados o genera un nuevo examen diagnóstico asistido por IA.",
-  banks: "Prepara el examen base de cada cargo de una empresa, revisa su calidad y sigue cómo avanza la generación.",
+  exams: "Examen diagnóstico por persona y cargo, generado con IA.",
+  banks: "Examen base de cada cargo por empresa, generado con IA.",
 };
 
 // Debe coincidir con MAX_VERSIONS del backend (services/diagnostic/diagnosticRetention.js).
@@ -59,13 +59,12 @@ const LaboratorioManagement = () => {
   return (
     <div className="laboratorio-management-page fade-in" ref={pageRef}>
       {!insideFicha && <SectionHeader
-        badge="Diagnósticos"
-        title="Laboratorio: examen diagnóstico por cargo"
+        title="Laboratorio"
         subtitle={onMainView ? SUBTITLES[section] : SUBTITLES.exams}
         actions={showHeaderAction ? (
           lab.activeTab === "list" ? (
             <Button variant="primary" size="md" onClick={() => lab.setActiveTab("creator")} iconLeft={<Plus size={18} />}>
-              Crear
+              Crear examen
             </Button>
           ) : (
             <Button variant="outline" size="md" onClick={lab.activeTab === "version" ? lab.handleCloseVersion : lab.leaveToList} iconLeft={<ArrowLeft size={18} />}>
