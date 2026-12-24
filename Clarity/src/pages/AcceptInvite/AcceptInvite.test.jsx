@@ -40,7 +40,7 @@ describe("AcceptInvite", () => {
     apiFetch.mockImplementationOnce(() => reply(200, pending));
     await act(async () => { [...container.querySelectorAll("button")].find((b) => b.textContent.includes("Reintentar")).click(); });
     await flush();
-    expect(container.textContent).toContain("Te invitaron a Acme");
+    expect(container.textContent).toContain("Únete a Acme");
   });
 
   it("una invitación que de verdad no existe sigue diciéndolo", async () => {

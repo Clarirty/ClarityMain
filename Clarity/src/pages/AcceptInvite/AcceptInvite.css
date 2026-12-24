@@ -100,3 +100,9 @@
   [data-ui="app"] .accept-invite-page { align-items: flex-start; padding-top: 88px; }
   [data-ui="app"] .accept-invite-logo { top: var(--space-4); left: var(--space-4); }
 }
+[data-ui="app"] .accept-invite-facts { margin: 0; }
+[data-ui="app"] .accept-invite-facts div { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--border-default); font-size: var(--text-sm); }
+[data-ui="app"] .accept-invite-facts dt { color: var(--text-secondary); }
+[data-ui="app"] .accept-invite-facts dd { margin: 0; overflow-wrap: anywhere; color: var(--text-primary); }
+[data-ui="app"] .accept-invite-hint { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+[data-ui="app"] .accept-invite-card .accept-invite-badge { align-self: flex-start; }

@@ -13,6 +13,7 @@ import "./StatusPage.css";
  * fuera del layout que marca <body>.
  *
  * @param {string} code - "404" | "403" | "401" | "500" (opcional)
+ * @param {string} [codeLabel] - etiqueta en palabras, en vez de "Error {code}"
  * @param {React.ReactNode} icon - Se conserva por compatibilidad; el diseño no lo muestra
  * @param {string} title
  * @param {string} description
@@ -22,7 +23,7 @@ import "./StatusPage.css";
  * @param {{label:string, onClick:Function}} [secondaryAction]
  */
 // eslint-disable-next-line no-unused-vars
-const StatusPage = ({ code, icon, title, description, actionLabel, actionTo, onAction, secondaryAction }) => {
+const StatusPage = ({ code, codeLabel, icon, title, description, actionLabel, actionTo, onAction, secondaryAction }) => {
   // El ErrorBoundary de main.jsx está fuera del Router: ahí un <Link> lanzaba otra excepción
   // y la pantalla de error terminaba en blanco. Fuera del Router se usa un enlace normal.
   const inRouter = useInRouterContext();
@@ -39,7 +40,7 @@ const StatusPage = ({ code, icon, title, description, actionLabel, actionTo, onA
 
       <main className="status-page-body">
         <div className="status-page-block">
-          {code && <p className="status-page-code">Error {code}</p>}
+          {(codeLabel || code) && <p className="status-page-code">{codeLabel || `Error ${code}`}</p>}
           <h1 className="status-page-title">{title}</h1>
           <p className="status-page-description">{description}</p>
 
