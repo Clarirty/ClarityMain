@@ -14,3 +14,29 @@
 .learning-section__empty strong { color: var(--text-primary); font-weight: var(--weight-semibold); }
 
 @media (max-width: 600px) { .learning-explore { gap: var(--space-6); } }
+
+/* Tarjetas de quien aprende, como en la captura: portada baja, estado, título, competencia · duración, avance y una acción. */
+
+.learning-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-6); }
+.learner-card { display: flex; flex-direction: column; height: 100%; min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); overflow: hidden; }
+.learner-card__thumb { display: grid; place-items: center; height: 96px; border-bottom: 1px solid var(--border-default); background: var(--surface-card); color: var(--text-muted); }
+.learner-card__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.learner-card__body { display: flex; flex: 1; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.learner-card__status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.learner-card__title { margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: var(--leading-snug); color: var(--text-primary); }
+.learner-card__meta, .learner-card__reason { margin: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+.learner-card__reason { color: var(--text-primary); }
+.learner-card__progress { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-1); }
+.learner-card__track { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-sunken); overflow: hidden; }
+.learner-card__track span { display: block; height: 100%; background: var(--accent); }
+.learner-card__percent { min-width: 3.5ch; text-align: right; font-size: var(--text-xs); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.learner-card__actions { display: flex; margin-top: auto; padding-top: var(--space-2); }
+
+/* Completados: filas con estado y «Repasar». */
+.learning-done { display: flex; flex-direction: column; margin: 0; padding: 0 var(--space-4); list-style: none; border: 1px solid var(--border-default); border-radius: var(--radius-lg); background: var(--surface-card); }
+.learning-done__row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) 0; }
+.learning-done__row + .learning-done__row { border-top: 1px solid var(--border-default); }
+.learning-done__row > div { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.learning-done__row strong { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
+.learning-done__row span { font-size: var(--text-xs); color: var(--text-secondary); }
+@media (max-width: 600px) { .learning-done__row { flex-wrap: wrap; } }
