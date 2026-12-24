@@ -29,7 +29,7 @@ import { formatDate } from "@/lib/formatDate";
  * Panel deslizante con el detalle de una empresa en tres pestañas: Resumen, Cargos y Usuarios.
  * «Invitar usuario», «Cargar Excel» y el cupo de cursos se abren como diálogos sobre el panel.
  */
-const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged }) => {
+const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged, onDeleted }) => {
   const canRunActions = canRunTeamActions(useAuth().user);
   const toast = useToast();
   const [members, setMembers] = useState(null);
@@ -111,6 +111,7 @@ const CompanyDetailPanel = ({ organizationId, initialCompany, onClose, onChanged
   const removeCompany = async () => {
     try {
       await deleteCompany(organizationId);
+      onDeleted?.(organizationId);
       toast.success(`Se eliminó ${company.name}.`);
       onChanged?.();
       onClose();

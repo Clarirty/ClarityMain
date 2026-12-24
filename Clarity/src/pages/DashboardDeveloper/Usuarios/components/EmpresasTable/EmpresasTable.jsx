@@ -18,7 +18,7 @@ const STATUS_PILLS = [
  * empresa crea una Organization + manda invitación a su administrador, y el
  * detalle se ve en un panel deslizante con miembros e invitaciones.
  */
-const EmpresasTable = ({ companies, onRefresh }) => {
+const EmpresasTable = ({ companies, onRefresh, onDeleted }) => {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedCompany, setSelectedCompany] = useState(null);
@@ -112,6 +112,7 @@ const EmpresasTable = ({ companies, onRefresh }) => {
           initialCompany={selectedCompany}
           onClose={() => setSelectedCompany(null)}
           onChanged={onRefresh}
+          onDeleted={onDeleted}
         />
       )}
     </div>
