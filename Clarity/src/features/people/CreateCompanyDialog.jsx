@@ -59,6 +59,8 @@ const CreateCompanyDialog = ({ onCreated, create, copy = COMPANY_COPY }) => {
           toast.success(copy.accessGranted);
         } else if (created.invitationSent === false) {
           toast.warning(copy.inviteFailed);
+        } else {
+          toast.success("Invitación enviada.");
         }
         onCreated?.(created);
       } catch (err) {

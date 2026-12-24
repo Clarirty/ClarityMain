@@ -146,6 +146,7 @@ const TicketFormModal = ({ isOpen, onClose, onSuccess, initialData = null }) => 
           label={isTeam ? "Título del ticket *" : "Asunto"}
           placeholder={isTeam ? "Ej: Login no responde en Safari..." : "Resume lo que necesitas"}
           value={formData.title}
+          maxLength={200}
           onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
           fullWidth
           required
