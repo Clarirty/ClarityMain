@@ -14,7 +14,7 @@
   background: var(--surface-card, var(--white));
   border: 1px solid var(--border-default, var(--ink-200));
   border-radius: var(--radius-lg, 12px);
-  box-shadow: var(--shadow-xs, 0 1px 3px rgba(0,0,0,0.05));
+  box-shadow: none;
 }
 
 .step-content__toolbar-title {
@@ -112,7 +112,7 @@
   background: var(--surface-card, var(--white));
   border: 1px solid var(--ink-200);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -132,7 +132,7 @@
   border: none;
   outline: none;
   font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--ink-950);
   background: transparent;
   font-family: var(--font-main, 'Inter', sans-serif);
@@ -203,7 +203,7 @@
 }
 
 .quiz-option-letter {
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--blue-600);
   width: 16px;
   flex-shrink: 0;
@@ -255,14 +255,14 @@
   border: 1px solid var(--ink-200);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-xs);
+  box-shadow: none;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
 .piece-card:hover {
   border-color: var(--border-strong, var(--ink-300));
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .piece-card--dragging {

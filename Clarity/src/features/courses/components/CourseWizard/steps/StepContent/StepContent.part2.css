@@ -104,7 +104,7 @@
 
 .step-content__empty-title {
   font-size: var(--text-lg);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
   color: var(--text-primary);
   margin: 0 0 var(--space-2);
 }

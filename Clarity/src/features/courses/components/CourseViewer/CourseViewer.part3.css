@@ -26,7 +26,7 @@
   background: var(--ink-950);
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
   border: 1px solid var(--border-strong);
 }
 
@@ -64,7 +64,7 @@
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 
 .course-completion:focus { outline: none; }
@@ -86,7 +86,7 @@
   margin: 0;
   color: var(--success-fg);
   font-size: var(--text-sm);
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-semibold);
 }
 
 .course-completion h2 {
