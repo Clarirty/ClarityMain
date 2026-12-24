@@ -1,5 +1,5 @@
 import React from "react";
-import { Video, FileText, ListOrdered, ChevronLeft, ChevronRight } from "lucide-react";
+import { Video, FileText, ListOrdered, ArrowLeft } from "lucide-react";
 import { Card, Button } from "@/components/ui";
 import VideoPlayer from "./VideoPlayer";
 import QuizPlayer from "./QuizPlayer";
@@ -28,7 +28,10 @@ const LessonPlayer = ({
   isSavingProgress = false,
   onSubmitQuiz,
   isActiveBlockCompleted = false,
+  marksProgress = false,
 }) => {
+  // El botón principal del quiz vive en el pie de la lección.
+  const [quizActions, setQuizActions] = React.useState(null);
   const [completedVideos, setCompletedVideos] = React.useState(() => new Set());
   const videoKey = `${activeIndex}:${activeBlock?.id || ''}:${activeBlock?.data?.url || ''}`;
   const isVideoCompleted = activeBlock?.type !== 'video' || completedVideos.has(videoKey);
@@ -90,6 +93,7 @@ const LessonPlayer = ({
             key={quizKey}
             quizData={activeBlock.data}
             onGrade={onSubmitQuiz}
+            actionsNode={quizActions}
             onComplete={({ passed }) => { if (passed) setPassedQuizzes(previous => new Set([...previous, quizKey])); }}
           />
         )}
@@ -103,24 +107,25 @@ const LessonPlayer = ({
       </div>
 
       <footer className="lesson-player__footer">
-        <Button 
-          variant="outline" 
-          onClick={onPrev} 
-          disabled={activeIndex === 0}
-        >
-          <ChevronLeft size={18} /> Anterior
+        <Button variant="secondary" onClick={onPrev} disabled={activeIndex === 0} iconLeft={<ArrowLeft size={16} />}>
+          Anterior
         </Button>
         <div className="lesson-player__progress-text">
           Lección {activeIndex + 1} de {totalBlocks}
         </div>
-        <Button 
-          variant="primary" 
-          onClick={onNext} 
-          disabled={isNextDisabled}
-          title={waitingForQuiz ? "Aprueba la evaluación para avanzar" : isNextDisabled && activeBlock.type === "video" ? "Debes ver al menos el 90% del video para avanzar" : ""}
-        >
-          {activeIndex === totalBlocks - 1 ? 'Completar curso' : 'Siguiente'} <ChevronRight size={18} />
-        </Button>
+        <div className="lesson-player__actions">
+          {activeBlock.type === "quiz" && <span key={quizKey} ref={setQuizActions} className="lesson-player__quiz-actions" />}
+          {!waitingForQuiz && (
+            <Button
+              variant="primary"
+              onClick={onNext}
+              disabled={isNextDisabled}
+              title={isNextDisabled && activeBlock.type === "video" ? "Debes ver al menos el 90% del video para avanzar" : ""}
+            >
+              {activeIndex === totalBlocks - 1 ? "Completar curso" : marksProgress && !isActiveBlockCompleted && activeBlock.type === "rich_text" ? "Marcar y seguir" : "Siguiente"}
+            </Button>
+          )}
+        </div>
       </footer>
     </Card>
   );

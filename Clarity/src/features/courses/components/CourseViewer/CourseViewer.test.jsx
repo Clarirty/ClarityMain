@@ -22,6 +22,7 @@ const course = {
 };
 
 const buttonByText = (text) => [...document.body.querySelectorAll("button")].find((button) => button.textContent.includes(text));
+const nextButton = () => buttonByText("Marcar y seguir") ?? buttonByText("Siguiente");
 const lessonText = () => document.body.querySelector(".lesson-player__text-content")?.textContent ?? "";
 
 async function render(props) {
@@ -43,7 +44,7 @@ describe("CourseViewer: vista previa (sin servidor)", () => {
   it("avanza de módulo y marca lo visto sin pedir nada a nadie", async () => {
     await render({});
     expect(lessonText()).toBe("Primero");
-    await act(async () => buttonByText("Siguiente").click());
+    await act(async () => nextButton().click());
     expect(lessonText()).toBe("Segundo");
   });
 
@@ -69,7 +70,7 @@ describe("CourseViewer: estudio con el servidor", () => {
     expect(items[2].disabled).toBe(true);
     await act(async () => items[2].click());
     expect(lessonText()).toBe("Primero");
-    await act(async () => buttonByText("Siguiente").click());
+    await act(async () => nextButton().click());
     expect(items[1].disabled).toBe(false);
     expect(items[2].disabled).toBe(true);
     expect(lessonText()).toBe("Segundo");
@@ -81,10 +82,10 @@ describe("CourseViewer: estudio con el servidor", () => {
     const lastBlockCourse = { ...course, content_blocks: [course.content_blocks[0]] };
     const onCompleteBlock = vi.fn().mockResolvedValue({ status: "completed" });
     await render({ course: lastBlockCourse, onCompleteBlock, onGoHome });
-    expect(document.body.textContent).not.toContain("¡Curso completado!");
+    expect(document.body.textContent).not.toContain("Curso completado");
     await act(async () => buttonByText("Completar curso").click());
     expect(onCompleteBlock).toHaveBeenCalledWith("b1", "b1");
-    expect(document.body.textContent).toContain("¡Curso completado!");
+    expect(document.body.textContent).toContain("Curso completado");
     expect(document.body.querySelector(".course-index__progress-fill").style.width).toBe("100%");
     await act(async () => buttonByText("Volver a Inicio").click());
     expect(onGoHome).toHaveBeenCalledTimes(1);
@@ -94,7 +95,7 @@ describe("CourseViewer: estudio con el servidor", () => {
     const lastBlockCourse = { ...course, content_blocks: [course.content_blocks[0]] };
     await render({ course: lastBlockCourse, onCompleteBlock: vi.fn().mockRejectedValue(new Error("Sin conexión")) });
     await act(async () => buttonByText("Completar curso").click());
-    expect(document.body.textContent).not.toContain("¡Curso completado!");
+    expect(document.body.textContent).not.toContain("Curso completado");
     expect(document.body.querySelector(".course-index__progress-fill").style.width).toBe("0%");
   });
 
@@ -102,7 +103,7 @@ describe("CourseViewer: estudio con el servidor", () => {
     const onCompleteBlock = vi.fn().mockResolvedValue();
     const onPosition = vi.fn().mockResolvedValue();
     await render({ onCompleteBlock, onPosition });
-    await act(async () => buttonByText("Siguiente").click());
+    await act(async () => nextButton().click());
     // El servidor recuerda el módulo siguiente en la misma llamada: no hay una segunda petición de posición.
     expect(onCompleteBlock).toHaveBeenCalledWith("b1", "b2");
     expect(onPosition).not.toHaveBeenCalled();
@@ -112,17 +113,17 @@ describe("CourseViewer: estudio con el servidor", () => {
   it("si el servidor no deja completar el módulo avisa y la persona se queda donde estaba", async () => {
     const onCompleteBlock = vi.fn().mockRejectedValue(new Error("Dedica un momento más a este módulo antes de continuar (unos 9 segundos)."));
     await render({ onCompleteBlock, onPosition: vi.fn() });
-    await act(async () => buttonByText("Siguiente").click());
+    await act(async () => nextButton().click());
     expect(lessonText()).toBe("Primero");
     expect(document.body.textContent).toContain("Dedica un momento más");
-    expect(buttonByText("Siguiente").disabled).toBe(false);
+    expect(nextButton().disabled).toBe(false);
   });
 
   it("dos clics seguidos en siguiente piden completar el módulo una sola vez", async () => {
     let finish;
     const onCompleteBlock = vi.fn(() => new Promise((resolve) => { finish = resolve; }));
     await render({ onCompleteBlock, onPosition: vi.fn() });
-    const next = buttonByText("Siguiente");
+    const next = nextButton();
     await act(async () => {
       next.click();
       next.click();
@@ -135,7 +136,7 @@ describe("CourseViewer: estudio con el servidor", () => {
     const onCompleteBlock = vi.fn().mockResolvedValue();
     const onPosition = vi.fn().mockResolvedValue();
     await render({ onCompleteBlock, onPosition, learningProgress: { completed_block_ids: ["b1"], last_block_id: "b1" } });
-    await act(async () => buttonByText("Siguiente").click());
+    await act(async () => nextButton().click());
     expect(onCompleteBlock).not.toHaveBeenCalled();
     expect(onPosition).toHaveBeenCalledWith("b2");
     expect(lessonText()).toBe("Segundo");
@@ -167,10 +168,9 @@ describe("CourseViewer: estudio con el servidor", () => {
   it("un quiz sin aprobar bloquea siguiente y se pide al servidor calificarlo", async () => {
     const onSubmitQuiz = vi.fn().mockResolvedValue({ correct: 1, total: 1, percentage: 100, passed: true, results: [true] });
     await render({ onCompleteBlock: vi.fn().mockResolvedValue(), onPosition: vi.fn(), onSubmitQuiz, learningProgress: { completed_block_ids: ["b1", "b2"], last_block_id: "q1" } });
-    expect(buttonByText("Completar curso").disabled).toBe(true);
-    await act(async () => buttonByText("Comenzar").click());
+    expect(buttonByText("Completar curso")).toBeUndefined();
     await act(async () => document.body.querySelectorAll(".quiz-option-card")[1].click());
-    await act(async () => buttonByText("Finalizar").click());
+    await act(async () => buttonByText("Revisar respuestas").click());
     expect(onSubmitQuiz).toHaveBeenCalledWith("q1", [1]);
     expect(buttonByText("Completar curso").disabled).toBe(false);
   });

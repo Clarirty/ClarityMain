@@ -1,45 +1,37 @@
-import React, { useState } from "react";
-import { Award, RotateCcw, ArrowRight, HelpCircle, Gamepad2, Sparkles, CheckCircle2 } from "lucide-react";
+import React, { useId, useState } from "react";
+import { createPortal } from "react-dom";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Alert } from "@/components/feedback";
 import { useInFlight } from "@/hooks/useInFlight";
 import "./QuizPlayer.css";
 
 /**
- * QuizPlayer — Experiencia de evaluación interactiva tipo juego.
- * 1. Pantalla de Bienvenida tipo Game Intro ("¡Vamos a ver cuánto aprendiste!").
- * 2. Resolución completa del examen sin revelar la respuesta correcta durante la prueba.
- * 3. Pantalla de resultados finales con el puntaje y resumen de respuestas del usuario.
+ * QuizPlayer — todas las preguntas del quiz en una sola página, se revisan de una vez.
  *
  * Dos modos: con `onGrade` (quien estudia un curso) las respuestas se mandan al servidor, que las califica y
- * responde qué preguntas acertó: el curso ni siquiera trae las respuestas correctas. Sin `onGrade` (vista previa
- * de quien crea o revisa el curso) se califica aquí con `correctIndex`.
+ * responde qué preguntas acertó: el curso ni siquiera trae las respuestas correctas, y al no aprobar no dice
+ * cuáles fallaste. Sin `onGrade` (vista previa de quien crea o revisa el curso) se califica aquí con `correctIndex`.
  *
  * @param {Object} quizData - { questions: [{ question, options: [], correctIndex? }] }
  * @param {Function} onGrade - Opcional: async (respuestas) => { correct, total, percentage, passed, results }
  * @param {Function} onComplete - Opcional: ({ passed }) al finalizar el quiz
+ * @param {Element} actionsNode - Opcional: pie de la lección donde va el botón principal
  */
 // Porcentaje mínimo para aprobar (el servidor usa el mismo: QUIZ_PASS_PERCENT).
 const PASS_PERCENT = 70;
 
-const QuizPlayer = ({ quizData = {}, onComplete, onGrade }) => {
-  // Sin preguntas no hay nada que evaluar: antes se mostraba una pregunta de ejemplo escrita en el código (que se
-  // calificaba como si fuera del curso) o, con una lista vacía, la pantalla se rompía.
+const QuizPlayer = ({ quizData = {}, onComplete, onGrade, actionsNode }) => {
+  // Sin preguntas no hay nada que evaluar.
   const questions = Array.isArray(quizData.questions) ? quizData.questions : [];
-
-  const [gameStarted, setGameStarted] = useState(false);
-  const [currentQIndex, setCurrentQIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState(null);
-  const [userAnswers, setUserAnswers] = useState({});
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [serverResult, setServerResult] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [outcome, setOutcome] = useState(null);
   const [gradeError, setGradeError] = useState("");
   const { run, busy: isGrading } = useInFlight();
+  const baseId = useId();
+  const total = questions.length;
 
-  const currentQ = questions[currentQIndex] || questions[0];
-  const totalQuestions = questions.length;
-
-  if (totalQuestions === 0) {
+  if (total === 0) {
     return (
       <Alert variant="info" title="Este cuestionario aún no tiene preguntas">
         Quien creó el curso todavía no las agregó. Puedes continuar con el resto del contenido.
@@ -47,232 +39,92 @@ const QuizPlayer = ({ quizData = {}, onComplete, onGrade }) => {
     );
   }
 
-  const handleStartGame = () => {
-    setGameStarted(true);
-  };
+  const percentOf = correct => Math.round((correct / total) * 100);
+  const needed = Array.from({ length: total + 1 }, (_, count) => count).find(count => percentOf(count) >= PASS_PERCENT);
+  const complete = questions.every((_, index) => answers[index] !== undefined);
 
-  const handleSelectOption = (idx) => {
-    setSelectedOption(idx);
-  };
-
-  const handleNextQuestion = () => {
-    if (selectedOption === null) return;
-
-    // Guardar la elección sin mostrar si es correcta o no
-    const updatedAnswers = {
-      ...userAnswers,
-      [currentQIndex]: selectedOption
-    };
-    setUserAnswers(updatedAnswers);
-
-    if (currentQIndex < totalQuestions - 1) {
-      setCurrentQIndex((prev) => prev + 1);
-      setSelectedOption(null);
-    } else {
-      finish(updatedAnswers);
-    }
-  };
-
-  // Al terminar: el servidor califica (modo curso) o se califica aquí (vista previa).
-  const finish = (answers) => run(async () => {
+  // Al revisar: el servidor califica (modo curso) o se califica aquí (vista previa).
+  const review = () => run(async () => {
     if (!onGrade) {
-      setIsSubmitted(true);
-      onComplete?.({ passed: percentOf(localCorrect(answers)) >= PASS_PERCENT });
+      const results = questions.map((question, index) => answers[index] === question.correctIndex);
+      const correct = results.filter(Boolean).length;
+      const passed = percentOf(correct) >= PASS_PERCENT;
+      setOutcome({ correct, passed, results });
+      onComplete?.({ passed });
       return;
     }
     setGradeError("");
     try {
       const result = await onGrade(questions.map((_, index) => answers[index]));
-      setServerResult(result);
-      setIsSubmitted(true);
+      setOutcome(result);
       onComplete?.({ passed: result.passed });
     } catch (cause) {
       setGradeError(cause.message || "No pudimos calificar tu evaluación. Inténtalo de nuevo.");
     }
   }, "grade");
 
-  const handleRestartQuiz = () => {
-    setGameStarted(false);
-    setCurrentQIndex(0);
-    setSelectedOption(null);
-    setUserAnswers({});
-    setIsSubmitted(false);
-    setServerResult(null);
+  const restart = () => {
+    setAnswers({});
+    setOutcome(null);
     setGradeError("");
   };
 
-  const localCorrect = (answers) => Object.keys(answers).reduce((acc, qIdx) => {
-    const targetQ = questions[qIdx];
-    return targetQ && answers[qIdx] === targetQ.correctIndex ? acc + 1 : acc;
-  }, 0);
-  const percentOf = (correct) => Math.round((correct / totalQuestions) * 100);
+  const action = !outcome
+    ? <Button onClick={review} loading={isGrading} disabled={!complete}>Revisar respuestas</Button>
+    : !outcome.passed && <Button onClick={restart}>Reintentar</Button>;
 
-  // Resultados finales: los del servidor en modo curso, los locales en la vista previa.
-  const correctCount = serverResult ? serverResult.correct : localCorrect(userAnswers);
-  const scorePercentage = serverResult ? serverResult.percentage : percentOf(correctCount);
-  const isPassed = serverResult ? serverResult.passed : scorePercentage >= PASS_PERCENT;
-  // Al no aprobar, el servidor no dice cuántas acertaste (con eso se podría deducir la clave a base de intentos).
-  const hidesScore = Boolean(serverResult) && !serverResult.passed;
-
-  // 1. PANTALLA INICIAL TIPO JUEGO / INTRO DERTICIDA
-  if (!gameStarted) {
-    return (
-      <div className="quiz-intro-card fade-in">
-        <div className="quiz-intro__icon-badge">
-          <Gamepad2 size={44} />
-          <Sparkles size={20} className="sparkle-icon" />
-        </div>
-
-        <h3 className="quiz-intro__title">
-          ¡Vamos a ver cuánto aprendiste!
-        </h3>
-        <p className="quiz-intro__subtitle">
-          Pon a prueba tus conocimientos en esta mini evaluación interactiva. Responde las {totalQuestions} preguntas para completar el módulo.
-        </p>
-
-        <div className="quiz-intro__rules-box">
-          <div className="rule-item">
-            <span className="rule-bullet">•</span>
-            <span>Responde todas las preguntas a tu propio ritmo.</span>
-          </div>
-          <div className="rule-item">
-            <span className="rule-bullet">•</span>
-            <span>Descubre tu calificación final al completar el examen.</span>
-          </div>
-        </div>
-
-        <div className="quiz-intro__actions">
-          <Button 
-            variant="primary" 
-            size="lg"
-            iconRight={<ArrowRight size={18} />} 
-            onClick={handleStartGame}
-          >
-            ¡Comenzar Evaluación!
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. VISTA DE RESULTADOS FINALES (PUNTAJE & DETALLE DE SELECCIÓN)
-  if (isSubmitted) {
-    return (
-      <div className="quiz-results-card fade-in">
-        <div className={`quiz-results__badge-wrapper ${isPassed ? "is-passed" : "is-failed"}`}>
-          {isPassed ? <Award size={48} /> : <HelpCircle size={48} />}
-        </div>
-
-        <h3 className="quiz-results__title">
-          {isPassed ? "¡Felicidades! Evaluación Superada" : "Prueba No Superada"}
-        </h3>
-        <p className="quiz-results__subtitle">
-          {isPassed 
-            ? "Has demostrado un excelente dominio del contenido del módulo." 
-            : "Te recomendamos repasar los temas leídos y volver a intentarlo."}
-        </p>
-
-        <div className="quiz-results__score-box">
-          {hidesScore ? (
-            <div className="score-details">Necesitas al menos {PASS_PERCENT}% de respuestas correctas para aprobar.</div>
-          ) : (
-            <>
-              <div className="score-number">{scorePercentage}%</div>
-              <div className="score-details">
-                {correctCount} de {totalQuestions} respuestas correctas
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Resumen de preguntas al final */}
-        <div className="quiz-results__breakdown">
-          <h4 className="breakdown-title">Resumen de tus respuestas:</h4>
-          {/* Al no aprobar, el servidor no dice qué preguntas fallaste (se revela al aprobar). */}
-          {serverResult && !serverResult.results && <p className="breakdown-hint">Cuando apruebes verás cuáles respondiste bien.</p>}
-          {questions.map((q, qIdx) => {
-            const chosenOpt = userAnswers[qIdx];
-            const verdict = serverResult ? serverResult.results?.[qIdx] : chosenOpt === q.correctIndex;
-            const tone = verdict === undefined ? "" : verdict ? " correct" : " incorrect";
-            return (
-              <div key={qIdx} className={`breakdown-item${tone}`}>
-                <div className="breakdown-q-title">
-                  <strong>P{qIdx + 1}:</strong> {q.question}
-                </div>
-                <div className="breakdown-ans">
-                  Tu respuesta: <span>{chosenOpt !== undefined ? q.options[chosenOpt] : "Sin responder"}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="quiz-results__actions">
-          <Button variant="outline" iconLeft={<RotateCcw size={16} />} onClick={handleRestartQuiz}>
-            Reintentar prueba
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  // 3. RESOLUCIÓN PASO A PASO DEL EXAMEN (Sin revelar la respuesta correcta)
   return (
-    <div className="quiz-player-container fade-in">
-      {/* Header de progreso */}
-      <div className="quiz-player__progress-header">
-        <div className="quiz-player__step-tag">
-          Pregunta {currentQIndex + 1} de {totalQuestions}
+    <div className="quiz-player">
+      <p className="quiz-player__intro">
+        {total} {total === 1 ? "pregunta" : "preguntas"}. Apruebas con {needed === total ? `${total === 1 ? "la respuesta correcta" : `las ${total} correctas`}` : `al menos ${needed} correctas`}.
+      </p>
+
+      {outcome && (
+        <div className={`quiz-player__banner quiz-player__banner--${outcome.passed ? "passed" : "failed"}`} role="status">
+          {outcome.passed ? <CircleCheck size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
+          <div>
+            {/* Al no aprobar, el servidor no dice cuántas acertaste (con eso se podría deducir la clave a base de intentos). */}
+            <strong>
+              {outcome.correct !== undefined && (outcome.passed || !onGrade) ? `${outcome.correct} de ${total} · ` : ""}
+              {outcome.passed ? "aprobaste" : outcome.correct !== undefined && !onGrade ? "aún no apruebas" : "Aún no apruebas"}
+            </strong>
+            <span>
+              {outcome.passed
+                ? "Ya puedes seguir con el curso."
+                : `Necesitas al menos ${PASS_PERCENT}% de respuestas correctas. Repasa y vuelve a intentarlo.${outcome.results ? "" : " Cuando apruebes verás cuáles respondiste bien."}`}
+            </span>
+          </div>
+          {!outcome.passed && <Button size="sm" variant="secondary" onClick={restart}>Reintentar</Button>}
         </div>
-        <div className="quiz-player__progress-bar">
-          <div 
-            className="quiz-player__progress-fill" 
-            style={{ width: `${((currentQIndex + 1) / totalQuestions) * 100}%` }}
-          />
+      )}
+
+      {questions.map((question, qIndex) => (
+        <div key={qIndex} className="quiz-player__question">
+          <p id={`${baseId}-${qIndex}`}>{qIndex + 1}. {question.question}</p>
+          <div className="quiz-player__options" role="radiogroup" aria-labelledby={`${baseId}-${qIndex}`}>
+            {(question.options || []).map((option, optionIndex) => {
+              const selected = answers[qIndex] === optionIndex;
+              const verdict = selected ? outcome?.results?.[qIndex] : undefined;
+              const tone = verdict === undefined ? "" : verdict ? " is-correct" : " is-incorrect";
+              return (
+                <button
+                  key={optionIndex} type="button" role="radio" aria-checked={selected}
+                  disabled={Boolean(outcome) || isGrading}
+                  className={`quiz-option-card${selected ? " option-state--selected" : ""}${tone}`}
+                  onClick={() => setAnswers(previous => ({ ...previous, [qIndex]: optionIndex }))}
+                >
+                  <span className="quiz-option-radio" aria-hidden="true" />
+                  <span className="quiz-option-label">{option}</span>
+                  {tone && <span className="quiz-option-verdict">{verdict ? "Correcta" : "Incorrecta"}</span>}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-
-      {/* Título de la Pregunta */}
-      <h3 className="quiz-player__question-text">
-        {currentQ.question}
-      </h3>
-
-      {/* Lista de Opciones Interactivas */}
-      <div className="quiz-player__options-list">
-        {(currentQ.options || []).map((opt, optIdx) => {
-          const isSelected = selectedOption === optIdx;
-
-          return (
-            <button
-              key={optIdx}
-              type="button"
-              className={`quiz-option-card ${isSelected ? "option-state--selected" : ""}`}
-              onClick={() => handleSelectOption(optIdx)}
-            >
-              <span className="quiz-option-letter">
-                {String.fromCharCode(65 + optIdx)}
-              </span>
-              <span className="quiz-option-label">{opt}</span>
-              {isSelected && <CheckCircle2 size={18} className="option-check-icon" />}
-            </button>
-          );
-        })}
-      </div>
+      ))}
 
       {gradeError && <Alert variant="danger">{gradeError}</Alert>}
-
-      {/* Footer de Acciones del Quiz */}
-      <div className="quiz-player__footer">
-        <Button 
-          variant="primary" 
-          loading={isGrading}
-          disabled={selectedOption === null}
-          iconRight={<ArrowRight size={16} />}
-          onClick={handleNextQuestion}
-        >
-          {currentQIndex < totalQuestions - 1 ? "Siguiente pregunta" : "Finalizar y ver resultados"}
-        </Button>
-      </div>
+      {action && (actionsNode ? createPortal(action, actionsNode) : <div className="quiz-player__actions">{action}</div>)}
     </div>
   );
 };

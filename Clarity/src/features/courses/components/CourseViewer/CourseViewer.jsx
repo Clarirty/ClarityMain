@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, ArrowLeft, CheckCircle2, PartyPopper, House, PanelLeft, ListTree, X, Monitor, Smartphone } from "lucide-react";
-import { Button } from "@/components/ui";
+import { BookOpen, ArrowLeft, CheckCircle2, House, PanelLeft, ListTree, X, Monitor, Smartphone } from "lucide-react";
+import { Badge, Button } from "@/components/ui";
 import { useToast } from "@/components/feedback";
 import { useInFlight } from "@/hooks/useInFlight";
 
@@ -138,6 +138,7 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
 
   const completedCount = blocks.filter((block, index) => completedBlockIds.has(blockKey(block, index))).length;
   const percent = blocks.length ? Math.round((completedCount / blocks.length) * 100) : 0;
+  const quizCount = blocks.filter(block => block.type === "quiz").length;
   const closeIndexOnPhone = () => { if (window.matchMedia?.("(max-width: 1023px)").matches) setIndexOpen(false); };
 
   return createPortal(
@@ -165,6 +166,10 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
 
       <div className="course-player__body">
         <div className="course-player__index" id="course-player-index" hidden={!indexOpen} onClick={event => { if (event.target.closest(".course-index__item")) closeIndexOnPhone(); }}>
+          <div className="course-player__index-head">
+            <h2>Índice</h2>
+            <button type="button" className="course-player__icon-btn" onClick={() => setIndexOpen(false)} aria-label="Cerrar el índice"><X size={18} aria-hidden="true" /></button>
+          </div>
           <CourseIndex
             blocks={blocks}
             activeBlockId={activeBlockId}
@@ -187,12 +192,18 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
               {course.description && <p className="course-player__description">{course.description}</p>}
               <p>Inscríbete para guardar tu avance y desbloquear los módulos uno a uno.</p>
               <Button variant="primary" onClick={onStartCourse} loading={isStartingCourse}>Inscribirme y comenzar</Button>
-            </section> : showCompletion ? <section className="course-completion" ref={completionRef} tabIndex={-1} aria-labelledby="course-completion-title">
-              <span className="course-completion__icon" aria-hidden="true"><PartyPopper size={28} /></span>
-              <p className="course-completion__eyebrow">Progreso completado · 100 %</p>
-              <h2 id="course-completion-title">¡Curso completado!</h2>
-              <p>Terminaste todos los módulos de {course.title}. Tu avance quedó guardado.</p>
-              {onGoHome && <Button variant="primary" iconLeft={<House size={16} />} onClick={onGoHome}>Volver a Inicio</Button>}
+            </section> : showCompletion ? <section className="course-finished" ref={completionRef} tabIndex={-1} aria-labelledby="course-completion-title">
+              <Badge variant="success" dot={false}><CheckCircle2 size={12} aria-hidden="true" />Curso completado</Badge>
+              <h2 id="course-completion-title">Terminaste {course.title}</h2>
+              <dl>
+                <div><dt>Lecciones</dt><dd>{completedCount} de {blocks.length}</dd></div>
+                {quizCount > 0 && <div><dt>{quizCount === 1 ? "Quiz" : "Quizzes"}</dt><dd>{quizCount === 1 ? "Aprobado" : `${quizCount} aprobados`}</dd></div>}
+              </dl>
+              <p>Tu avance quedó guardado.</p>
+              <div className="course-finished__actions">
+                <Button variant="primary" onClick={onBack}>Volver a Cursos</Button>
+                {onGoHome && <Button variant="ghost" iconLeft={<House size={16} />} onClick={onGoHome}>Volver a Inicio</Button>}
+              </div>
             </section> : <LessonPlayer
               activeBlock={activeBlock}
               activeIndex={currentIdx}
@@ -202,6 +213,7 @@ const CourseViewer = ({ course, onBack, onGoHome, onStartCourse, isStartingCours
               isSavingProgress={isSavingProgress}
               onSubmitQuiz={onSubmitQuiz ? answers => onSubmitQuiz(blockKey(activeBlock, currentIdx), answers) : undefined}
               isActiveBlockCompleted={completedBlockIds.has(blockKey(activeBlock, currentIdx))}
+              marksProgress={Boolean(onCompleteBlock)}
             />}
           </div>
         </main>
