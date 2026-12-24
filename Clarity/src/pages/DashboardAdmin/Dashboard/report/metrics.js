@@ -10,10 +10,10 @@ export function statusBuckets(report) {
   const people = report.people || [];
   const threshold = report.threshold || 70;
   const total = report.summary?.people || 0;
-  const assessed = report.summary?.assessed || 0;
-  const attention = report.summary?.atRisk?.count || 0;
-  const inGoal = Math.min(Math.max(0, assessed - attention), people.filter(person => Number.isFinite(person.overall) && person.overall >= threshold && !person.needsAttention).length);
-  return { goal: inGoal, improve: Math.max(0, assessed - attention - inGoal), attention, none: Math.max(0, total - assessed), total };
+  // Misma regla que la ficha de cada persona, para que el reparto y los filtros coincidan.
+  const counts = { goal: 0, improve: 0, attention: 0, none: 0 };
+  people.forEach(person => { counts[personStatus(person, threshold).key] += 1; });
+  return { ...counts, total };
 }
 
 /** Estado de una persona, con las mismas cuatro categorías del reparto. */
