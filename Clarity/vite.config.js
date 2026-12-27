@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
     plugins: [react(), cspPlugin({ apiUrl: env.VITE_API_URL || 'http://localhost:3001/api' })],
+    build: { manifest: true },
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{js,jsx}', 'tools/**/*.test.js'],

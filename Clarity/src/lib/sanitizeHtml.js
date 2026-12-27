@@ -47,7 +47,8 @@ function filterStyle(node) {
   else node.removeAttribute("style");
 }
 
-DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+// Al prerenderizar (scripts/prerender.mjs) no hay DOM y DOMPurify no tiene addHook.
+if (DOMPurify.isSupported) DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   if (node.hasAttribute?.("style")) filterStyle(node);
 
   if (node.tagName === "A" && node.hasAttribute("target")) {

@@ -8,6 +8,7 @@ import { useAuth } from "./auth/useAuth";
 import { isProviderOwner } from "./pages/DashboardProvider/providerRole";
 
 import Home from "./pages/Home/Home";
+import About from "./pages/About/About";
 import Privacy from "./pages/Legal/Privacy";
 import Terms from "./pages/Legal/Terms";
 // Catálogo de componentes: solo en desarrollo, y en un chunk aparte para que no viaje en producción.
@@ -68,7 +69,7 @@ const Desafios = React.lazy(() => import("./pages/DashboardEmployee/Desafios/Des
 // estuviera en esa lista se colaba con el navbar de la landing puesto encima
 // sin sentido. Le pasó a las páginas de error: /forbidden, /session-expired,
 // /error, y cualquier 404 (la ruta "*" no tiene un prefijo que listar).
-const MARKETING_PAGES = ["/", "/privacidad", "/terminos", "/ui-kit"];
+const MARKETING_PAGES = ["/", "/quienes-somos", "/privacidad", "/terminos", "/ui-kit"];
 
 // Páginas con fondo oscuro de marca (el resto, landing incluida, usa el tema claro). Login lo es
 // porque su mitad izquierda es oscura; su formulario se pone claro por su cuenta.
@@ -128,6 +129,7 @@ const LayoutManager = () => {
             />
           )}
           {import.meta.env.DEV && <Route path="/ui-kit/app" element={<UIKitApp />} />}
+          <Route path="/quienes-somos" element={<About />} />
           <Route path="/privacidad" element={<Privacy />} />
           <Route path="/terminos" element={<Terms />} />
           <Route path="/login" element={<Login />} />

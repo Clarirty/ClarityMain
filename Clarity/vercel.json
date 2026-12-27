@@ -11,7 +11,10 @@
   },
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://claritymain.onrender.com/api/:path*" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/quienes-somos", "destination": "/quienes-somos.html" },
+    { "source": "/privacidad", "destination": "/privacidad.html" },
+    { "source": "/terminos", "destination": "/terminos.html" },
+    { "source": "/((?!api/).*)", "destination": "/app.html" }
   ],
   "headers": [
     {
