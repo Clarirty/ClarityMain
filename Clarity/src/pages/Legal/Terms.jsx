@@ -1,16 +1,11 @@
 import React from "react";
 import { LegalPage, SiteFooter } from "@/components";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { TERMS_META } from "../pageMeta";
 import { TERMS } from "./termsContent";
 
-const META = {
-  title: "Términos y condiciones | Clarity Learning",
-  description: "Condiciones de uso de la plataforma Clarity Learning para empresas y sus colaboradores.",
-  path: "/terminos",
-};
-
 const Terms = () => {
-  usePageMeta(META);
+  usePageMeta(TERMS_META);
   return (
     <>
       <LegalPage {...TERMS} />
