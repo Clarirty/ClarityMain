@@ -4,6 +4,7 @@ import { Navbar, ScrollToTop } from "./components";
 import { ToastProvider } from "./components/feedback";
 
 import Home from "./pages/Home/Home";
+import About from "./pages/About/About";
 import Privacy from "./pages/Legal/Privacy";
 import Terms from "./pages/Legal/Terms";
 
@@ -23,6 +24,7 @@ function LandingApp() {
         <div className="main-layout">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/quienes-somos" element={<About />} />
             <Route path="/privacidad" element={<Privacy />} />
             <Route path="/terminos" element={<Terms />} />
             <Route path="*" element={<Navigate to="/" replace />} />

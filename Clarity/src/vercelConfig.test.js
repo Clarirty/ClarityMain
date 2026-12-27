@@ -17,10 +17,17 @@ describe("vercel.json", () => {
 
   it("la regla del backend va antes que la de la aplicación y esta no captura /api", () => {
     const apiIndex = rewrites.findIndex((rule) => rule.source === "/api/:path*");
-    const spaIndex = rewrites.findIndex((rule) => rule.destination === "/index.html");
+    const spaIndex = rewrites.findIndex((rule) => rule.destination === "/app.html");
     expect(apiIndex).toBeGreaterThanOrEqual(0);
     expect(apiIndex).toBeLessThan(spaIndex);
     expect(rewrites[spaIndex].source).toContain("(?!api/)");
+  });
+
+  it("las páginas legales reciben su HTML prerenderizado", () => {
+    const destino = (source) => rewrites.find((rule) => rule.source === source)?.destination;
+    expect(destino("/quienes-somos")).toBe("/quienes-somos.html");
+    expect(destino("/privacidad")).toBe("/privacidad.html");
+    expect(destino("/terminos")).toBe("/terminos.html");
   });
 
   it("el formulario de acceso sigue siendo una función de Vercel (las funciones tienen prioridad sobre las reglas)", () => {

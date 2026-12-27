@@ -10,6 +10,7 @@ const SiteFooter = () => (
       <img src="/assets/logo/logo-horizontal-dark.svg" alt={SITE_NAME} className="site-footer__logo" />
       <div className="site-footer__info">
         <nav className="site-footer__links" aria-label="Enlaces del sitio">
+          <Link to="/quienes-somos">¿Quiénes somos?</Link>
           <Link to={LEGAL_ROUTES.privacy}>Privacidad</Link>
           <Link to={LEGAL_ROUTES.terms}>Términos</Link>
           {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`} title={CONTACT_EMAIL}>Contacto</a>}
