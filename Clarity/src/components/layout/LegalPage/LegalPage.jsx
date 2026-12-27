@@ -46,18 +46,19 @@ const Block = ({ block }) => {
  * LegalPage — documento largo con índice (política de datos, términos y similares).
  * El texto vive en un archivo de contenido aparte; aquí solo se maqueta.
  *
+ * @param {string} [eyebrow="Documento legal"] - rótulo sobre el título
  * @param {string} title
  * @param {string} [intro]
  * @param {string} [updatedAt]  - fecha legible de la última actualización
  * @param {{ title: string, body: Array }[]} sections - bloques: texto, arreglo (lista), { subtitle }, { ordered, type } o { table: { head, rows } }
  */
-const LegalPage = ({ title, intro, updatedAt, sections }) => {
+const LegalPage = ({ eyebrow = "Documento legal", title, intro, updatedAt, sections }) => {
   // En pantallas angostas el índice empieza cerrado para no tapar el documento.
   const [tocOpen, setTocOpen] = useState(false);
 
   return (
     <PageSection aria-labelledby="legal-title">
-      <SectionIntro as="h1" eyebrow="Documento legal" title={title} titleId="legal-title" description={intro} />
+      <SectionIntro as="h1" eyebrow={eyebrow} title={title} titleId="legal-title" description={intro} />
       {updatedAt && <p className="legal-page__updated">Última actualización: {updatedAt}</p>}
 
       <div className="legal-page">
